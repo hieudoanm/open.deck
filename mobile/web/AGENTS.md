@@ -19,6 +19,13 @@ pnpm lint:check   # eslint
 make web          # from repo root: install + build + copy dist -> server/web
 ```
 
+Tauri mobile builds live in `src-tauri/` (see README "Tauri mobile builds").
+The iOS project is already generated under `src-tauri/gen/apple`; Android
+requires an Android SDK + NDK, then `pnpm tauri:android:init` generates
+`src-tauri/gen/android` and locks landscape orientation. Use `*:dev` locally;
+`*:build` is CI/release only (`.github/workflows/ci.yaml` jobs
+`mobile-web-android` / `mobile-web-ios`).
+
 `predev` kills anything on port 5173 (`kill-port`); `prebuild` cleans `dist/`
 (`rimraf`).
 
@@ -45,7 +52,7 @@ make web          # from repo root: install + build + copy dist -> server/web
 - `src/lib/` — `format.ts` (`fmtBytes`/`fmtRate`/`fmtUptime`), `ui.ts`
   (shared Tailwind class strings), `weather.ts` (Open-Meteo + ClockCities
   port), `crypto.ts` (CoinGecko, keyless), `forex.ts` (open.er-api.com VND
-  base), `stocks.ts`
+  base), `stocks.ts`, `orientation.ts` (browser landscape lock + rotate prompt)
 - `src/data/bookmarks.ts` — generated bookmark list migrated from
   `omni/packages/web` `apps.csv` (Phosphor icons via `react-icons/pi`)
 - `src/lib/format.ts` — `fmtBytes` / `fmtRate` / `fmtUptime`
@@ -53,12 +60,24 @@ make web          # from repo root: install + build + copy dist -> server/web
 - `src/index.css` — Tailwind/daisyUI imports, custom `opendeck` theme,
   widget/pager/bookmark styles using `cqw`/`cqh` container units
 - `public/` — `manifest.webmanifest`, `icons/`, `wake.mp4` (copied to dist root)
+- `src-tauri/` — Tauri v2 wrapper (`tauri.conf.json`, Rust shell, icons,
+  capabilities); `gen/apple` is committed, `gen/android` is created by
+  `pnpm tauri:android:init`
+- `scripts/tauri-android-orient.mjs` — sets `android:screenOrientation="landscape"`
+  after `tauri android init`
+- `.prettierignore` — ignores `dist/` and `src-tauri/gen/`
 
 ## Conventions
 
 - After editing, run `make web` (or `pnpm build` + copy `dist/` to
   `server/web/`) — `server/web/` is committed build output; never edit it.
 - Keep `pnpm-lock.yaml` committed; deps are pinned exact in `package.json`.
+- `src-tauri/Cargo.toml` pins `tauri =2.13.0` / `tauri-build =2.8.0`; verify
+  with `cargo check` and `cargo clippy --all-targets -- -D warnings` in
+  `src-tauri` (Cargo.lock is committed).
+- Keep `src-tauri/gen/apple/project.yml` and `opendeck-web_iOS/Info.plist`
+  landscape-only. `src-tauri/gen/android` is generated locally by
+  `pnpm tauri:android:init` (needs Android SDK/NDK); commit it after review.
 - The pager pages are a fixed array in `DeckView` — new pages get dots,
   arrows, and swipe support automatically.
 - Bookmark tiles call `POST /open?token=…` on the server (token-gated);

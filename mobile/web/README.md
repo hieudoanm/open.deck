@@ -22,6 +22,31 @@ open-deck-server --token dev &
 VITE_TOKEN=dev pnpm dev
 ```
 
+## Tauri mobile builds
+
+`src-tauri/` wraps this Vite build as a native app (`frontendDist: ../dist`).
+The browser UI also calls `initLandscapeLock()` (`src/lib/orientation.ts`) to
+request landscape orientation and show a rotate prompt when a browser cannot
+honor the lock.
+
+```sh
+pnpm tauri:ios:dev       # local run on simulator/device (needs Xcode)
+pnpm tauri:ios:build     # CI/release only (device builds need Apple signing)
+
+pnpm tauri:android:init  # once locally, after installing Android SDK + NDK
+pnpm tauri:android:dev   # local run on device/emulator
+pnpm tauri:android:build # CI/release only
+```
+
+`pnpm tauri:android:init` generates `src-tauri/gen/android` and then runs
+`scripts/tauri-android-orient.mjs` to set `android:screenOrientation="landscape"`
+in the manifest. iOS is landscape-only via `src-tauri/gen/apple/project.yml`
+and `opendeck-web_iOS/Info.plist`. Prefer `dev` locally; the heavy `*:build`
+commands are for CI/release (`.github/workflows/ci.yaml` jobs
+`mobile-web-android` and `mobile-web-ios`). Android builds require
+`ANDROID_HOME`/`NDK_HOME` or an SDK install with an NDK; this repo does not
+vendor the Android SDK.
+
 Copy the build into the server (or use `make web` from the repo root):
 
 ```sh
