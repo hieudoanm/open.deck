@@ -38,13 +38,13 @@ install_server() {
         x86_64|amd64)  arch="x86_64" ;;
     esac
     case "$os/$arch" in
-        darwin/aarch64) asset="open-deck-server-aarch64-apple-darwin" ;;
-        darwin/x86_64)  asset="open-deck-server-x86_64-apple-darwin" ;;
-        linux/x86_64)   asset="open-deck-server-x86_64-unknown-linux-gnu" ;;
-        linux/aarch64)  asset="open-deck-server-aarch64-unknown-linux-gnu" ;;
+        darwin/aarch64) asset="server-open-deck-aarch64-apple-darwin" ;;
+        darwin/x86_64)  asset="server-open-deck-x86_64-apple-darwin" ;;
+        linux/x86_64)   asset="server-open-deck-x86_64-unknown-linux-gnu" ;;
+        linux/aarch64)  asset="server-open-deck-aarch64-unknown-linux-gnu" ;;
         mingw*|msys*|cygwin*|windows*)
-            echo "Windows: download open-deck-server-x86_64-pc-windows-msvc.exe manually" >&2
-            echo "  ${BASE_URL}/open-deck-server-x86_64-pc-windows-msvc.exe" >&2
+            echo "Windows: download server-open-deck-x86_64-pc-windows-msvc.exe manually" >&2
+            echo "  ${BASE_URL}/server-open-deck-x86_64-pc-windows-msvc.exe" >&2
             return 1 ;;
         *)
             echo "unsupported platform: $os/$arch" >&2

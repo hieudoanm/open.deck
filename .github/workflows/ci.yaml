@@ -178,23 +178,23 @@ jobs:
         working-directory: server
         run: cargo build --release
 
-      # Rename to open-deck-server-<target-triple> so artifacts don't collide.
+      # Rename to server-open-deck-<target-triple> so artifacts don't collide.
       - name: Rename binary for release
         shell: bash
         working-directory: server
         run: |
           case "${{ matrix.os }}" in
-            ubuntu-latest) mv target/release/open-deck-server open-deck-server-x86_64-unknown-linux-gnu ;;
-            macos-latest) mv target/release/open-deck-server open-deck-server-aarch64-apple-darwin ;;
-            macos-15-intel) mv target/release/open-deck-server open-deck-server-x86_64-apple-darwin ;;
-            windows-latest) mv target/release/open-deck-server.exe open-deck-server-x86_64-pc-windows-msvc.exe ;;
+            ubuntu-latest) mv target/release/open-deck-server server-open-deck-x86_64-unknown-linux-gnu ;;
+            macos-latest) mv target/release/open-deck-server server-open-deck-aarch64-apple-darwin ;;
+            macos-15-intel) mv target/release/open-deck-server server-open-deck-x86_64-apple-darwin ;;
+            windows-latest) mv target/release/open-deck-server.exe server-open-deck-x86_64-pc-windows-msvc.exe ;;
           esac
 
       - name: Upload server binary
         uses: actions/upload-artifact@v7.0.2
         with:
           name: server-open-deck-${{ matrix.os }}
-          path: server/open-deck-server-*
+          path: server/server-open-deck-*
           if-no-files-found: error
           retention-days: 7
 

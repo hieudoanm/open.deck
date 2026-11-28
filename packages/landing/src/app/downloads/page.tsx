@@ -71,7 +71,7 @@ const SERVER: Cell[] = [
     assets: [
       {
         label: 'Apple Silicon',
-        href: `${ASSET}/open-deck-server-aarch64-apple-darwin`,
+        href: `${ASSET}/server-open-deck-aarch64-apple-darwin`,
       },
     ],
   },
@@ -82,7 +82,7 @@ const SERVER: Cell[] = [
     assets: [
       {
         label: 'Intel',
-        href: `${ASSET}/open-deck-server-x86_64-apple-darwin`,
+        href: `${ASSET}/server-open-deck-x86_64-apple-darwin`,
       },
     ],
   },
@@ -93,7 +93,7 @@ const SERVER: Cell[] = [
     assets: [
       {
         label: 'x86_64',
-        href: `${ASSET}/open-deck-server-x86_64-unknown-linux-gnu`,
+        href: `${ASSET}/server-open-deck-x86_64-unknown-linux-gnu`,
       },
     ],
   },
@@ -104,7 +104,7 @@ const SERVER: Cell[] = [
     assets: [
       {
         label: '.exe',
-        href: `${ASSET}/open-deck-server-x86_64-pc-windows-msvc.exe`,
+        href: `${ASSET}/server-open-deck-x86_64-pc-windows-msvc.exe`,
       },
     ],
   },

@@ -6,7 +6,7 @@ input back into the session.
 
 ### Download
 
-- `open-deck-server-*` — companion server binaries for Linux, macOS, and
+- `server-open-deck-*` — companion server binaries for Linux, macOS, and
   Windows.
 - `mobile-android-open-deck.apk` — Android client for sideloading.
 
