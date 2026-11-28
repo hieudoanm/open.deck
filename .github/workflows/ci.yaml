@@ -57,6 +57,39 @@ jobs:
         working-directory: server
         run: cargo test
 
+  # Lint/format/typecheck the web UI before the expensive Tauri mobile builds.
+  web-quality:
+    name: Web - Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.23.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm --filter @opendeck/web format:check
+
+      - name: Lint
+        run: pnpm --filter @opendeck/web lint:check
+
+      - name: Build web UI
+        run: pnpm --filter @opendeck/web build
+
   # Build the web dashboard (mobile/web) and stage it as server/web so the
   # server binaries embed the latest UI via include_dir.
   web-build:
@@ -304,6 +337,7 @@ jobs:
 
   mobile-web-android:
     name: Mobile - Web - Android
+    needs: [web-quality]
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -379,6 +413,7 @@ jobs:
 
   mobile-web-ios:
     name: Mobile - Web - iOS
+    needs: [web-quality]
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -600,6 +635,8 @@ jobs:
       - desktop-windows
       - mobile-android
       - mobile-ios
+      - mobile-web-android
+      - mobile-web-ios
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
@@ -643,6 +680,18 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         with:
           name: mobile-ios-open-deck
+          path: dist
+
+      - name: Download Android Web APK
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: mobile-web-android-open-deck
+          path: dist
+
+      - name: Download iOS Web archive
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: mobile-web-ios-open-deck
           path: dist
 
       - name: Delete existing latest release
