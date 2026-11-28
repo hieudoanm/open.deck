@@ -7,8 +7,8 @@ const IS_IOS =
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 // Keeps the screen awake while mounted: native Screen Wake Lock where
-// available (secure contexts), plus a hidden muted looping video — iOS
-// keeps the display on during video playback. iOS always runs the video
+// available (secure contexts), plus a nearly invisible muted looping video —
+// iOS keeps the display on during video playback. iOS always runs the video
 // fallback too: Wake Lock is HTTPS-only and silently ineffective in Home
 // Screen web apps before iOS 18.4 (WebKit bug 254545).
 export const useWakeLock = (): WakeState => {
@@ -35,8 +35,11 @@ export const useWakeLock = (): WakeState => {
       v.setAttribute("muted", "");
       v.preload = "auto";
       v.disablePictureInPicture = true;
+      // iOS only counts a video as playing — and keeps the screen awake —
+      // while it is visible in the viewport. opacity:0 counts as hidden and
+      // gets suspended; 0.01 is the lowest value iOS still treats as visible.
       v.style.cssText =
-        "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;";
+        "position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none;";
       document.body.appendChild(v);
       videoRef.current = v;
     }
@@ -104,6 +107,13 @@ export const useWakeLock = (): WakeState => {
   useEffect(() => {
     // Deferred so state updates land outside the synchronous effect pass.
     const t = setTimeout(() => void acquire(), 0);
+    // WebKit can suspend the video when it decides the page is idle — nudge
+    // it back every few seconds while a fallback is supposed to be active.
+    const watchdog = window.setInterval(() => {
+      if ((IS_IOS || !sentinelRef.current) && videoRef.current?.paused) {
+        playVideo();
+      }
+    }, 5000);
     const onVis = () => {
       if (document.visibilityState === "visible") void acquire();
     };
@@ -114,6 +124,7 @@ export const useWakeLock = (): WakeState => {
     window.addEventListener("pageshow", onPageShow);
     return () => {
       clearTimeout(t);
+      window.clearInterval(watchdog);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pageshow", onPageShow);
       sentinelRef.current?.release().catch(() => {});
@@ -122,7 +133,7 @@ export const useWakeLock = (): WakeState => {
       videoRef.current?.pause();
       videoPlayingRef.current = false;
     };
-  }, [acquire]);
+  }, [acquire, playVideo]);
 
   return state;
 };
