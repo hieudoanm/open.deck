@@ -20,15 +20,15 @@ desktop companion app.
 ./target/release/open-deck-server --port 47821 --fps 20 --quality 80
 ./target/release/open-deck-server --token MYTOKEN   # or OPENSDECK_TOKEN
 ./target/release/open-deck-server --bind 192.168.1.10
-./target/release/open-deck-server --tui             # interactive terminal UI
-./target/release/open-deck-server --tls            # + HTTPS on port 47822
+./target/release/open-deck-server --tls-port 8443     # HTTPS port (default: --port + 1)
+./target/release/open-deck-server --tui              # interactive terminal UI
 ```
 
-`--tls` starts a second listener with an auto-generated self-signed
+The server always serves the web UI over both HTTP (`--port`) and HTTPS
+(`--tls-port`, default `--port + 1`) with an auto-generated self-signed
 certificate (stored under the user data dir, e.g.
-`~/Library/Application Support/opendeck/`), serving the same app over
-HTTPS/WSS on `--tls-port` (default `--port + 1`). The startup banner prints
-the HTTPS URL and a QR code that opens the secure web UI. This is what makes
+`~/Library/Application Support/opendeck/`). The startup banner prints the
+HTTPS URL and a QR code that opens the secure web UI. HTTPS is what makes
 `navigator.wakeLock` work in mobile Safari — iOS only exposes the Screen
 Wake Lock API in a secure context.
 

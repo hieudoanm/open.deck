@@ -79,13 +79,9 @@ struct Args {
     #[arg(long)]
     tui: bool,
 
-    /// Also serve HTTPS/WSS on a second port with an auto-generated
-    /// self-signed cert. Required for the browser Screen Wake Lock API,
-    /// which only works in a secure context.
-    #[arg(long)]
-    tls: bool,
-
-    /// HTTPS port when --tls is set. Defaults to --port + 1.
+    /// HTTPS/WSS port for the web UI (secure context — required for the
+    /// browser Screen Wake Lock API). TLS is always enabled; this only
+    /// changes the port. Defaults to --port + 1.
     #[arg(long)]
     tls_port: Option<u16>,
 }
@@ -210,11 +206,11 @@ async fn main() -> Result<()> {
     let clipboard_state = clipboard::new_state();
     clipboard::spawn_poller(clipboard_state.clone());
 
-    let tls_files = if args.tls {
+    // TLS is always on: the web UI gets a secure context so iOS Screen Wake
+    // Lock works. The cert is generated once and persisted per user.
+    let tls_files = {
         let ip = lan_ip().and_then(|s| s.parse::<IpAddr>().ok());
-        Some(tls::ensure(ip)?)
-    } else {
-        None
+        tls::ensure(ip)?
     };
 
     let state = Arc::new(AppState {
@@ -230,7 +226,7 @@ async fn main() -> Result<()> {
         stats: stats_tx,
         clipboard: clipboard_state,
         capture_stats,
-        tls_cert: tls_files.as_ref().map(|f| Arc::new(f.cert_der.clone())),
+        tls_cert: Some(Arc::new(tls_files.cert_der.clone())),
     });
 
     let app = Router::new()
@@ -276,29 +272,19 @@ async fn main() -> Result<()> {
         );
         println!("  Actions       : GET /actions, POST /actions/run");
         println!("===============================");
-        if args.tls {
-            println!("  HTTPS (wake lock) : https://<this-pc>:{tls_port}");
-            println!("  WSS URL          : wss://<this-pc>:{tls_port}/ws?token=<token>");
-        }
+        println!("  HTTPS (wake lock) : https://<this-pc>:{tls_port}");
+        println!("  WSS URL          : wss://<this-pc>:{tls_port}/ws?token=<token>");
         if let Some(ip) = lan_ip() {
-            // With TLS enabled the QR opens the secure web UI so iOS wake
-            // lock works; otherwise it stays on plain HTTP.
-            let (scheme, port) = if args.tls {
-                ("https", tls_port)
-            } else {
-                ("http", args.port)
-            };
-            let url = format!("{scheme}://{ip}:{port}/?host={ip}&port={port}&token={token}",);
+            // The QR opens the secure web UI so iOS wake lock works.
+            let url = format!("https://{ip}:{tls_port}/?host={ip}&port={tls_port}&token={token}",);
             println!();
             println!("  Web UI (scan QR on your phone): {url}");
-            if args.tls {
-                println!(
-                    "  CA cert for iPhone   : http://{ip}:{}/opendeck-cert.cer",
-                    args.port
-                );
-                println!("  (Safari → install profile, then Settings → General →");
-                println!("   About → Certificate Trust Settings → enable full trust)");
-            }
+            println!(
+                "  CA cert for iPhone   : http://{ip}:{}/opendeck-cert.cer",
+                args.port
+            );
+            println!("  (Safari → install profile, then Settings → General →");
+            println!("   About → Certificate Trust Settings → enable full trust)");
             if let Ok(code) = qrcode::QrCode::new(url.as_bytes()) {
                 println!(
                     "{}",
@@ -310,12 +296,13 @@ async fn main() -> Result<()> {
     }
     info!(%addr, "listening");
 
-    if args.tls {
-        let files = tls_files.as_ref().context("missing TLS files")?;
-        let config =
-            axum_server::tls_rustls::RustlsConfig::from_pem_file(&files.cert_pem, &files.key_pem)
-                .await
-                .context("cannot load TLS certificate")?;
+    {
+        let config = axum_server::tls_rustls::RustlsConfig::from_pem_file(
+            &tls_files.cert_pem,
+            &tls_files.key_pem,
+        )
+        .await
+        .context("cannot load TLS certificate")?;
         let tls_addr: SocketAddr = format!("{}:{}", args.bind, tls_port)
             .parse()
             .context("invalid TLS bind address")?;

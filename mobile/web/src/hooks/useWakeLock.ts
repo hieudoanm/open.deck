@@ -4,6 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // is keeping the display on (no usable wake lock).
 export type WakeState = "awake" | "playing" | "off" | null;
 
+export interface WakeStatus {
+  state: WakeState;
+  /** Human-readable reason the current state was reached (badge tooltip). */
+  detail: string;
+}
+
 const IS_IOS =
   /iP(hone|ad|od)/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -13,21 +19,26 @@ const IS_IOS =
 // iOS keeps the display on during video playback. iOS always runs the video
 // fallback too: Wake Lock is HTTPS-only and silently ineffective in Home
 // Screen web apps before iOS 18.4 (WebKit bug 254545).
-export const useWakeLock = (): WakeState => {
+export const useWakeLock = (): WakeStatus => {
   const [state, setState] = useState<WakeState>(null);
+  const [detail, setDetail] = useState("");
   const sentinelRef = useRef<WakeLockSentinel | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const wakeHeldRef = useRef(false);
   const videoPlayingRef = useRef(false);
+  const fallbackReasonRef = useRef("wake lock unavailable");
 
   const syncState = useCallback(() => {
-    setState(
-      wakeHeldRef.current
-        ? "awake"
-        : videoPlayingRef.current
-          ? "playing"
-          : "off",
-    );
+    if (wakeHeldRef.current) {
+      setState("awake");
+      setDetail("screen wake lock API");
+    } else if (videoPlayingRef.current) {
+      setState("playing");
+      setDetail(`video fallback — ${fallbackReasonRef.current}`);
+    } else {
+      setState("off");
+      setDetail("no wake lock");
+    }
   }, []);
 
   const ensureVideo = useCallback(() => {
@@ -90,16 +101,23 @@ export const useWakeLock = (): WakeState => {
           syncState();
         });
       } catch {
-        /* fall through to the video fallback */
+        fallbackReasonRef.current =
+          "wake lock request rejected (needs HTTPS + user gesture?)";
       }
+    } else if (!("wakeLock" in navigator)) {
+      fallbackReasonRef.current =
+        window.isSecureContext === false
+          ? "not a secure context (open the https:// URL)"
+          : "wake lock API unavailable (iOS < 16.4 or restricted)";
     }
     if (IS_IOS || !locked) playVideo();
     syncState();
   }, [playVideo, syncState]);
 
   useEffect(() => {
-    // iOS requires a user gesture before media can play — keep retrying on
-    // any interaction until the video is actually playing.
+    // iOS requires a user gesture before media can play — and Safari may
+    // also require activation before granting a wake lock. Keep retrying on
+    // any interaction until whichever mechanism engages.
     const kick = () => {
       const v = videoRef.current;
       if (v?.paused) {
@@ -110,6 +128,7 @@ export const useWakeLock = (): WakeState => {
           })
           .catch(() => {});
       }
+      if (!wakeHeldRef.current && !sentinelRef.current) void acquire();
     };
     document.addEventListener("pointerdown", kick);
     document.addEventListener("keydown", kick);
@@ -119,7 +138,7 @@ export const useWakeLock = (): WakeState => {
       document.removeEventListener("keydown", kick);
       document.removeEventListener("touchend", kick);
     };
-  }, [syncState]);
+  }, [acquire, syncState]);
 
   useEffect(() => {
     // Deferred so state updates land outside the synchronous effect pass.
@@ -152,5 +171,5 @@ export const useWakeLock = (): WakeState => {
     };
   }, [acquire, playVideo]);
 
-  return state;
+  return { state, detail };
 };

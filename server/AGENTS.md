@@ -16,9 +16,10 @@ cargo test
 
 Useful flags: `--bind`, `--port` (default `47821`), `--fps`, `--quality`,
 `--max-width`, `--token` (or `OPENSDECK_TOKEN`), `--tui` (interactive terminal
-UI; replaces the startup banner), `--tls`/`--tls-port` (self-signed HTTPS on
-port+1 — secure context for iOS Screen Wake Lock; cert persisted in the user
-data dir and served at `/opendeck-cert.cer`). The startup banner prints the
+UI; replaces the startup banner), `--tls-port` (HTTPS port, default
+`--port + 1`; TLS is always on — self-signed cert persisted in the user
+data dir, served at `/opendeck-cert.cer`, needed for iOS Screen Wake Lock).
+The startup banner prints the
 pairing token,
 WebSocket URL, path, and monitor size — desktop companion apps parse it, so
 keep the format stable.

@@ -172,24 +172,24 @@ export const DeckPage = ({
   );
 
   const wakeBadge =
-    wake == null ? null : wake === "awake" ? (
+    wake.state == null ? null : wake.state === "awake" ? (
       <span
         className={cx(WAKE_BADGE_CLS, "text-success border-success/40")}
-        title="screen wake lock API"
+        title={wake.detail || "screen wake lock API"}
       >
         awake
       </span>
-    ) : wake === "playing" ? (
+    ) : wake.state === "playing" ? (
       <span
         className={cx(WAKE_BADGE_CLS, "text-info border-info/40")}
-        title="hidden video fallback — no wake lock API"
+        title={wake.detail || "hidden video fallback"}
       >
         playing
       </span>
     ) : (
       <span
         className={cx(WAKE_BADGE_CLS, "text-error border-error/40")}
-        title="screen wake lock"
+        title={wake.detail || "screen wake lock"}
       >
         sleeping
       </span>
