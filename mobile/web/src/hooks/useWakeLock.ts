@@ -40,6 +40,15 @@ export const useWakeLock = (): WakeState => {
       // gets suspended; 0.01 is the lowest value iOS still treats as visible.
       v.style.cssText =
         "position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none;";
+      // Like NoSleep.js: keep currentTime moving with random seeks so WebKit
+      // treats playback as continuously active instead of a short loop.
+      v.addEventListener("loadedmetadata", () => {
+        if (v.duration > 1) {
+          v.addEventListener("timeupdate", () => {
+            if (v.currentTime > 0.5) v.currentTime = Math.random();
+          });
+        }
+      });
       document.body.appendChild(v);
       videoRef.current = v;
     }
