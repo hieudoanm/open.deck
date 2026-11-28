@@ -206,6 +206,14 @@ export const DeckPage = ({
         {wakeBadge}
         <span className="flex-1" />
         <button
+          className={VERSION_BTN_CLS}
+          aria-label={`version ${APP_VERSION}`}
+          title="version"
+          onClick={() => setShowBuild(true)}
+        >
+          v{APP_VERSION}
+        </button>
+        <button
           className={ICON_BTN_CLS}
           aria-label="refresh"
           title="refresh"
@@ -213,19 +221,6 @@ export const DeckPage = ({
         >
           <PiArrowClockwise />
         </button>
-        <button
-          className={VERSION_BTN_CLS}
-          aria-label={`version ${APP_VERSION}`}
-          title={`built ${BUILD_TIME}`}
-          onClick={() => setShowBuild((s) => !s)}
-        >
-          v{APP_VERSION}
-        </button>
-        {showBuild && (
-          <span className={WAKE_BADGE_CLS} title="build time">
-            {BUILD_TIME}
-          </span>
-        )}
         <button
           className={ICON_BTN_DANGER_CLS}
           aria-label="disconnect"
@@ -313,6 +308,31 @@ export const DeckPage = ({
           />
         ))}
       </div>
+
+      {showBuild && (
+        <div
+          className="modal modal-open bg-black/60 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowBuild(false)}
+        >
+          <div
+            className="modal-box max-w-xs"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-bold">OpenDeck v{APP_VERSION}</h3>
+            <p className="text-muted mt-1 text-sm">Built {BUILD_TIME}</p>
+            <div className="modal-action">
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => setShowBuild(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirming && (
         <div

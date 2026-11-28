@@ -1,6 +1,6 @@
 [package]
 name = "open-deck-server"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2021"
 description = "OpenDeck companion server: streams your desktop to your phone and injects input"
 license = "MIT OR Apache-2.0"
