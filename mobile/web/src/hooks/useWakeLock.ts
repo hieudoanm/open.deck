@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type WakeState = "on" | "off" | "unsupported" | null;
+// "awake" = native Screen Wake Lock held; "playing" = hidden-video fallback
+// is keeping the display on (no usable wake lock).
+export type WakeState = "awake" | "playing" | "off" | null;
 
 const IS_IOS =
   /iP(hone|ad|od)/.test(navigator.userAgent) ||
@@ -19,7 +21,13 @@ export const useWakeLock = (): WakeState => {
   const videoPlayingRef = useRef(false);
 
   const syncState = useCallback(() => {
-    setState(wakeHeldRef.current || videoPlayingRef.current ? "on" : "off");
+    setState(
+      wakeHeldRef.current
+        ? "awake"
+        : videoPlayingRef.current
+          ? "playing"
+          : "off",
+    );
   }, []);
 
   const ensureVideo = useCallback(() => {
