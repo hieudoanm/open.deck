@@ -21,7 +21,25 @@ desktop companion app.
 ./target/release/open-deck-server --token MYTOKEN   # or OPENSDECK_TOKEN
 ./target/release/open-deck-server --bind 192.168.1.10
 ./target/release/open-deck-server --tui             # interactive terminal UI
+./target/release/open-deck-server --tls            # + HTTPS on port 47822
 ```
+
+`--tls` starts a second listener with an auto-generated self-signed
+certificate (stored under the user data dir, e.g.
+`~/Library/Application Support/opendeck/`), serving the same app over
+HTTPS/WSS on `--tls-port` (default `--port + 1`). The startup banner prints
+the HTTPS URL and a QR code that opens the secure web UI. This is what makes
+`navigator.wakeLock` work in mobile Safari — iOS only exposes the Screen
+Wake Lock API in a secure context.
+
+To trust the cert on an iPhone (one-time setup):
+
+1. Open `http://<pc-ip>:47821/opendeck-cert.cer` in Safari and install the
+   downloaded profile (Settings → Profile Downloaded → Install).
+2. Settings → General → About → Certificate Trust Settings → enable full
+   trust for the OpenDeck certificate.
+3. Reopen the `https://<pc-ip>:47822/` URL from the QR code — the page now
+   counts as secure and the screen stays awake.
 
 `--tui` replaces the startup banner with tabs for server/pairing info, host
 stats, connected devices, actions, and logs. Use `Tab`/`1`-`4` to switch,

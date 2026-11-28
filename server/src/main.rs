@@ -9,10 +9,11 @@ mod hostinfo;
 mod input;
 mod protocol;
 mod stats;
+mod tls;
 mod tui;
 
 use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -35,7 +36,7 @@ use rand::distr::{Alphanumeric, SampleString};
 use serde::Deserialize;
 use tokio::sync::{broadcast, mpsc, oneshot};
 use tower_http::cors::CorsLayer;
-use tracing::{info, warn};
+use tracing::{error, info, warn};
 
 use actions::ActionEngine;
 use capture::{spawn_capture, CaptureConfig, CaptureStats, MonitorInfo};
@@ -77,6 +78,16 @@ struct Args {
     /// Run the interactive terminal UI instead of the startup banner.
     #[arg(long)]
     tui: bool,
+
+    /// Also serve HTTPS/WSS on a second port with an auto-generated
+    /// self-signed cert. Required for the browser Screen Wake Lock API,
+    /// which only works in a secure context.
+    #[arg(long)]
+    tls: bool,
+
+    /// HTTPS port when --tls is set. Defaults to --port + 1.
+    #[arg(long)]
+    tls_port: Option<u16>,
 }
 
 /// A connected client device, surfaced via GET /devices.
@@ -120,6 +131,9 @@ struct AppState {
     stats: broadcast::Sender<ServerMessage>,
     clipboard: clipboard::SharedClipboard,
     capture_stats: Arc<CaptureStats>,
+    /// DER bytes of the self-signed cert, served at /opendeck-cert.cer so
+    /// phones can install and trust it (enables HTTPS wake lock).
+    tls_cert: Option<Arc<Vec<u8>>>,
 }
 
 #[derive(serde::Serialize)]
@@ -196,6 +210,13 @@ async fn main() -> Result<()> {
     let clipboard_state = clipboard::new_state();
     clipboard::spawn_poller(clipboard_state.clone());
 
+    let tls_files = if args.tls {
+        let ip = lan_ip().and_then(|s| s.parse::<IpAddr>().ok());
+        Some(tls::ensure(ip)?)
+    } else {
+        None
+    };
+
     let state = Arc::new(AppState {
         token: token.clone(),
         frames,
@@ -209,12 +230,14 @@ async fn main() -> Result<()> {
         stats: stats_tx,
         clipboard: clipboard_state,
         capture_stats,
+        tls_cert: tls_files.as_ref().map(|f| Arc::new(f.cert_der.clone())),
     });
 
     let app = Router::new()
         .route("/", get(web_index_handler))
         .route("/{*path}", get(web_asset_handler))
         .route("/health", get(|| async { "ok" }))
+        .route("/opendeck-cert.cer", get(cert_handler))
         .route("/status", get(status_handler))
         .route("/devices", get(devices_handler))
         .route("/devices/{id}/disconnect", post(disconnect_handler))
@@ -236,6 +259,7 @@ async fn main() -> Result<()> {
     let addr: SocketAddr = format!("{}:{}", args.bind, args.port)
         .parse()
         .context("invalid bind address")?;
+    let tls_port = args.tls_port.unwrap_or_else(|| args.port.saturating_add(1));
 
     // Print pairing info prominently — this is what the user types into
     // the phone/desktop app (or encodes as a QR code). The TUI shows the
@@ -252,13 +276,29 @@ async fn main() -> Result<()> {
         );
         println!("  Actions       : GET /actions, POST /actions/run");
         println!("===============================");
+        if args.tls {
+            println!("  HTTPS (wake lock) : https://<this-pc>:{tls_port}");
+            println!("  WSS URL          : wss://<this-pc>:{tls_port}/ws?token=<token>");
+        }
         if let Some(ip) = lan_ip() {
-            let url = format!(
-                "http://{ip}:{}/?host={ip}&port={}&token={token}",
-                args.port, args.port
-            );
+            // With TLS enabled the QR opens the secure web UI so iOS wake
+            // lock works; otherwise it stays on plain HTTP.
+            let (scheme, port) = if args.tls {
+                ("https", tls_port)
+            } else {
+                ("http", args.port)
+            };
+            let url = format!("{scheme}://{ip}:{port}/?host={ip}&port={port}&token={token}",);
             println!();
             println!("  Web UI (scan QR on your phone): {url}");
+            if args.tls {
+                println!(
+                    "  CA cert for iPhone   : http://{ip}:{}/opendeck-cert.cer",
+                    args.port
+                );
+                println!("  (Safari → install profile, then Settings → General →");
+                println!("   About → Certificate Trust Settings → enable full trust)");
+            }
             if let Ok(code) = qrcode::QrCode::new(url.as_bytes()) {
                 println!(
                     "{}",
@@ -269,6 +309,31 @@ async fn main() -> Result<()> {
         println!();
     }
     info!(%addr, "listening");
+
+    if args.tls {
+        let files = tls_files.as_ref().context("missing TLS files")?;
+        let config =
+            axum_server::tls_rustls::RustlsConfig::from_pem_file(&files.cert_pem, &files.key_pem)
+                .await
+                .context("cannot load TLS certificate")?;
+        let tls_addr: SocketAddr = format!("{}:{}", args.bind, tls_port)
+            .parse()
+            .context("invalid TLS bind address")?;
+        // Bind eagerly so a port conflict fails startup instead of leaving
+        // a dead TLS task behind the banner.
+        let listener = std::net::TcpListener::bind(tls_addr)
+            .with_context(|| format!("cannot bind TLS address {tls_addr}"))?;
+        info!(%tls_addr, "TLS listening");
+        let app_tls = app.clone();
+        tokio::spawn(async move {
+            if let Err(e) = axum_server::from_tcp_rustls(listener, config)
+                .serve(app_tls.into_make_service_with_connect_info::<SocketAddr>())
+                .await
+            {
+                error!("TLS server failed: {e}");
+            }
+        });
+    }
 
     let listener = tokio::net::TcpListener::bind(addr).await?;
     let mut server = tokio::spawn(async move {
@@ -399,6 +464,29 @@ async fn status_handler(State(state): State<Arc<AppState>>) -> axum::Json<Status
         desktop_height: state.monitor.height,
         fps: state.fps,
     })
+}
+
+/// Serves the self-signed CA cert so a phone can install it once and gain
+/// a secure context (Screen Wake Lock) on the HTTPS port. 404s when the
+/// server was started without --tls.
+async fn cert_handler(State(state): State<Arc<AppState>>) -> Response {
+    match &state.tls_cert {
+        Some(der) => (
+            [
+                (
+                    axum::http::header::CONTENT_TYPE,
+                    "application/x-x509-ca-cert",
+                ),
+                (
+                    axum::http::header::CONTENT_DISPOSITION,
+                    "attachment; filename=\"opendeck-cert.cer\"",
+                ),
+            ],
+            der.as_ref().clone(),
+        )
+            .into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 async fn devices_handler(State(state): State<Arc<AppState>>) -> Json<Vec<DeviceInfo>> {

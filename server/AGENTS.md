@@ -16,7 +16,10 @@ cargo test
 
 Useful flags: `--bind`, `--port` (default `47821`), `--fps`, `--quality`,
 `--max-width`, `--token` (or `OPENSDECK_TOKEN`), `--tui` (interactive terminal
-UI; replaces the startup banner). The startup banner prints the pairing token,
+UI; replaces the startup banner), `--tls`/`--tls-port` (self-signed HTTPS on
+port+1 — secure context for iOS Screen Wake Lock; cert persisted in the user
+data dir and served at `/opendeck-cert.cer`). The startup banner prints the
+pairing token,
 WebSocket URL, path, and monitor size — desktop companion apps parse it, so
 keep the format stable.
 
@@ -63,6 +66,11 @@ processes via `sysinfo`; both spawn-blocking), `GET|POST|DELETE /clipboard`
   IOBluetooth); Linux falls back to rfkill/wireless-tools/xrandr.
 - `src/opendeck-ctl.swift` — macOS helper embedded via `include_str!`,
   compiled with `swiftc` into a temp dir on first use.
+- `src/tui.rs` — ratatui/crossterm terminal UI for `--tui` (overview,
+  devices, actions, logs tabs).
+- `src/tls.rs` — self-signed cert generation/persistence (rcgen) for `--tls`;
+  DER bytes exposed via `AppState::tls_cert` for the `/opendeck-cert.cer`
+  download route.
 - `src/protocol.rs` — serde wire types shared with every client. Normative spec:
   `docs/PROTOCOL.md` at repo root — update both together.
 

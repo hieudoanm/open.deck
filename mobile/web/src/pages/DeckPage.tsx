@@ -52,7 +52,11 @@ export const DeckPage = ({
   token: string;
   onClose: () => void;
 }) => {
-  const base = `http://${host}:${port}`;
+  // The page's own scheme decides http(s)/ws(s): when the UI is served over
+  // the server's --tls HTTPS port, API calls and the socket must use TLS too
+  // (and https is what unlocks the Screen Wake Lock API on iOS).
+  const secure = window.location.protocol === "https:";
+  const base = `${secure ? "https" : "http"}://${host}:${port}`;
   const [statusText, setStatusText] = useState("connecting…");
   const [statusOk, setStatusOk] = useState(false);
   const [hello, setHello] = useState<HelloMsg | null>(null);
@@ -98,7 +102,7 @@ export const DeckPage = ({
 
   useEffect(() => {
     let closed = false;
-    const url = `ws://${host}:${port}/ws?token=${encodeURIComponent(token)}`;
+    const url = `${secure ? "wss" : "ws"}://${host}:${port}/ws?token=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
     wsRef.current = ws;
 
