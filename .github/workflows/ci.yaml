@@ -228,7 +228,7 @@ jobs:
           retention-days: 7
 
   mobile-android:
-    name: Mobile - Android
+    name: Mobile - Native - Android
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -268,7 +268,7 @@ jobs:
           retention-days: 7
 
   mobile-ios:
-    name: Mobile - iOS
+    name: Mobile - Native - iOS
     runs-on: macos-latest
     timeout-minutes: 30
 
@@ -303,7 +303,7 @@ jobs:
           retention-days: 7
 
   mobile-web-android:
-    name: Mobile Web - Android
+    name: Mobile - Web - Android
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -378,7 +378,7 @@ jobs:
           retention-days: 7
 
   mobile-web-ios:
-    name: Mobile Web - iOS
+    name: Mobile - Web - iOS
     runs-on: macos-latest
     timeout-minutes: 60
 
