@@ -26,6 +26,6 @@ include_dir = "=0.7.4"
 ratatui = "=0.30.2"
 crossterm = "=0.29.0"
 axum-server = { version = "=0.7.3", features = ["tls-rustls"] }
-rcgen = "=0.13.2"
+rcgen = "=0.14.10"
 dirs = "=6.0.0"
 rustls-pemfile = "=2.2.0"
