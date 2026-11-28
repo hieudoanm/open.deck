@@ -20,7 +20,13 @@ desktop companion app.
 ./target/release/open-deck-server --port 47821 --fps 20 --quality 80
 ./target/release/open-deck-server --token MYTOKEN   # or OPENSDECK_TOKEN
 ./target/release/open-deck-server --bind 192.168.1.10
+./target/release/open-deck-server --tui             # interactive terminal UI
 ```
+
+`--tui` replaces the startup banner with tabs for server/pairing info, host
+stats, connected devices, actions, and logs. Use `Tab`/`1`-`4` to switch,
+`↑`/`↓` to select, `Enter` to run an action or disconnect a device, and `q` to
+quit.
 
 ## Endpoints
 

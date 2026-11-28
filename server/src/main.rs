@@ -9,13 +9,14 @@ mod hostinfo;
 mod input;
 mod protocol;
 mod stats;
+mod tui;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result};
 use axum::{
@@ -37,7 +38,7 @@ use tower_http::cors::CorsLayer;
 use tracing::{info, warn};
 
 use actions::ActionEngine;
-use capture::{spawn_capture, CaptureConfig, MonitorInfo};
+use capture::{spawn_capture, CaptureConfig, CaptureStats, MonitorInfo};
 use protocol::{ClientMessage, Frame, ServerMessage};
 
 #[derive(Parser)]
@@ -72,6 +73,10 @@ struct Args {
     /// $XDG_CONFIG_HOME/opendeck/actions.json (or ~/.config/opendeck/actions.json).
     #[arg(long)]
     actions: Option<PathBuf>,
+
+    /// Run the interactive terminal UI instead of the startup banner.
+    #[arg(long)]
+    tui: bool,
 }
 
 /// A connected client device, surfaced via GET /devices.
@@ -114,6 +119,7 @@ struct AppState {
     actions: Arc<ActionEngine>,
     stats: broadcast::Sender<ServerMessage>,
     clipboard: clipboard::SharedClipboard,
+    capture_stats: Arc<CaptureStats>,
 }
 
 #[derive(serde::Serialize)]
@@ -150,25 +156,38 @@ struct ControlActRequest {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
-        .init();
-
     let args = Args::parse();
+    let filter =
+        tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into());
+    let mut tui_log_rx = None;
+    if args.tui {
+        let (tap, rx) = tui::log_channel();
+        tui_log_rx = Some(rx);
+        tracing_subscriber::fmt()
+            .with_env_filter(filter)
+            .with_writer(tap)
+            .with_ansi(false)
+            .init();
+    } else {
+        tracing_subscriber::fmt().with_env_filter(filter).init();
+    }
+
     let token = args.token.unwrap_or_else(|| {
         Alphanumeric
             .sample_string(&mut rand::rng(), 8)
             .to_uppercase()
     });
 
-    let (frames, monitor) = spawn_capture(CaptureConfig {
-        fps: args.fps,
-        quality: args.quality.clamp(1, 100),
-        max_width: args.max_width,
-        max_height: args.max_width * 2,
-    })?;
+    let capture_stats = Arc::new(CaptureStats::default());
+    let (frames, monitor) = spawn_capture(
+        CaptureConfig {
+            fps: args.fps,
+            quality: args.quality.clamp(1, 100),
+            max_width: args.max_width,
+            max_height: args.max_width * 2,
+        },
+        capture_stats.clone(),
+    )?;
 
     let input_tx = input::spawn_input_thread();
     let actions = Arc::new(ActionEngine::load(args.actions.as_deref())?);
@@ -189,6 +208,7 @@ async fn main() -> Result<()> {
         actions,
         stats: stats_tx,
         clipboard: clipboard_state,
+        capture_stats,
     });
 
     let app = Router::new()
@@ -211,48 +231,102 @@ async fn main() -> Result<()> {
         .route("/controls", post(controls_act_handler))
         .route("/ws", get(ws_handler))
         .layer(CorsLayer::permissive())
-        .with_state(state);
+        .with_state(state.clone());
 
     let addr: SocketAddr = format!("{}:{}", args.bind, args.port)
         .parse()
         .context("invalid bind address")?;
 
     // Print pairing info prominently — this is what the user types into
-    // the phone/desktop app (or encodes as a QR code).
-    println!();
-    println!("=== OpenDeck server is running ===");
-    println!("  Pairing token : {token}");
-    println!("  WebSocket URL : ws://<this-pc>:{}", args.port);
-    println!("  Path          : /ws?token=<token>");
-    println!(
-        "  Monitor       : {}x{} @ {}fps",
-        monitor.width, monitor.height, args.fps
-    );
-    println!("  Actions       : GET /actions, POST /actions/run");
-    println!("===============================");
-    if let Some(ip) = lan_ip() {
-        let url = format!(
-            "http://{ip}:{}/?host={ip}&port={}&token={token}",
-            args.port, args.port
-        );
+    // the phone/desktop app (or encodes as a QR code). The TUI shows the
+    // same details interactively instead.
+    if !args.tui {
         println!();
-        println!("  Web UI (scan QR on your phone): {url}");
-        if let Ok(code) = qrcode::QrCode::new(url.as_bytes()) {
-            println!(
-                "{}",
-                code.render::<qrcode::render::unicode::Dense1x2>().build()
+        println!("=== OpenDeck server is running ===");
+        println!("  Pairing token : {token}");
+        println!("  WebSocket URL : ws://<this-pc>:{}", args.port);
+        println!("  Path          : /ws?token=<token>");
+        println!(
+            "  Monitor       : {}x{} @ {}fps",
+            monitor.width, monitor.height, args.fps
+        );
+        println!("  Actions       : GET /actions, POST /actions/run");
+        println!("===============================");
+        if let Some(ip) = lan_ip() {
+            let url = format!(
+                "http://{ip}:{}/?host={ip}&port={}&token={token}",
+                args.port, args.port
             );
+            println!();
+            println!("  Web UI (scan QR on your phone): {url}");
+            if let Ok(code) = qrcode::QrCode::new(url.as_bytes()) {
+                println!(
+                    "{}",
+                    code.render::<qrcode::render::unicode::Dense1x2>().build()
+                );
+            }
         }
+        println!();
     }
-    println!();
     info!(%addr, "listening");
 
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(
-        listener,
-        app.into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .await?;
+    let mut server = tokio::spawn(async move {
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+    });
+
+    if args.tui {
+        let shutdown = Arc::new(AtomicBool::new(false));
+        let tui_ctx = tui::TuiContext {
+            state: state.clone(),
+            addr,
+            monitor,
+            fps: args.fps,
+            quality: args.quality.clamp(1, 100),
+            max_width: args.max_width,
+            lan_ip: lan_ip(),
+            capture_stats: state.capture_stats.clone(),
+            log_rx: tui_log_rx.expect("TUI log receiver"),
+            started: Instant::now(),
+            shutdown: shutdown.clone(),
+        };
+        let mut tui = tokio::task::spawn_blocking(move || tui::run(tui_ctx));
+        let result = tokio::select! {
+            res = &mut server => {
+                shutdown.store(true, Ordering::Relaxed);
+                let _ = tui.await;
+                match res {
+                    Ok(inner) => inner.map_err(anyhow::Error::from),
+                    Err(e) => Err(e.into()),
+                }
+            }
+            res = &mut tui => {
+                shutdown.store(true, Ordering::Relaxed);
+                server.abort();
+                let _ = server.await;
+                match res {
+                    Ok(inner) => inner,
+                    Err(e) => Err(e.into()),
+                }
+            }
+        };
+        // The capture loop is a blocking task that never exits on its own;
+        // leaving the runtime would wait for it, so quit the process directly
+        // after the TUI has restored the terminal.
+        match result {
+            Ok(()) => std::process::exit(0),
+            Err(e) => {
+                eprintln!("{e:#}");
+                std::process::exit(1);
+            }
+        }
+    } else {
+        server.await.context("server task")??;
+    }
     Ok(())
 }
 

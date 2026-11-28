@@ -15,9 +15,10 @@ cargo test
 ```
 
 Useful flags: `--bind`, `--port` (default `47821`), `--fps`, `--quality`,
-`--max-width`, `--token` (or `OPENSDECK_TOKEN`). The startup banner prints the
-pairing token, WebSocket URL, path, and monitor size — desktop companion apps
-parse it, so keep the format stable.
+`--max-width`, `--token` (or `OPENSDECK_TOKEN`), `--tui` (interactive terminal
+UI; replaces the startup banner). The startup banner prints the pairing token,
+WebSocket URL, path, and monitor size — desktop companion apps parse it, so
+keep the format stable.
 
 HTTP endpoints: `GET /` and any other unmatched path serve the embedded web
 UI — the Vite build output in `server/web/` (source: `mobile/web/`, built via
@@ -35,6 +36,9 @@ processes via `sysinfo`; both spawn-blocking), `GET|POST|DELETE /clipboard`
 
 - `src/main.rs` — CLI args (`clap`), Axum router, per-client socket tasks,
   broadcast frame fan-out, client counter.
+- `src/tui.rs` — opt-in `--tui` terminal UI (ratatui/crossterm): overview,
+  devices, actions, and logs; quitting exits the process because the capture
+  blocking task has no shutdown path.
 - `src/capture.rs` — monitor enumeration + frame capture (`xcap`) and JPEG
   encoding (`image`); emits `protocol::Frame` on a `tokio::broadcast` channel.
 - `src/stats.rs` — host metrics sampler (`sysinfo`, ~2s cadence) broadcast as

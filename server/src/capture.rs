@@ -1,6 +1,7 @@
 //! Screen capture loop: grabs the primary monitor with xcap, downscales and
 //! JPEG-encodes it, and broadcasts frames to all connected WebSocket clients.
 
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -26,9 +27,22 @@ pub struct MonitorInfo {
     pub height: u32,
 }
 
+/// Counters the TUI uses to show real stream throughput. Capture only runs
+/// while at least one client is subscribed, so these stay at zero when idle.
+#[derive(Debug, Default)]
+pub struct CaptureStats {
+    pub frames: AtomicU64,
+    pub bytes: AtomicU64,
+    pub width: AtomicU32,
+    pub height: AtomicU32,
+}
+
 /// Returns the broadcast sender plus the monitor's native resolution.
 /// Spawns the capture task on the current tokio runtime.
-pub fn spawn_capture(cfg: CaptureConfig) -> Result<(broadcast::Sender<Arc<Frame>>, MonitorInfo)> {
+pub fn spawn_capture(
+    cfg: CaptureConfig,
+    stats: Arc<CaptureStats>,
+) -> Result<(broadcast::Sender<Arc<Frame>>, MonitorInfo)> {
     let monitors = Monitor::all().context("enumerate monitors")?;
     let monitor = monitors
         .into_iter()
@@ -44,6 +58,7 @@ pub fn spawn_capture(cfg: CaptureConfig) -> Result<(broadcast::Sender<Arc<Frame>
 
     let (tx, _) = broadcast::channel::<Arc<Frame>>(4);
     let tx2 = tx.clone();
+    let stats2 = stats.clone();
 
     tokio::task::spawn_blocking(move || {
         let interval = Duration::from_secs_f64(1.0 / cfg.fps.max(1) as f64);
@@ -70,7 +85,15 @@ pub fn spawn_capture(cfg: CaptureConfig) -> Result<(broadcast::Sender<Arc<Frame>
             if tx2.receiver_count() > 0 {
                 match capture_frame(&monitor, &cfg) {
                     Ok(Some(f)) => {
-                        let _ = tx2.send(Arc::new(f));
+                        let width = f.width;
+                        let height = f.height;
+                        let bytes = f.jpeg.len() as u64;
+                        if tx2.send(Arc::new(f)).is_ok() {
+                            stats2.frames.fetch_add(1, Ordering::Relaxed);
+                            stats2.bytes.fetch_add(bytes, Ordering::Relaxed);
+                            stats2.width.store(width, Ordering::Relaxed);
+                            stats2.height.store(height, Ordering::Relaxed);
+                        }
                     }
                     Ok(None) => {}
                     Err(e) => warn!("capture failed: {e:#}"),
