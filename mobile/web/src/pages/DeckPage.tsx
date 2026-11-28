@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWakeLock } from "../hooks/useWakeLock";
 import { fmtBytes } from "../lib/format";
+import { APP_VERSION, BUILD_TIME } from "../lib/build";
 import type {
   AppEntry,
   HelloMsg,
@@ -37,6 +38,8 @@ const ICON_BTN_DANGER_CLS =
   "size-8 rounded-full border border-error/40 bg-base-300 text-error text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-error active:text-white active:border-error";
 const WAKE_BADGE_CLS =
   "text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral text-muted shrink-0";
+const VERSION_BTN_CLS =
+  "text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral bg-base-300 text-muted cursor-pointer shrink-0 active:bg-primary active:text-white active:border-primary";
 
 export const DeckPage = ({
   host,
@@ -60,6 +63,7 @@ export const DeckPage = ({
   const [page, setPage] = useState(0);
   const [calcExpr, setCalcExpr] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [showBuild, setShowBuild] = useState(false);
   const wake = useWakeLock();
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -209,6 +213,19 @@ export const DeckPage = ({
         >
           <PiArrowClockwise />
         </button>
+        <button
+          className={VERSION_BTN_CLS}
+          aria-label={`version ${APP_VERSION}`}
+          title={`built ${BUILD_TIME}`}
+          onClick={() => setShowBuild((s) => !s)}
+        >
+          v{APP_VERSION}
+        </button>
+        {showBuild && (
+          <span className={WAKE_BADGE_CLS} title="build time">
+            {BUILD_TIME}
+          </span>
+        )}
         <button
           className={ICON_BTN_DANGER_CLS}
           aria-label="disconnect"
