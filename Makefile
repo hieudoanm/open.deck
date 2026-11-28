@@ -11,19 +11,23 @@
 #
 # Server flags: --port (default 47821), --fps, --quality, --max-width,
 # --bind, --token, --actions. The web UI is served at http://localhost:47821/
+# Pass TLS=1 to also serve HTTPS on port+1 (self-signed cert; needed for
+# iOS Screen Wake Lock in the browser).
 
 PORT ?= 47821
+TLS ?=
+TLS_FLAGS := $(if $(TLS),--tls,)
 
 .PHONY: dev dev-rel dev-web build test lint web
 
-dev: ## Start the companion server locally (debug)
-	cd server && cargo run -- --port $(PORT)
+dev: ## Start the companion server locally (debug, TLS=1 for HTTPS)
+	cd server && cargo run -- --port $(PORT) $(TLS_FLAGS)
 
-dev-rel: ## Start the companion server locally (release)
-	cd server && cargo run --release -- --port $(PORT)
+dev-rel: ## Start the companion server locally (release, TLS=1 for HTTPS)
+	cd server && cargo run --release -- --port $(PORT) $(TLS_FLAGS)
 
-dev-web: ## Server + web dashboard together (fixed dev token)
-	(cd server && cargo run -- --port $(PORT) --token dev) & \
+dev-web: ## Server + web dashboard together (fixed dev token, TLS=1 for HTTPS)
+	(cd server && cargo run -- --port $(PORT) --token dev $(TLS_FLAGS)) & \
 	trap 'kill %1' INT TERM EXIT; \
 	VITE_TOKEN=dev pnpm --filter @opendeck/web dev
 
