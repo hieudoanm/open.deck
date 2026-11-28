@@ -355,7 +355,22 @@ fn serve_web_file(rel: &str) -> Response {
     match WEB_DIR.get_file(rel) {
         Some(file) => {
             let ct = web_content_type(file.path().to_string_lossy().as_ref());
-            ([(axum::http::header::CONTENT_TYPE, ct)], file.contents()).into_response()
+            // Vite fingerprints files under assets/ — safe to cache forever.
+            // Everything else (index.html, manifest, icons, wake.mp4) must be
+            // revalidated so refreshes pick up new UI builds.
+            let cache = if rel.starts_with("assets/") {
+                "public, max-age=31536000, immutable"
+            } else {
+                "no-cache"
+            };
+            (
+                [
+                    (axum::http::header::CONTENT_TYPE, ct),
+                    (axum::http::header::CACHE_CONTROL, cache),
+                ],
+                file.contents(),
+            )
+                .into_response()
         }
         None => StatusCode::NOT_FOUND.into_response(),
     }
