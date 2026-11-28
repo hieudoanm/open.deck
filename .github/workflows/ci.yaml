@@ -330,7 +330,7 @@ jobs:
           java-version: '17.0.21+9'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v4.0.4
 
       - name: Set NDK path
         run: |
