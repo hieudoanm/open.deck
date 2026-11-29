@@ -31,8 +31,9 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   `SessionState.deckConnected` for the accessibility service.
   `onTagScanned` records every read to `nfcHistory` and auto-opens the
   first http(s) URI record when `settings.autoOpenUrl` is on.
-- `MainActivity.kt` — `HorizontalPager` over `DeckPage` (deck/clock/system/
-  ip/ports/apps/clipboard/nfc) with tappable dots — parity with iOS `DeckPagerView`;
+- `MainActivity.kt` — `HorizontalPager` over `DeckPage` (deck/control/clock/
+  system/ip/ports/apps/clipboard/nfc/bookmarks/calc/converter/widgets) with
+  tappable dots — parity with iOS `DeckPagerView`;
   plus input mapping:
   `mapToDesktop()` converts view coords → stream coords → absolute desktop
   pixels (must match `ContentScale.Fit` letterboxing); `keyNameFor()` maps
@@ -52,11 +53,23 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   per-interface net rates (parity with iOS `System/`).
 - `IPScreen.kt`, `IPService.kt` — IP info page (local interfaces + public IP
   lookup); parity with iOS `IP/`.
-- `HostApi.kt`, `PortsScreen.kt`, `AppsScreen.kt` — host-introspection pages
-  hitting the server's `GET /ports` (5s poll), `POST /ports/kill`
-  (Kill/Force-kill dialog), `GET /apps` (2s poll), and token-gated
-  `/clipboard` endpoints; parity with iOS `Host/` and omni's Ports/Apps
-  views. `HostApi` takes the pairing `token` as a third arg.
+- `HostApi.kt`, `PortsScreen.kt`, `AppsScreen.kt`, `ControlsScreen.kt` —
+  host-introspection pages hitting the server's `GET /ports` (5s poll),
+  `POST /ports/kill` (Kill/Force-kill dialog), `GET /apps` (2s poll),
+  `GET/POST /controls` hardware toggles, token-gated `/clipboard` and `/open`
+  endpoints; parity with iOS `Host/` and omni's Ports/Apps views. `HostApi`
+  takes the pairing `token` as a third arg.
+- `BookmarksData.kt`, `BookmarksScreen.kt` — bookmark grid → `POST /open` on
+  the host desktop; data generated from `mobile/web/src/data/bookmarks.ts` by
+  `scripts/gen-bookmarks.mjs` (do not edit).
+- `Expr.kt`, `Convert.kt`, `CalculatorScreen.kt`, `ConverterScreen.kt` —
+  calculator + unit converter (web `CalculatorView`/`ConverterView` parity);
+  `Expr` is a recursive-descent evaluator, `Convert` holds the category/rate
+  tables, and `DeckViewModel.expression` is shared between both screens.
+- `MarketData.kt`, `WidgetsScreen.kt` — Info page (web `src/widgets/`
+  Countdown/Crypto/Forex/Stock parity): CoinGecko, open.er-api.com VND base,
+  and CNBC quote fetchers with the same cache windows as web; countdown
+  persists in SharedPreferences `opendeck_widgets`/`countdown`.
 - `ClipboardScreen.kt` — clipboard history viewer (`ClipboardManager`)
   with a Phone/Desktop toggle; desktop mode polls `GET /clipboard` and
   writes back via `POST /clipboard`; parity with iOS `Clipboard/`.

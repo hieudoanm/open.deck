@@ -24,7 +24,8 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
 - `OpenDeck/OpenDeckApp.swift` — `@main`; hosts `DeckPagerView`; backgrounding
   disconnects the session (Android `onStop` parity).
 - `OpenDeck/DeckPagerView.swift` — swipeable dashboard: `TabView(.page)` over
-  `DeckPage` (deck/clock/system/ip/ports/apps/clipboard/nfc), custom tappable `PageDots`.
+  `DeckPage` (deck/control/clock/system/ip/ports/apps/clipboard/nfc/bookmarks/
+  calc/converter/widgets), custom tappable `PageDots`.
   Paging is disabled while the stream page is connected so its mouse drag
   gesture doesn't fight the pager pan.
 - `OpenDeck/DeckModel.swift` — `@MainActor ObservableObject`: form fields
@@ -58,7 +59,20 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   built from the connect form's host/port + pairing `token`),
   `PortsView.swift` (`GET /ports` 5s poll, search, swipe-to-kill →
   `POST /ports/kill` with SIGTERM/SIGKILL confirm), `AppsView.swift`
-  (`GET /apps`, 2s poll, search) — ports of omni's Ports/Apps views.
+  (`GET /apps`, 2s poll, search), `ControlsView.swift` (`GET/POST /controls`
+  hardware toggles — web `ControlView` parity) — ports of omni's Ports/Apps
+  views.
+- `OpenDeck/Bookmarks/` — bookmark grid → `POST /open` on the host desktop;
+  `BookmarksData.swift` is generated from `mobile/web/src/data/bookmarks.ts`
+  by `scripts/gen-bookmarks.mjs` (do not edit).
+- `OpenDeck/Calc/` — calculator + unit converter (web `CalculatorView`/
+  `ConverterView` parity): `ExprEval.swift` recursive-descent evaluator,
+  `Convert.swift` category/rate tables, shared `DeckModel.expression`.
+- `OpenDeck/Widgets/` — Info page (web `src/widgets/` Countdown/Crypto/
+  Forex/Stock parity): `MarketData.swift` fetchers (CoinGecko, open.er-api.com
+  VND base, CNBC quotes — same endpoints + cache windows as web),
+  `WidgetsView.swift` cards; countdown persists via `@AppStorage`
+  `opendeck.countdown`. Date/time/weather/timer already live in `Clock/`.
 - `OpenDeck/Clipboard/` — `UIPasteboard` history viewer with a
   Phone/Desktop toggle: desktop mode polls `GET /clipboard` and writes
   back via `POST /clipboard` (`ClipboardStore`, `ClipboardView`).

@@ -5,6 +5,7 @@ import SwiftUI
 /// horizontal swipe (Android parity: `HorizontalPager` in `MainActivity`).
 enum DeckPage: Int, Hashable, CaseIterable {
     case deck
+    case control
     case clock
     case system
     case ip
@@ -12,10 +13,15 @@ enum DeckPage: Int, Hashable, CaseIterable {
     case apps
     case clipboard
     case nfc
+    case bookmarks
+    case calc
+    case converter
+    case widgets
 
     var title: String {
         switch self {
         case .deck: return "Deck"
+        case .control: return "Control"
         case .clock: return "Clock"
         case .system: return "System"
         case .ip: return "IP"
@@ -23,12 +29,17 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .apps: return "Apps"
         case .clipboard: return "Clipboard"
         case .nfc: return "NFC"
+        case .bookmarks: return "Bookmarks"
+        case .calc: return "Calc"
+        case .converter: return "Convert"
+        case .widgets: return "Info"
         }
     }
 
     var systemImage: String {
         switch self {
         case .deck: return "display"
+        case .control: return "switch.2"
         case .clock: return "clock"
         case .system: return "cpu"
         case .ip: return "network"
@@ -36,6 +47,10 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .apps: return "square.grid.2x2"
         case .clipboard: return "doc.on.doc"
         case .nfc: return "antenna.radiowaves.left.and.right"
+        case .bookmarks: return "bookmark"
+        case .calc: return "plus.forwardslash.minus"
+        case .converter: return "arrow.left.arrow.right"
+        case .widgets: return "info.circle"
         }
     }
 }
@@ -46,6 +61,7 @@ struct DeckPagerView: View {
     var body: some View {
         TabView(selection: $model.page) {
             deckPage.tag(DeckPage.deck)
+            ControlsView(model: model).tag(DeckPage.control)
             ClockView().tag(DeckPage.clock)
             SystemView(model: model).tag(DeckPage.system)
             IPView().tag(DeckPage.ip)
@@ -53,6 +69,10 @@ struct DeckPagerView: View {
             AppsView(model: model).tag(DeckPage.apps)
             ClipboardView(model: model).tag(DeckPage.clipboard)
             NfcView(model: model).tag(DeckPage.nfc)
+            BookmarksView(model: model).tag(DeckPage.bookmarks)
+            CalculatorView(model: model).tag(DeckPage.calc)
+            ConverterView(model: model).tag(DeckPage.converter)
+            WidgetsView().tag(DeckPage.widgets)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         // The stream page's mouse drag would fight the pager's pan gesture;

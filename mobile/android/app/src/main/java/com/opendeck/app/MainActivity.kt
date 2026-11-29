@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
 
 /// Swipeable dashboard pages — the phone is meant to lie horizontally like a
 /// Stream Deck (parity with iOS DeckPagerView).
-enum class DeckPage { DECK, CLOCK, SYSTEM, IP, PORTS, APPS, CLIPBOARD, NFC }
+enum class DeckPage { DECK, CONTROL, CLOCK, SYSTEM, IP, PORTS, APPS, CLIPBOARD, NFC, BOOKMARKS, CALC, CONVERTER, WIDGETS }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -140,6 +140,7 @@ fun DeckPager(vm: DeckViewModel) {
             when (DeckPage.entries[page]) {
                 DeckPage.DECK ->
                     if (vm.connState == ConnState.CONNECTED) DeckScreen(vm) else ConnectScreen(vm)
+                DeckPage.CONTROL -> ControlsScreen(vm)
                 DeckPage.CLOCK -> ClockScreen()
                 DeckPage.SYSTEM -> SystemScreen(vm)
                 DeckPage.IP -> IPScreen()
@@ -147,6 +148,10 @@ fun DeckPager(vm: DeckViewModel) {
                 DeckPage.APPS -> AppsScreen(vm)
                 DeckPage.CLIPBOARD -> ClipboardScreen(vm)
                 DeckPage.NFC -> NfcScreen(vm)
+                DeckPage.BOOKMARKS -> BookmarksScreen(vm)
+                DeckPage.CALC -> CalculatorScreen(vm)
+                DeckPage.CONVERTER -> ConverterScreen(vm)
+                DeckPage.WIDGETS -> WidgetsScreen(vm)
             }
         }
         // Tappable page dots — needed on the Deck page, whose touch stream

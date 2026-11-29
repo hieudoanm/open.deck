@@ -42,6 +42,21 @@ data class AppEntry(
     }
 }
 
+/** `GET /controls` row — host hardware control (server `controls.rs`). */
+data class ControlInfo(
+    val id: String,
+    val label: String,
+    /** `toggle` | `cycle` | `level` */
+    val kind: String,
+    val supported: Boolean,
+    val on: Boolean?,
+    /** 0-100 for `level` controls. */
+    val value: Int?,
+    val detail: String?,
+)
+
+data class ControlsResponse(val platform: String, val controls: List<ControlInfo>)
+
 /** Desktop clipboard entry — `GET /clipboard` row (server `clipboard.rs`). */
 data class ClipboardEntry(
     val id: Long,
@@ -113,6 +128,39 @@ class HostApi(host: String, port: String, private val token: String = "") {
     /** `POST /clipboard` — write text to the desktop clipboard + record it. */
     suspend fun clipboardWrite(content: String) = withContext(Dispatchers.IO) {
         post("clipboard", JSONObject().put("content", content).toString())
+    }
+
+    /** `GET /controls` — host hardware controls (wifi/sound/bluetooth/keyboard/brightness). */
+    suspend fun controls(): ControlsResponse = withContext(Dispatchers.IO) {
+        val o = JSONObject(get("controls").body!!.string())
+        val rows = o.optJSONArray("controls") ?: JSONArray()
+        ControlsResponse(
+            platform = o.optString("platform"),
+            controls = rows.objects().map { c ->
+                ControlInfo(
+                    id = c.optString("id"),
+                    label = c.optString("label"),
+                    kind = c.optString("kind"),
+                    supported = c.optBoolean("supported"),
+                    on = if (c.isNull("on")) null else c.optBoolean("on"),
+                    value = if (c.isNull("value")) null else c.optInt("value"),
+                    detail = if (c.isNull("detail")) null else c.optString("detail"),
+                )
+            },
+        )
+    }
+
+    /** `POST /controls` — `action` is `toggle`, `next` (cycle), or `set` (level + `value`). */
+    suspend fun controlAct(id: String, action: String, value: Int? = null) =
+        withContext(Dispatchers.IO) {
+            val body = JSONObject().put("id", id).put("action", action)
+            if (value != null) body.put("value", value)
+            post("controls", body.toString())
+        }
+
+    /** `POST /open` — open `url` on the host desktop's default browser. */
+    suspend fun openUrl(url: String) = withContext(Dispatchers.IO) {
+        post("open", JSONObject().put("url", url).toString()).close()
     }
 
     /** `DELETE /clipboard` — clear desktop clipboard history. */

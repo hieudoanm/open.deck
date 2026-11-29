@@ -81,6 +81,8 @@ requires an Android SDK + NDK, then `pnpm tauri:android:init` generates
 - The pager pages are a fixed array in `DeckView` — new pages get dots,
   arrows, and swipe support automatically.
 - Bookmark tiles call `POST /open?token=…` on the server (token-gated);
-  links open on the **host desktop's** default browser.
+  links open on the **host desktop's** default browser. `src/data/bookmarks.ts`
+  is the canonical bookmark list — `node scripts/gen-bookmarks.mjs` (repo
+  root) regenerates the native copies (`BookmarksData.swift`/`.kt`).
 - ESLint uses `eslint-plugin-react-hooks` — avoid synchronous `setState`
   inside effect bodies (`react-hooks/set-state-in-effect`).

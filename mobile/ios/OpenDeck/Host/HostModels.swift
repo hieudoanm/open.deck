@@ -69,6 +69,24 @@ struct ClipboardEntry: Decodable, Identifiable, Hashable {
     }
 }
 
+/// `GET /controls` row — host hardware control (server `controls.rs`).
+struct ControlInfo: Decodable, Identifiable, Hashable {
+    var id: String
+    var label: String
+    /// `toggle` | `cycle` | `level`
+    var kind: String
+    var supported: Bool
+    var on: Bool?
+    /// 0-100 for `level` controls.
+    var value: Int?
+    var detail: String?
+}
+
+struct ControlsResponse: Decodable {
+    var platform: String
+    var controls: [ControlInfo]
+}
+
 /// Thin client for the server's host-introspection HTTP endpoints.
 /// Base URL is derived from the connect form's host/port; `token` is the
 /// pairing token required by the destructive/sensitive routes.
@@ -125,6 +143,41 @@ struct HostAPI {
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["content": content])
+        let (_, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+    }
+
+    /// `GET /controls` — host hardware controls (wifi/sound/bluetooth/keyboard/brightness).
+    func controls() async throws -> ControlsResponse {
+        try await get("controls")
+    }
+
+    /// `POST /controls` — `action` is `toggle`, `next` (cycle), or `set` (level + `value`).
+    func controlAct(id: String, action: String, value: Int? = nil) async throws {
+        var comps = URLComponents(url: base.appendingPathComponent("controls"), resolvingAgainstBaseURL: false)!
+        comps.queryItems = [URLQueryItem(name: "token", value: token)]
+        var req = URLRequest(url: comps.url!)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        var body: [String: Any] = ["id": id, "action": action]
+        if let value { body["value"] = value }
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (_, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+    }
+
+    /// `POST /open` — open `url` on the host desktop's default browser.
+    func openUrl(_ url: String) async throws {
+        var comps = URLComponents(url: base.appendingPathComponent("open"), resolvingAgainstBaseURL: false)!
+        comps.queryItems = [URLQueryItem(name: "token", value: token)]
+        var req = URLRequest(url: comps.url!)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: ["url": url])
         let (_, resp) = try await URLSession.shared.data(for: req)
         guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             throw URLError(.badServerResponse)

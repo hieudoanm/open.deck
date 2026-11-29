@@ -31,6 +31,10 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
     // swiped left/right (parity with iOS DeckModel.page).
     var page by mutableStateOf(DeckPage.DECK)
 
+    /** Shared calculator expression — Calculator edits, Converter reads
+     *  (web `DeckPage` parity: both views share one `expression` state). */
+    var expression by mutableStateOf("")
+
     // NFC tool state
     var nfcInfo by mutableStateOf<NfcTagInfo?>(null)
     var nfcMessage by mutableStateOf<String?>(null)
