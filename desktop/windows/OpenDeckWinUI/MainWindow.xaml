@@ -122,6 +122,119 @@
                     </StackPanel>
                 </Expander>
 
+                <!-- Applications -->
+                <Expander Header="Applications">
+                    <StackPanel Spacing="6" Margin="0,8,0,0">
+                        <Grid>
+                            <TextBox x:Name="AppsFilterBox" PlaceholderText="Filter apps"
+                                     Width="220" HorizontalAlignment="Left"/>
+                            <Button x:Name="AppsRefreshButton" Content="Refresh"
+                                    HorizontalAlignment="Right" Click="AppsRefresh_Click"/>
+                        </Grid>
+                        <ListView x:Name="AppsList" MinHeight="60" MaxHeight="240">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11"
+                                                       Opacity="0.6" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Launch" FontSize="11"
+                                                Padding="8,2" Tag="{Binding}"
+                                                Click="AppLaunch_Click"/>
+                                        <Button Grid.Column="2" Content="Uninstall" FontSize="11"
+                                                Padding="8,2" Tag="{Binding}"
+                                                Click="AppUninstall_Click"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock x:Name="NoAppsText" Text="No applications found."
+                                   Opacity="0.5" FontSize="12"/>
+                    </StackPanel>
+                </Expander>
+
+                <!-- Packages (winget) -->
+                <Expander Header="Packages" x:Name="PackagesExpander">
+                    <StackPanel Spacing="6" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox x:Name="PkgSearchBox" PlaceholderText="Search winget packages"
+                                     Width="240" KeyDown="PkgSearchBox_KeyDown"/>
+                            <Button Content="Search" Click="PkgSearch_Click"/>
+                            <Button Content="Refresh" Click="PkgRefresh_Click"/>
+                            <Button Content="Upgrade all" Click="PkgUpgradeAll_Click"/>
+                        </StackPanel>
+                        <ListView x:Name="PkgList" MinHeight="60" MaxHeight="240">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11"
+                                                       Opacity="0.6" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{Binding Action}"
+                                                FontSize="11" Padding="8,2" Tag="{Binding}"
+                                                Click="PkgAction_Click"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock x:Name="PkgStatusText" Text="" FontSize="11" Opacity="0.6"/>
+                        <TextBlock x:Name="NoPkgsText" Text="No packages."
+                                   Opacity="0.5" FontSize="12"/>
+                    </StackPanel>
+                </Expander>
+
+                <!-- Services -->
+                <Expander Header="Services">
+                    <StackPanel Spacing="6" Margin="0,8,0,0">
+                        <Grid>
+                            <TextBox x:Name="SvcFilterBox" PlaceholderText="Filter services"
+                                     Width="220" HorizontalAlignment="Left"/>
+                            <Button Content="Refresh" HorizontalAlignment="Right"
+                                    Click="SvcRefresh_Click"/>
+                        </Grid>
+                        <ListView x:Name="ServicesList" MinHeight="60" MaxHeight="240">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding State}" FontSize="11"
+                                                       Opacity="0.6"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Start" FontSize="11"
+                                                Padding="8,2" Tag="{Binding}" IsEnabled="{Binding CanStart}"
+                                                Click="SvcStart_Click"/>
+                                        <Button Grid.Column="2" Content="Stop" FontSize="11"
+                                                Padding="8,2" Tag="{Binding}" IsEnabled="{Binding CanStop}"
+                                                Click="SvcStop_Click"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock x:Name="NoServicesText" Text="No services found."
+                                   Opacity="0.5" FontSize="12"/>
+                    </StackPanel>
+                </Expander>
+
                 <!-- Settings -->
                 <Expander Header="Server settings">
                     <StackPanel Spacing="10" Margin="0,8,0,0" Width="320">

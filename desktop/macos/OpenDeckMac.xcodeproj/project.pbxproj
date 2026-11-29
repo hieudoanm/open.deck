@@ -7,23 +7,41 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		12E321B78F0E55D5737D63CF /* PackageDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8350A0EE2A8F59D3BDF2A310 /* PackageDetailView.swift */; };
 		372DD736A2FE83DB891ABDD4 /* OpenDeckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9FFC3E4AD0EE65884CE5B2 /* OpenDeckApp.swift */; };
 		40A17E43FC5CCE001FFC34F5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76537E2C743A02DBBCD83C2C /* ContentView.swift */; };
+		47C2D56FAEBFEE39E033159F /* PackageModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45D12CAD4C42C4E2DAC0E745 /* PackageModels.swift */; };
+		4AC8165B0443D19CD3279AAA /* BrewClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D53057FF3B06679D3A58C23E /* BrewClient.swift */; };
 		4E621329784FB3890E8D22D7 /* ServerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97A9C6F5DF9906D23670375E /* ServerManager.swift */; };
 		4FC05851D42A1A6E594ACBFE /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3B4B2FCB46038827C9B4F3D /* Models.swift */; };
+		55CDD8BC1C324BB37E5BEB93 /* BrewParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 948328613BE37414F48DE183 /* BrewParser.swift */; };
+		5AFA0978BED46B3B19C4C71E /* AppCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A0B263435C528EDB074A5E /* AppCatalog.swift */; };
 		7E4FE8F12C0D943C2D3BE219 /* Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6289240481F67EC03DCE04EC /* Permissions.swift */; };
+		CDD7D1D1FDCE5983886327FA /* AppsManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5641C7AD2C741A7048B811CE /* AppsManagerView.swift */; };
+		D77755E9B4FDC7082D4B41B1 /* HomebrewService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C68D208F2E59B9247F8EA9F /* HomebrewService.swift */; };
+		DEFF168312CCC75C325E4CB3 /* AppsBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62CD999C4A4A6F4FDE5C3FCA /* AppsBrowserView.swift */; };
 		E8132CD9100CE2E71999CF97 /* QRCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E28367B3002EA6EEF16B1DA /* QRCodeView.swift */; };
+		E8C18E1284A0C6B49390F04E /* AppsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F78BEAA57D468AE19F9CBCC /* AppsViewModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0B403FCB4A7BC92FE3DA28F6 /* OpenDeckMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenDeckMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1B9FFC3E4AD0EE65884CE5B2 /* OpenDeckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenDeckApp.swift; sourceTree = "<group>"; };
 		2BAB6C19C955A8F223F68819 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		39A0B263435C528EDB074A5E /* AppCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCatalog.swift; sourceTree = "<group>"; };
+		3C68D208F2E59B9247F8EA9F /* HomebrewService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomebrewService.swift; sourceTree = "<group>"; };
+		45D12CAD4C42C4E2DAC0E745 /* PackageModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageModels.swift; sourceTree = "<group>"; };
 		4E28367B3002EA6EEF16B1DA /* QRCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeView.swift; sourceTree = "<group>"; };
+		4F78BEAA57D468AE19F9CBCC /* AppsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppsViewModel.swift; sourceTree = "<group>"; };
+		5641C7AD2C741A7048B811CE /* AppsManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppsManagerView.swift; sourceTree = "<group>"; };
 		6289240481F67EC03DCE04EC /* Permissions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Permissions.swift; sourceTree = "<group>"; };
+		62CD999C4A4A6F4FDE5C3FCA /* AppsBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppsBrowserView.swift; sourceTree = "<group>"; };
 		76537E2C743A02DBBCD83C2C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		8350A0EE2A8F59D3BDF2A310 /* PackageDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageDetailView.swift; sourceTree = "<group>"; };
+		948328613BE37414F48DE183 /* BrewParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewParser.swift; sourceTree = "<group>"; };
 		97A9C6F5DF9906D23670375E /* ServerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerManager.swift; sourceTree = "<group>"; };
 		C3B4B2FCB46038827C9B4F3D /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		D53057FF3B06679D3A58C23E /* BrewClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewClient.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -37,6 +55,7 @@
 				6289240481F67EC03DCE04EC /* Permissions.swift */,
 				4E28367B3002EA6EEF16B1DA /* QRCodeView.swift */,
 				97A9C6F5DF9906D23670375E /* ServerManager.swift */,
+				B063C2BBAADAD6E970723E22 /* Apps */,
 			);
 			path = OpenDeckMac;
 			sourceTree = "<group>";
@@ -55,6 +74,22 @@
 				36F7D5000130D6219B7AD4B8 /* OpenDeckMac */,
 				824182613D35F46F1B537478 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		B063C2BBAADAD6E970723E22 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				39A0B263435C528EDB074A5E /* AppCatalog.swift */,
+				62CD999C4A4A6F4FDE5C3FCA /* AppsBrowserView.swift */,
+				5641C7AD2C741A7048B811CE /* AppsManagerView.swift */,
+				4F78BEAA57D468AE19F9CBCC /* AppsViewModel.swift */,
+				D53057FF3B06679D3A58C23E /* BrewClient.swift */,
+				948328613BE37414F48DE183 /* BrewParser.swift */,
+				3C68D208F2E59B9247F8EA9F /* HomebrewService.swift */,
+				8350A0EE2A8F59D3BDF2A310 /* PackageDetailView.swift */,
+				45D12CAD4C42C4E2DAC0E745 /* PackageModels.swift */,
+			);
+			path = Apps;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,9 +147,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AFA0978BED46B3B19C4C71E /* AppCatalog.swift in Sources */,
+				DEFF168312CCC75C325E4CB3 /* AppsBrowserView.swift in Sources */,
+				CDD7D1D1FDCE5983886327FA /* AppsManagerView.swift in Sources */,
+				E8C18E1284A0C6B49390F04E /* AppsViewModel.swift in Sources */,
+				4AC8165B0443D19CD3279AAA /* BrewClient.swift in Sources */,
+				55CDD8BC1C324BB37E5BEB93 /* BrewParser.swift in Sources */,
 				40A17E43FC5CCE001FFC34F5 /* ContentView.swift in Sources */,
+				D77755E9B4FDC7082D4B41B1 /* HomebrewService.swift in Sources */,
 				4FC05851D42A1A6E594ACBFE /* Models.swift in Sources */,
 				372DD736A2FE83DB891ABDD4 /* OpenDeckApp.swift in Sources */,
+				12E321B78F0E55D5737D63CF /* PackageDetailView.swift in Sources */,
+				47C2D56FAEBFEE39E033159F /* PackageModels.swift in Sources */,
 				7E4FE8F12C0D943C2D3BE219 /* Permissions.swift in Sources */,
 				E8132CD9100CE2E71999CF97 /* QRCodeView.swift in Sources */,
 				4E621329784FB3890E8D22D7 /* ServerManager.swift in Sources */,

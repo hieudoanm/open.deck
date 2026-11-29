@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Win32;
 using Microsoft.UI.Xaml;
 using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
@@ -34,6 +35,37 @@ public sealed partial class MainWindow : Window
         public string Kind { get; set; } = "";
     }
 
+    private sealed class AppItem
+    {
+        public string Name { get; set; } = "";
+        public string Subtitle { get; set; } = "";
+        public string? LaunchTarget { get; set; }
+        public string? LaunchArgs { get; set; }
+        public string? UninstallString { get; set; }
+    }
+
+    private sealed class PkgItem
+    {
+        public string Name { get; set; } = "";
+        public string Id { get; set; } = "";
+        public string Version { get; set; } = "";
+        public string Available { get; set; } = "";
+        /// install | upgrade | uninstall
+        public string Action { get; set; } = "Install";
+        public string Subtitle =>
+            Action == "Upgrade"
+                ? $"{Id} · {Version} → {Available}"
+                : $"{Id} · {Version}";
+    }
+
+    private sealed class SvcItem
+    {
+        public string Name { get; set; } = "";
+        public string State { get; set; } = "";
+        public bool CanStart => State == "Stopped";
+        public bool CanStop => State == "Running";
+    }
+
     private Process? _server;
     private CancellationTokenSource? _readCts;
     private string? _token;
@@ -41,6 +73,12 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<DeviceItem> _devices = new();
     private readonly ObservableCollection<ActionItem> _actions = new();
     private readonly ObservableCollection<string> _log = new();
+    private readonly ObservableCollection<AppItem> _apps = new();
+    private readonly ObservableCollection<PkgItem> _pkgs = new();
+    private readonly ObservableCollection<SvcItem> _services = new();
+    private List<AppItem> _allApps = new();
+    private List<SvcItem> _allServices = new();
+    private bool _wingetAvailable;
     private Timer? _pollTimer;
     private string? _serverPath;
 
@@ -51,9 +89,17 @@ public sealed partial class MainWindow : Window
         DevicesList.ItemsSource = _devices;
         ActionsList.ItemsSource = _actions;
         LogList.ItemsSource = _log;
+        AppsList.ItemsSource = _apps;
+        PkgList.ItemsSource = _pkgs;
+        ServicesList.ItemsSource = _services;
+        AppsFilterBox.TextChanged += (_, _) => ApplyAppsFilter();
+        SvcFilterBox.TextChanged += (_, _) => ApplySvcFilter();
         LoadSettings();
         RefreshServerPath();
         BinaryText.Text = _serverPath ?? "not found";
+        _ = LoadAppsAsync();
+        _ = LoadServicesAsync();
+        _ = InitWingetAsync();
         _pollTimer = new Timer(_ => DispatcherQueue.TryEnqueue(PollStatus), null,
             TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
         Closed += (_, _) =>
@@ -452,6 +498,438 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    // ---------- Applications (registry uninstall keys + Start Menu shortcuts) ----------
+
+    private async Task LoadAppsAsync()
+    {
+        var apps = await Task.Run(ScanInstalledApps);
+        _allApps = apps;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            ApplyAppsFilter();
+            NoAppsText.Visibility = apps.Count == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+        });
+    }
+
+    private void ApplyAppsFilter()
+    {
+        var q = AppsFilterBox.Text.Trim();
+        _apps.Clear();
+        foreach (var a in _allApps.Where(a =>
+            q.Length == 0 || a.Name.Contains(q, StringComparison.OrdinalIgnoreCase)))
+            _apps.Add(a);
+    }
+
+    private void AppsRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadAppsAsync();
+
+    private void AppLaunch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: AppItem app } && app.LaunchTarget is { } target)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(target)
+                {
+                    Arguments = app.LaunchArgs ?? "",
+                    UseShellExecute = true,
+                };
+                Process.Start(psi);
+            }
+            catch (Exception ex) { AppendLog($"launch '{app.Name}' failed: {ex.Message}"); }
+        }
+    }
+
+    private void AppUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: AppItem app } ||
+            string.IsNullOrEmpty(app.UninstallString)) return;
+        var (file, args) = SplitCommandLine(app.UninstallString);
+        try
+        {
+            Process.Start(new ProcessStartInfo(file)
+            {
+                Arguments = args,
+                UseShellExecute = true,
+                Verb = "runas",
+            });
+            AppendLog($"uninstall started: {app.Name}");
+        }
+        catch (Exception ex) { AppendLog($"uninstall '{app.Name}' failed: {ex.Message}"); }
+    }
+
+    private static List<AppItem> ScanInstalledApps()
+    {
+        var byName = new Dictionary<string, AppItem>(StringComparer.OrdinalIgnoreCase);
+
+        // Start Menu shortcuts → launch targets.
+        var startDirs = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu) + @"\Programs",
+            Environment.GetFolderPath(Environment.SpecialFolder.StartMenu) + @"\Programs",
+        };
+        foreach (var dir in startDirs)
+        {
+            if (!Directory.Exists(dir)) continue;
+            foreach (var lnk in Directory.EnumerateFiles(dir, "*.lnk", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    var name = Path.GetFileNameWithoutExtension(lnk);
+                    if (name.Equals("Uninstall", StringComparison.OrdinalIgnoreCase)) continue;
+                    var (target, args) = ReadShortcut(lnk);
+                    if (target is null) continue;
+                    var key = name;
+                    if (!byName.TryGetValue(key, out var item))
+                    {
+                        item = new AppItem { Name = name };
+                        byName[key] = item;
+                    }
+                    item.LaunchTarget = target;
+                    item.LaunchArgs = args;
+                    if (string.IsNullOrEmpty(item.Subtitle))
+                        item.Subtitle = "Start Menu";
+                }
+                catch { }
+            }
+        }
+
+        // Registry uninstall entries → version/publisher/uninstall string.
+        var roots = new[] { Registry.LocalMachine, Registry.CurrentUser };
+        var subkeys = new[]
+        {
+            @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+            @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*",
+        };
+        foreach (var root in roots)
+        foreach (var path in subkeys)
+        {
+            using var baseKey = root.OpenSubKey(path);
+            if (baseKey is null) continue;
+            foreach (var sub in baseKey.GetSubKeyNames())
+            {
+                try
+                {
+                    using var k = baseKey.OpenSubKey(sub);
+                    if (k is null) continue;
+                    if (k.GetValue("SystemComponent") is int sc && sc == 1) continue;
+                    var display = k.GetValue("DisplayName") as string;
+                    if (string.IsNullOrWhiteSpace(display)) continue;
+                    var publisher = k.GetValue("Publisher") as string ?? "";
+                    var version = k.GetValue("DisplayVersion") as string ?? "";
+                    var uninstall = (k.GetValue("QuietUninstallString") as string)
+                        ?? (k.GetValue("UninstallString") as string);
+                    var subtitle = string.Join(" · ",
+                        new[] { publisher, version }.Where(s => !string.IsNullOrEmpty(s)));
+
+                    if (byName.TryGetValue(display, out var existing))
+                    {
+                        existing.UninstallString ??= uninstall;
+                        if (string.IsNullOrEmpty(existing.Subtitle) ||
+                            existing.Subtitle == "Start Menu")
+                            existing.Subtitle = subtitle;
+                    }
+                    else
+                    {
+                        byName[display] = new AppItem
+                        {
+                            Name = display,
+                            Subtitle = subtitle,
+                            UninstallString = uninstall,
+                        };
+                    }
+                }
+                catch { }
+            }
+        }
+
+        return byName.Values
+            .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// Reads a .lnk via the WScript.Shell COM object.
+    private static (string? Target, string? Args) ReadShortcut(string lnkPath)
+    {
+        var shellType = Type.GetTypeFromProgID("WScript.Shell");
+        if (shellType is null) return (null, null);
+        dynamic shell = Activator.CreateInstance(shellType)!;
+        dynamic shortcut = shell.CreateShortcut(lnkPath);
+        string? target = shortcut.TargetPath;
+        string? args = shortcut.Arguments;
+        // Skip URL/internet shortcuts and shell-internal targets.
+        if (target is null || target.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            return (null, null);
+        return (target, args);
+    }
+
+    private static (string File, string Args) SplitCommandLine(string cmdline)
+    {
+        cmdline = cmdline.Trim();
+        if (cmdline.StartsWith('"'))
+        {
+            var end = cmdline.IndexOf('"', 1);
+            if (end > 0)
+                return (cmdline[1..end], cmdline[(end + 1)..].Trim());
+        }
+        var space = cmdline.IndexOf(' ');
+        return space < 0 ? (cmdline, "") : (cmdline[..space], cmdline[(space + 1)..].Trim());
+    }
+
+    // ---------- Packages (winget) ----------
+
+    private async Task InitWingetAsync()
+    {
+        var ok = await Task.Run(() => RunCapture("winget", "--version") is not null);
+        _wingetAvailable = ok;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!ok)
+            {
+                PkgStatusText.Text = "winget not found — install 'App Installer' from the Microsoft Store";
+                PackagesExpander.IsEnabled = false;
+            }
+            else
+            {
+                _ = LoadWingetUpgradesAsync();
+            }
+        });
+    }
+
+    private void PkgRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadWingetUpgradesAsync();
+
+    private void PkgSearch_Click(object sender, RoutedEventArgs e) => _ = SearchWingetAsync();
+
+    private void PkgSearchBox_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter) _ = SearchWingetAsync();
+    }
+
+    private async Task SearchWingetAsync()
+    {
+        var q = PkgSearchBox.Text.Trim();
+        if (q.Length == 0 || !_wingetAvailable) return;
+        SetPkgStatus("Searching…");
+        var pkgs = await Task.Run(() => ParseWingetSearch(RunCapture("winget",
+            $"search --accept-source-agreements \"{q.Replace("\"", "") }\"")));
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            _pkgs.Clear();
+            foreach (var p in pkgs) _pkgs.Add(p);
+            NoPkgsText.Visibility = pkgs.Count == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+            SetPkgStatus($"{pkgs.Count} result(s)");
+        });
+    }
+
+    private async Task LoadWingetUpgradesAsync()
+    {
+        if (!_wingetAvailable) return;
+        SetPkgStatus("Loading upgrades…");
+        var upgradable = await Task.Run(() =>
+            ParseWingetUpgrades(RunCapture("winget", "upgrade --accept-source-agreements")));
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            _pkgs.Clear();
+            foreach (var p in upgradable) _pkgs.Add(p);
+            NoPkgsText.Visibility = upgradable.Count == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+            SetPkgStatus(upgradable.Count == 0
+                ? "All packages up to date"
+                : $"{upgradable.Count} upgrade(s) available — search to install more");
+        });
+    }
+
+    private void PkgUpgradeAll_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_wingetAvailable) return;
+        SetPkgStatus("Upgrading all…");
+        _ = Task.Run(() =>
+        {
+            var output = RunCapture("winget",
+                "upgrade --all --silent --accept-package-agreements --accept-source-agreements");
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                AppendLog($"winget upgrade --all: {Tail(output, 400)}");
+                _ = LoadWingetUpgradesAsync();
+            });
+        });
+    }
+
+    private async void PkgAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: PkgItem pkg }) return;
+        if (!_wingetAvailable) return;
+        var (verb, extra) = pkg.Action switch
+        {
+            "Upgrade" => ("upgrade", $"--id \"{pkg.Id}\" --exact"),
+            "Uninstall" => ("uninstall", $"--id \"{pkg.Id}\" --exact"),
+            _ => ("install", $"--id \"{pkg.Id}\" --exact"),
+        };
+        var args = $"{verb} {extra} --silent --accept-package-agreements --accept-source-agreements";
+        SetPkgStatus($"{pkg.Action} {pkg.Name}…");
+        var output = await Task.Run(() => RunCapture("winget", args));
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            AppendLog($"winget {verb} {pkg.Id}: {Tail(output, 300)}");
+            SetPkgStatus($"{pkg.Action} {pkg.Name} finished");
+            _ = LoadWingetUpgradesAsync();
+        });
+    }
+
+    private void SetPkgStatus(string text) =>
+        DispatcherQueue.TryEnqueue(() => PkgStatusText.Text = text);
+
+    private static List<PkgItem> ParseWingetSearch(string? output)
+    {
+        var list = new List<PkgItem>();
+        if (output is null) return list;
+        foreach (var line in output.Split('\n'))
+        {
+            var t = line.Trim();
+            if (t.Length == 0 || t.StartsWith('-') || t.StartsWith("Name", StringComparison.OrdinalIgnoreCase)
+                || t.Contains("No package", StringComparison.OrdinalIgnoreCase))
+                continue;
+            var tokens = t.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length < 3) continue;
+            var version = tokens[^1];
+            var id = tokens[^2];
+            var name = string.Join(' ', tokens[..^2]);
+            if (id.StartsWith('-')) continue;
+            list.Add(new PkgItem { Name = name, Id = id, Version = version, Action = "Install" });
+        }
+        return list;
+    }
+
+    private static List<PkgItem> ParseWingetUpgrades(string? output)
+    {
+        var list = new List<PkgItem>();
+        if (output is null) return list;
+        foreach (var line in output.Split('\n'))
+        {
+            var t = line.Trim();
+            if (t.Length == 0 || t.StartsWith('-') || t.StartsWith("Name", StringComparison.OrdinalIgnoreCase))
+                continue;
+            var tokens = t.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            // Columns: Name Id Version Available Source
+            if (tokens.Length < 5) continue;
+            var source = tokens[^1];
+            var available = tokens[^2];
+            var version = tokens[^3];
+            var id = tokens[^4];
+            var name = string.Join(' ', tokens[..^4]);
+            if (source.StartsWith('-') || available == "—") continue;
+            list.Add(new PkgItem
+            {
+                Name = name, Id = id, Version = version, Available = available,
+                Action = "Upgrade",
+            });
+        }
+        return list;
+    }
+
+    // ---------- Services (Service Control Manager via sc.exe) ----------
+
+    private async Task LoadServicesAsync()
+    {
+        var svcs = await Task.Run(ScanServices);
+        _allServices = svcs;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            ApplySvcFilter();
+            NoServicesText.Visibility = svcs.Count == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+        });
+    }
+
+    private void ApplySvcFilter()
+    {
+        var q = SvcFilterBox.Text.Trim();
+        _services.Clear();
+        foreach (var s in _allServices.Where(s =>
+            q.Length == 0 ||
+            s.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+            s.State.Contains(q, StringComparison.OrdinalIgnoreCase)))
+            _services.Add(s);
+    }
+
+    private void SvcRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadServicesAsync();
+
+    private async void SvcStart_Click(object sender, RoutedEventArgs e) =>
+        await SvcControlAsync(sender, "start");
+
+    private async void SvcStop_Click(object sender, RoutedEventArgs e) =>
+        await SvcControlAsync(sender, "stop");
+
+    private async Task SvcControlAsync(object sender, string verb)
+    {
+        if (sender is not FrameworkElement { Tag: SvcItem svc }) return;
+        var output = await Task.Run(() => RunCapture("net", $"{verb} \"{svc.Name}\""));
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            AppendLog($"net {verb} {svc.Name}: {Tail(output, 200)}");
+            _ = LoadServicesAsync();
+        });
+    }
+
+    private static List<SvcItem> ScanServices()
+    {
+        var output = RunCapture("sc", "query type= service state= all");
+        var list = new List<SvcItem>();
+        if (output is null) return list;
+        string? name = null;
+        foreach (var raw in output.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.StartsWith("SERVICE_NAME:", StringComparison.OrdinalIgnoreCase))
+            {
+                name = line["SERVICE_NAME:".Length..].Trim();
+            }
+            else if (name is not null && line.StartsWith("STATE:", StringComparison.OrdinalIgnoreCase))
+            {
+                var state = line["STATE:".Length..].Trim();
+                // "4  RUNNING" / "1  STOPPED" — keep the word after the number.
+                var word = state.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Skip(1).FirstOrDefault() ?? state;
+                if (word.Equals("RUNNING", StringComparison.OrdinalIgnoreCase))
+                    list.Add(new SvcItem { Name = name, State = "Running" });
+                else if (word.Equals("STOPPED", StringComparison.OrdinalIgnoreCase))
+                    list.Add(new SvcItem { Name = name, State = "Stopped" });
+                name = null;
+            }
+        }
+        return list.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    // ---------- Process helper ----------
+
+    /// Runs a command, captures stdout, returns null on launch failure.
+    private static string? RunCapture(string file, string arguments)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo(file, arguments)
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            using var p = Process.Start(psi);
+            if (p is null) return null;
+            var stderrTask = p.StandardError.ReadToEndAsync();
+            var stdout = p.StandardOutput.ReadToEnd();
+            var stderr = stderrTask.GetAwaiter().GetResult();
+            p.WaitForExit(120_000);
+            var combined = stdout + (stderr.Length > 0 ? "\n" + stderr : "");
+            return combined.Trim();
+        }
+        catch { return null; }
+    }
+
+    private static string Tail(string? s, int max) =>
+        s is null ? "(no output)" : s.Length <= max ? s : s[^max..];
 
     // ---------- Helpers ----------
 

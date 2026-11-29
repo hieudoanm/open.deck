@@ -17,6 +17,12 @@ struct OpenDeckApp: App {
             CommandGroup(replacing: .newItem) {}
         }
 
+        Window("Applications", id: "apps") {
+            AppsManagerView()
+        }
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 760, height: 560)
+
         // Background companion: menu-bar presence while the server runs.
         MenuBarExtra("OpenDeck", systemImage: manager.isRunning ? "gamecontroller.fill" : "gamecontroller") {
             MenuBarContent(manager: manager, openWindow: openWindow)

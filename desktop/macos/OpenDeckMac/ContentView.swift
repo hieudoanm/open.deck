@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var manager: ServerManager
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,6 +15,7 @@ struct ContentView: View {
                     pairingSection
                     devicesSection
                     actionsSection
+                    applicationsSection
                     settingsSection
                     logSection
                 }
@@ -178,6 +180,22 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    // MARK: - Applications
+
+    private var applicationsSection: some View {
+        GroupBox("Applications") {
+            HStack {
+                Text("Browse installed apps and manage Homebrew packages.")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Open Applications Manager") {
+                    openWindow(id: "apps")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
