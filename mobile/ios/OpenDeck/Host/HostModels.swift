@@ -87,6 +87,62 @@ struct ControlsResponse: Decodable {
     var controls: [ControlInfo]
 }
 
+// MARK: - Workspaces (server `workspaces.rs`)
+
+/// 0...1 rect relative to a screen's visible frame, top-left origin.
+struct NormalizedRect: Codable, Hashable {
+    var x: Double
+    var y: Double
+    var width: Double
+    var height: Double
+}
+
+struct WorkspaceWindow: Codable, Identifiable, Hashable {
+    var id: String
+    var app: String
+    var title: String?
+    var screenId: String?
+    var zone: NormalizedRect
+
+    enum CodingKeys: String, CodingKey {
+        case id, app, title, zone
+        case screenId = "screen_id"
+    }
+}
+
+struct Workspace: Codable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var windows: [WorkspaceWindow]
+    var createdAt: UInt64
+    var updatedAt: UInt64
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, windows
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+}
+
+struct WorkspacesResponse: Decodable {
+    var supported: Bool
+    /// `granted` | `needed` | `unsupported`
+    var permission: String
+    var workspaces: [Workspace]
+}
+
+struct WorkspaceRestoreResult: Decodable {
+    var launched: [String]
+    var failedLaunch: [String]
+    var placed: Int
+    var failed: Int
+
+    enum CodingKeys: String, CodingKey {
+        case launched, placed, failed
+        case failedLaunch = "failed_launch"
+    }
+}
+
 /// Thin client for the server's host-introspection HTTP endpoints.
 /// Base URL is derived from the connect form's host/port; `token` is the
 /// pairing token required by the destructive/sensitive routes.
@@ -178,6 +234,57 @@ struct HostAPI {
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["url": url])
+        let (_, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+    }
+
+    /// `GET /workspaces` — saved layouts + platform support/permission.
+    func workspaces() async throws -> WorkspacesResponse {
+        try await get("workspaces")
+    }
+
+    /// `POST /workspaces` — capture the current window layout.
+    func captureWorkspace(name: String) async throws -> Workspace {
+        var comps = URLComponents(url: base.appendingPathComponent("workspaces"), resolvingAgainstBaseURL: false)!
+        comps.queryItems = [URLQueryItem(name: "token", value: token)]
+        var req = URLRequest(url: comps.url!)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: ["name": name])
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        return try JSONDecoder().decode(Workspace.self, from: data)
+    }
+
+    /// `POST /workspaces/{id}/restore` — launch missing apps and place windows.
+    func restoreWorkspace(id: String) async throws -> WorkspaceRestoreResult {
+        var comps = URLComponents(
+            url: base.appendingPathComponent("workspaces/\(id)/restore"),
+            resolvingAgainstBaseURL: false
+        )!
+        comps.queryItems = [URLQueryItem(name: "token", value: token)]
+        var req = URLRequest(url: comps.url!)
+        req.httpMethod = "POST"
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        return try JSONDecoder().decode(WorkspaceRestoreResult.self, from: data)
+    }
+
+    /// `DELETE /workspaces/{id}`.
+    func deleteWorkspace(id: String) async throws {
+        var comps = URLComponents(
+            url: base.appendingPathComponent("workspaces/\(id)"),
+            resolvingAgainstBaseURL: false
+        )!
+        comps.queryItems = [URLQueryItem(name: "token", value: token)]
+        var req = URLRequest(url: comps.url!)
+        req.httpMethod = "DELETE"
         let (_, resp) = try await URLSession.shared.data(for: req)
         guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             throw URLError(.badServerResponse)

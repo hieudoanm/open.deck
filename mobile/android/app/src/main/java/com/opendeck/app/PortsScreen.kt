@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -146,6 +147,13 @@ private fun PortRow(p: PortEntry, onKill: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                 )
             }
+            Text(
+                ":${p.port}",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Accent,
+                fontFamily = FontFamily.Monospace,
+            )
             Column(Modifier.weight(1f)) {
                 Text(
                     p.process.ifEmpty { "pid ${p.pid}" },

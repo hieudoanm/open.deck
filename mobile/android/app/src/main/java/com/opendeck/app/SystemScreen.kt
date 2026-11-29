@@ -148,6 +148,12 @@ private fun DesktopStatsCards(s: DesktopStats) {
         StatCard("CPU") {
             Meter(s.cpuPercent, 100.0)
             Text("${s.cpuPercent.toInt()}%", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = Muted)
+            s.loadAvg1?.let { l1 ->
+                Text(
+                    "Load %.2f / %.2f / %.2f".format(l1, s.loadAvg5 ?: 0.0, s.loadAvg15 ?: 0.0),
+                    fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Faint,
+                )
+            }
         }
         s.batteryPercent?.let { pct ->
             StatCard("Battery") {
@@ -176,6 +182,16 @@ private fun DesktopStatsCards(s: DesktopStats) {
                     color = if (it > 70) Color.Red else Faint,
                 )
             }
+            s.memActive?.let { active ->
+                Text(
+                    "Active ${ByteFormatter.humanReadable(active)} · Wired ${ByteFormatter.humanReadable(s.memWired ?: 0)} · Compressed ${ByteFormatter.humanReadable(s.memCompressed ?: 0)}",
+                    fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Faint,
+                )
+                Text(
+                    "Inactive ${ByteFormatter.humanReadable(s.memInactive ?: 0)} · Cached ${ByteFormatter.humanReadable(s.memCached ?: 0)} · Free ${ByteFormatter.humanReadable(s.memFree ?: 0)}",
+                    fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Faint,
+                )
+            }
         }
         if (s.swapTotal > 0) {
             StatCard("Swap") {
@@ -187,6 +203,14 @@ private fun DesktopStatsCards(s: DesktopStats) {
             if (s.diskTotal > 0) {
                 Meter(s.diskUsed.toDouble(), s.diskTotal.toDouble())
                 Text("${ByteFormatter.humanReadable(s.diskUsed)} / ${ByteFormatter.humanReadable(s.diskTotal)}", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = Muted)
+                s.diskFree?.let { free ->
+                    val purgeable = s.diskPurgeable ?: 0
+                    Text(
+                        "Free ${ByteFormatter.humanReadable(free)}" +
+                            if (purgeable > 0) " · purgeable ${ByteFormatter.humanReadable(purgeable)}" else "",
+                        fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Faint,
+                    )
+                }
             } else Text("Unavailable", color = Muted)
         }
         StatCard("Network") {
@@ -216,6 +240,20 @@ private fun DesktopStatsCards(s: DesktopStats) {
         StatCard("System") {
             Column {
                 Text("Uptime ${uptimeText(s.uptimeSecs)}", fontSize = 12.sp, color = Muted)
+                s.batteryPercent?.let {
+                    Text("Battery ${it.toInt()}%", fontSize = 12.sp, color = Muted)
+                }
+                s.hostModel?.takeIf { it.isNotEmpty() }?.let {
+                    Text(it, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Faint)
+                }
+                val cpuBits = listOfNotNull(
+                    s.cpuBrand?.takeIf { it.isNotEmpty() },
+                    s.physicalCores?.let { "$it cores" },
+                    s.logicalCores?.let { "$it threads" },
+                )
+                if (cpuBits.isNotEmpty()) {
+                    Text(cpuBits.joinToString(" · "), fontSize = 11.sp, color = Faint)
+                }
             }
         }
     }

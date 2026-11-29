@@ -49,6 +49,8 @@ struct ClockView: View {
             StopwatchView(viewModel: viewModel.stopwatch)
         case .pomodoro:
             PomodoroView(viewModel: viewModel.pomodoro)
+        case .countdown:
+            CountdownSectionView()
         }
     }
 }
@@ -528,5 +530,104 @@ private struct PomodoroView: View {
 
     private var faceColor: Color {
         viewModel.phase == .work ? DeckTheme.accent : .green
+    }
+}
+
+// MARK: - Countdown
+
+/// Countdown section — target date persisted via `@AppStorage`
+/// `opendeck.countdown` (web CountdownWidget / Android WidgetsScreen parity).
+private struct CountdownSectionView: View {
+    @AppStorage("opendeck.countdown") private var targetISO: String?
+    @State private var editing = false
+    @State private var draft = Date()
+    private let iso = ISO8601DateFormatter()
+
+    var body: some View {
+        VStack(spacing: DeckTheme.Spacing.xl) {
+            CapsuleBadge(
+                text: targetISO == nil ? "not set" : "countdown",
+                font: .system(.caption, design: .monospaced),
+                tint: DeckTheme.accent,
+                labelColor: .secondary
+            )
+
+            if let target = targetISO.flatMap({ iso.date(from: $0) }) {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let now = ctx.date
+                    let p = Calendar.current.dateComponents(
+                        [.year, .month, .day, .hour, .minute, .second],
+                        from: min(now, target), to: max(now, target))
+                    let warn = target.timeIntervalSince(now) < 24 * 3600
+                    VStack(spacing: 2) {
+                        Text("\(pad(p.year))Y \(pad(p.month))M \(pad(p.day))D")
+                            .font(.system(size: 40, weight: .light, design: .monospaced))
+                        Text("\(pad(p.hour))h \(pad(p.minute))m \(pad(p.second))s")
+                            .font(.system(size: 24, weight: .regular, design: .monospaced))
+                    }
+                    .monospacedDigit()
+                    .foregroundStyle(warn ? Color.orange : .white)
+                }
+                Text("\(target.timeIntervalSince(Date()) >= 0 ? "until" : "elapsed since") \(stamp(target))")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(DeckTheme.muted)
+            } else {
+                Text("--.--.--")
+                    .font(.system(size: 40, weight: .light, design: .monospaced))
+                    .foregroundStyle(DeckTheme.faint)
+            }
+
+            HStack(spacing: DeckTheme.Spacing.xl) {
+                if targetISO != nil {
+                    CircleIconButton(systemImage: "xmark", size: 30, color: .gray) {
+                        targetISO = nil
+                    }
+                }
+                CircleIconButton(
+                    systemImage: "calendar",
+                    size: 56,
+                    color: DeckTheme.accent
+                ) {
+                    openEditor()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .sheet(isPresented: $editing) {
+            VStack(spacing: DeckTheme.Spacing.lg) {
+                DatePicker("Target", selection: $draft)
+                HStack {
+                    if targetISO != nil {
+                        Button("Clear", role: .destructive) {
+                            targetISO = nil
+                            editing = false
+                        }
+                    }
+                    Spacer()
+                    Button("Set") {
+                        targetISO = iso.string(from: draft)
+                        editing = false
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+            .padding(DeckTheme.Spacing.lg)
+            .presentationDetents([.height(280)])
+        }
+    }
+
+    private func openEditor() {
+        draft = targetISO.flatMap { iso.date(from: $0) } ?? Date().addingTimeInterval(86400)
+        editing = true
+    }
+
+    private func pad(_ v: Int?) -> String {
+        String(format: "%02d", v ?? 0)
+    }
+
+    private func stamp(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy.MM.dd HH.mm.ss"
+        return f.string(from: d)
     }
 }

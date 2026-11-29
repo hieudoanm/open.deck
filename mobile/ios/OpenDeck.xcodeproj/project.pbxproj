@@ -45,6 +45,7 @@
 		9E63E5B269F3E79D09520E87 /* NdefRecordCodableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FBC6DD166760AD02233846 /* NdefRecordCodableTests.swift */; };
 		A5FEBDA4972C7D8EC92D7CAE /* ClockModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C580C3E887112F52C5E23D /* ClockModels.swift */; };
 		BFD8B815AF17458065D8E7EE /* CalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DAB79B5CAC3A8C501B6003 /* CalculatorView.swift */; };
+		C627D0A7C04A231A6B21A3F8 /* WorkspacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A85E73BCAA221DFD6086040 /* WorkspacesView.swift */; };
 		D520B1B0B5D03C3147B47BD2 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7159CE09E9C2B70AE02BF241 /* Theme.swift */; };
 		D8EB9B4DFDD9EEC9356B58CF /* TagInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DE70EC9BB30FB61D7A246E7 /* TagInfo.swift */; };
 		D9F68F848A8C10A1BAFEAEAE /* IPModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5C239FD8104A32304C9685 /* IPModels.swift */; };
@@ -54,6 +55,7 @@
 		E92F66CC79AE4735C311E366 /* DeckClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003E86F76FFE5F34E8266046 /* DeckClient.swift */; };
 		EE2BD0FBDD41DBDA3BD0F3CD /* NfcView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 177E0D88B07D1461398126F9 /* NfcView.swift */; };
 		EF175E7A13804056DBC91E24 /* SystemMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90EDB313C5C88B45887765D /* SystemMonitor.swift */; };
+		F787D3D1E208230053215922 /* DnsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A3B28D8DBD28B2F2A8FBBBC /* DnsView.swift */; };
 		FC34B0764BE4E210DBC3BBA8 /* ExprEval.swift in Sources */ = {isa = PBXBuildFile; fileRef = 264B3655C8F40739AA4EC085 /* ExprEval.swift */; };
 /* End PBXBuildFile section */
 
@@ -77,6 +79,7 @@
 		236667353AE8ACDD3C173D88 /* Chime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chime.swift; sourceTree = "<group>"; };
 		26129C4710FFA5AAE6AAC14C /* DeckPagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckPagerView.swift; sourceTree = "<group>"; };
 		264B3655C8F40739AA4EC085 /* ExprEval.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExprEval.swift; sourceTree = "<group>"; };
+		2A3B28D8DBD28B2F2A8FBBBC /* DnsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DnsView.swift; sourceTree = "<group>"; };
 		2DE70EC9BB30FB61D7A246E7 /* TagInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagInfo.swift; sourceTree = "<group>"; };
 		3099471A605DDA1C23078053 /* NdefCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NdefCodecTests.swift; sourceTree = "<group>"; };
 		39586383884E0FDFBFCE6385 /* SystemViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemViewModel.swift; sourceTree = "<group>"; };
@@ -105,6 +108,7 @@
 		8F84C30DC02BDDE1E3082C09 /* StreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamView.swift; sourceTree = "<group>"; };
 		99202B9AD1C86E63B31F97F2 /* IPView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPView.swift; sourceTree = "<group>"; };
 		99DEB6E155B9E974F49F0996 /* SystemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemView.swift; sourceTree = "<group>"; };
+		9A85E73BCAA221DFD6086040 /* WorkspacesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacesView.swift; sourceTree = "<group>"; };
 		9B7C3251379818A5FAB03BB2 /* OpenDeck.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenDeck.entitlements; sourceTree = "<group>"; };
 		A4D90EC6B739E944423CF327 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		A59C47DF857667A27D1AF400 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -130,6 +134,7 @@
 				B7D48072BBB08E544D9C9D69 /* ControlsView.swift */,
 				01324145BD5E99E397DA6D42 /* HostModels.swift */,
 				E3FEB808E8621410208C0CEB /* PortsView.swift */,
+				9A85E73BCAA221DFD6086040 /* WorkspacesView.swift */,
 			);
 			path = Host;
 			sourceTree = "<group>";
@@ -137,6 +142,7 @@
 		2F6A1DB0A63DF3608792AC37 /* IP */ = {
 			isa = PBXGroup;
 			children = (
+				2A3B28D8DBD28B2F2A8FBBBC /* DnsView.swift */,
 				CF5C239FD8104A32304C9685 /* IPModels.swift */,
 				99202B9AD1C86E63B31F97F2 /* IPView.swift */,
 				8D38E96DFBE587AB4728C68E /* IPViewModel.swift */,
@@ -381,6 +387,7 @@
 				E92F66CC79AE4735C311E366 /* DeckClient.swift in Sources */,
 				610DAE39418A42EEFDFE24E8 /* DeckModel.swift in Sources */,
 				1130192C3766FC6DF5E08D18 /* DeckPagerView.swift in Sources */,
+				F787D3D1E208230053215922 /* DnsView.swift in Sources */,
 				FC34B0764BE4E210DBC3BBA8 /* ExprEval.swift in Sources */,
 				2DAFDA9875D85236DCD16C66 /* HistoryView.swift in Sources */,
 				DD485BCC642871BDCEA53228 /* HostModels.swift in Sources */,
@@ -406,6 +413,7 @@
 				D520B1B0B5D03C3147B47BD2 /* Theme.swift in Sources */,
 				40929FC5E81C74CFA1169A1E /* WeatherService.swift in Sources */,
 				23F59798C033715505397556 /* WidgetsView.swift in Sources */,
+				C627D0A7C04A231A6B21A3F8 /* WorkspacesView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

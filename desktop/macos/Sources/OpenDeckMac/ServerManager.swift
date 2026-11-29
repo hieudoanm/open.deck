@@ -57,6 +57,7 @@ final class ServerManager: ObservableObject {
     @Published private(set) var state: RunState = .stopped
     @Published private(set) var token: String?
     @Published private(set) var clients: Int = 0
+    @Published private(set) var hostStats: HostStats?
     @Published private(set) var monitorInfo: String?
     @Published private(set) var serverPath: String?
     @Published private(set) var logLines: [String] = []
@@ -246,6 +247,7 @@ final class ServerManager: ObservableObject {
         process = nil
         stopStatusPolling()
         clients = 0
+        hostStats = nil
         if state != .stopped {
             state = status == 0 ? .stopped : .failed("Server exited with status \(status)")
         }
@@ -270,6 +272,9 @@ final class ServerManager: ObservableObject {
             let (data, _) = try await session.data(from: url)
             if let status = try? JSONDecoder().decode(ServerStatus.self, from: data) {
                 clients = status.clients
+                hostStats = status.stats
+            } else {
+                hostStats = nil
             }
         } catch {
             // Server not up yet or shutting down — ignore.

@@ -66,6 +66,41 @@ data class ClipboardEntry(
     val copiedCount: Int,
 )
 
+// ---- Workspaces (server `workspaces.rs`) ----
+
+data class WorkspaceWindow(
+    val id: String,
+    val app: String,
+    val title: String?,
+    val screenId: String?,
+    val zoneX: Double,
+    val zoneY: Double,
+    val zoneW: Double,
+    val zoneH: Double,
+)
+
+data class Workspace(
+    val id: String,
+    val name: String,
+    val windows: List<WorkspaceWindow>,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
+
+data class WorkspacesResponse(
+    val supported: Boolean,
+    /** `granted` | `needed` | `unsupported` */
+    val permission: String,
+    val workspaces: List<Workspace>,
+)
+
+data class WorkspaceRestoreResult(
+    val launched: List<String>,
+    val failedLaunch: List<String>,
+    val placed: Int,
+    val failed: Int,
+)
+
 /** Thin client for the server's host-introspection HTTP endpoints. */
 class HostApi(host: String, port: String, private val token: String = "") {
     private val base: String
@@ -163,6 +198,51 @@ class HostApi(host: String, port: String, private val token: String = "") {
         post("open", JSONObject().put("url", url).toString()).close()
     }
 
+    /** `GET /workspaces` — saved layouts + platform support/permission. */
+    suspend fun workspaces(): WorkspacesResponse = withContext(Dispatchers.IO) {
+        val o = JSONObject(get("workspaces").body!!.string())
+        val rows = o.optJSONArray("workspaces") ?: JSONArray()
+        WorkspacesResponse(
+            supported = o.optBoolean("supported"),
+            permission = o.optString("permission"),
+            workspaces = rows.objects().map { parseWorkspace(it) },
+        )
+    }
+
+    /** `POST /workspaces` — capture the current window layout. */
+    suspend fun captureWorkspace(name: String): Workspace = withContext(Dispatchers.IO) {
+        val resp = post("workspaces", JSONObject().put("name", name).toString())
+        parseWorkspace(JSONObject(resp.body!!.string()))
+    }
+
+    /** `POST /workspaces/{id}/restore` — launch missing apps, place windows. */
+    suspend fun restoreWorkspace(id: String): WorkspaceRestoreResult = withContext(Dispatchers.IO) {
+        val resp = post("workspaces/$id/restore", "{}")
+        val o = JSONObject(resp.body!!.string())
+        WorkspaceRestoreResult(
+            launched = o.optJSONArray("launched")?.let { arr ->
+                (0 until arr.length()).map { arr.getString(it) }
+            } ?: emptyList(),
+            failedLaunch = o.optJSONArray("failed_launch")?.let { arr ->
+                (0 until arr.length()).map { arr.getString(it) }
+            } ?: emptyList(),
+            placed = o.optInt("placed"),
+            failed = o.optInt("failed"),
+        )
+    }
+
+    /** `DELETE /workspaces/{id}`. */
+    suspend fun deleteWorkspace(id: String) = withContext(Dispatchers.IO) {
+        val req = Request.Builder()
+            .url(authed("workspaces/$id"))
+            .delete()
+            .build()
+        val resp = client.newCall(req).execute()
+        val ok = resp.isSuccessful
+        resp.close()
+        if (!ok) throw java.io.IOException("HTTP error")
+    }
+
     /** `DELETE /clipboard` — clear desktop clipboard history. */
     suspend fun clipboardClear() = withContext(Dispatchers.IO) {
         val req = Request.Builder()
@@ -176,6 +256,29 @@ class HostApi(host: String, port: String, private val token: String = "") {
     }
 
     private fun authed(path: String): String = "$base/$path?token=$token"
+
+    private fun parseWorkspace(o: JSONObject): Workspace {
+        val wins = o.optJSONArray("windows") ?: JSONArray()
+        return Workspace(
+            id = o.optString("id"),
+            name = o.optString("name"),
+            windows = wins.objects().map { win ->
+                val z = win.optJSONObject("zone") ?: JSONObject()
+                WorkspaceWindow(
+                    id = win.optString("id"),
+                    app = win.optString("app"),
+                    title = if (win.isNull("title")) null else win.optString("title"),
+                    screenId = if (win.isNull("screen_id")) null else win.optString("screen_id"),
+                    zoneX = z.optDouble("x"),
+                    zoneY = z.optDouble("y"),
+                    zoneW = z.optDouble("width"),
+                    zoneH = z.optDouble("height"),
+                )
+            },
+            createdAt = o.optLong("created_at"),
+            updatedAt = o.optLong("updated_at"),
+        )
+    }
 
     private fun post(path: String, json: String): okhttp3.Response {
         val req = Request.Builder()

@@ -22,34 +22,82 @@ pub enum ServerMessage {
     },
     Pong,
     /// Periodic host stats (~2s cadence), so clients can show desktop metrics.
-    Stats {
-        cpu_percent: f32,
-        mem_used: u64,
-        mem_total: u64,
-        swap_used: u64,
-        swap_total: u64,
-        disk_used: u64,
-        disk_total: u64,
-        /// Bytes/sec, computed server-side from counter deltas.
-        net_rx_rate: u64,
-        net_tx_rate: u64,
-        /// Per-interface byte rates (loopback included; clients filter).
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        net_interfaces: Vec<NetInterface>,
-        uptime_secs: u64,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        battery_percent: Option<f32>,
-        /// "charging" | "discharging" | "full" | "ac" | "battery" | "unknown"
-        #[serde(skip_serializing_if = "Option::is_none")]
-        battery_state: Option<String>,
-        /// Memory pressure 0-100 (higher = more pressure). macOS:
-        /// 100 - kern.memorystatus_level; Linux: /proc/pressure/memory avg10.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        memory_pressure: Option<f32>,
-    },
+    /// Boxed: the payload is large relative to the other variants.
+    Stats(Box<StatsPayload>),
     Error {
         message: String,
     },
+}
+
+/// Host metrics carried by `ServerMessage::Stats` (serialized inline under
+/// `"type":"stats"`).
+#[derive(Debug, Clone, Serialize)]
+pub struct StatsPayload {
+    pub cpu_percent: f32,
+    pub mem_used: u64,
+    pub mem_total: u64,
+    pub swap_used: u64,
+    pub swap_total: u64,
+    pub disk_used: u64,
+    pub disk_total: u64,
+    /// Bytes/sec, computed server-side from counter deltas.
+    pub net_rx_rate: u64,
+    pub net_tx_rate: u64,
+    /// Per-interface byte rates (loopback included; clients filter).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub net_interfaces: Vec<NetInterface>,
+    pub uptime_secs: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub battery_percent: Option<f32>,
+    /// "charging" | "discharging" | "full" | "ac" | "battery" | "unknown"
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub battery_state: Option<String>,
+    /// Memory pressure 0-100 (higher = more pressure). macOS:
+    /// 100 - kern.memorystatus_level; Linux: /proc/pressure/memory avg10.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub memory_pressure: Option<f32>,
+    /// Host model identifier (macOS `hw.model`, Linux DMI product name).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_model: Option<String>,
+    /// CPU brand string (e.g. "Apple M4", "AMD Ryzen 9").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpu_brand: Option<String>,
+    /// Physical CPU core count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub physical_cores: Option<u32>,
+    /// Logical CPU core count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logical_cores: Option<u32>,
+    /// Load averages over 1/5/15 minutes (Unix hosts only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub load_avg_1: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub load_avg_5: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub load_avg_15: Option<f64>,
+    /// Memory breakdown in bytes; availability is platform-dependent.
+    /// macOS via `vm_stat`, Linux via `/proc/meminfo`, unavailable on
+    /// Windows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mem_active: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mem_wired: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mem_compressed: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mem_cached: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mem_inactive: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mem_free: Option<u64>,
+    /// Bytes available to unprivileged users (macOS uses
+    /// `statfs.f_bavail`; purgeable bytes excluded).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disk_free: Option<u64>,
+    /// Bytes the OS can reclaim on demand (APFS purgeable space on
+    /// macOS; unavailable elsewhere).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disk_purgeable: Option<u64>,
 }
 
 /// Per-network-interface throughput sample inside `Stats`.

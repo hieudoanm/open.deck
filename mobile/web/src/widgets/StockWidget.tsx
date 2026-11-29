@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DetailModal } from "../components/DetailModal";
 import { fetchStocks, fmtStockPrice, type Stock } from "../lib/stocks";
 import {
   downCls,
@@ -7,14 +8,31 @@ import {
   numCls,
   rowCls,
   rowNameCls,
+  subCls,
   upCls,
 } from "../lib/ui";
 import { Widget } from "./Widget";
 import { SkeletonRows } from "./Skeleton";
 
+const VISIBLE = 4;
+
+const StockRow = ({ s }: { s: Stock }) => (
+  <div className={rowCls} title={s.name}>
+    <b className={rowNameCls}>{s.symbol}</b>
+    <span className={numCls}>
+      {fmtStockPrice(s.price)}{" "}
+      <i className={s.change >= 0 ? upCls : downCls}>
+        {s.change >= 0 ? "+" : ""}
+        {s.change.toFixed(2)}%
+      </i>
+    </span>
+  </div>
+);
+
 export const StockWidget = () => {
   const [stocks, setStocks] = useState<Stock[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -41,18 +59,32 @@ export const StockWidget = () => {
   }, []);
 
   return (
-    <Widget label="Stocks · US">
+    <Widget label="Stocks · US" onClick={() => setOpen(true)}>
       {err ? (
         <div className={emptyCls}>{err}</div>
       ) : stocks == null ? (
         <div className={listCls}>
-          <SkeletonRows count={8} />
+          <SkeletonRows count={VISIBLE} />
         </div>
       ) : (
-        <div className={listCls}>
+        <>
+          <div className={listCls}>
+            {stocks.slice(0, VISIBLE).map((s) => (
+              <StockRow key={s.symbol} s={s} />
+            ))}
+          </div>
+          {stocks.length > VISIBLE && (
+            <div className={subCls}>tap for all {stocks.length} stocks</div>
+          )}
+        </>
+      )}
+      {open && stocks && (
+        <DetailModal title="Stocks · US" onClose={() => setOpen(false)}>
           {stocks.map((s) => (
-            <div className={rowCls} key={s.symbol} title={s.name}>
-              <b className={rowNameCls}>{s.symbol}</b>
+            <div className={rowCls} key={s.symbol}>
+              <span className={rowNameCls}>
+                {s.name} <span className="text-muted">{s.symbol}</span>
+              </span>
               <span className={numCls}>
                 {fmtStockPrice(s.price)}{" "}
                 <i className={s.change >= 0 ? upCls : downCls}>
@@ -62,7 +94,7 @@ export const StockWidget = () => {
               </span>
             </div>
           ))}
-        </div>
+        </DetailModal>
       )}
     </Widget>
   );

@@ -16,6 +16,7 @@ final class ClockViewModel: ObservableObject {
         case timer
         case stopwatch
         case pomodoro
+        case countdown
 
         var title: String {
             switch self {
@@ -24,6 +25,7 @@ final class ClockViewModel: ObservableObject {
             case .timer: return "Timer"
             case .stopwatch: return "Stopwatch"
             case .pomodoro: return "Pomodoro"
+            case .countdown: return "Countdown"
             }
         }
 
@@ -34,6 +36,7 @@ final class ClockViewModel: ObservableObject {
             case .timer: return "timer"
             case .stopwatch: return "stopwatch"
             case .pomodoro: return "hourglass"
+            case .countdown: return "calendar"
             }
         }
     }

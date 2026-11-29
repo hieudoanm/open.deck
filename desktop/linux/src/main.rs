@@ -161,6 +161,20 @@ fn json_u64(body: &str, key: &str) -> Option<u64> {
     digits.parse().ok()
 }
 
+fn gb(bytes: u64) -> f64 {
+    bytes as f64 / 1_073_741_824.0
+}
+
+fn json_f64(body: &str, key: &str) -> Option<f64> {
+    let pat = format!("\"{key}\":");
+    let start = body.find(&pat)? + pat.len();
+    let num: String = body[start..]
+        .chars()
+        .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == '-')
+        .collect();
+    num.parse().ok()
+}
+
 fn json_string(body: &str, key: &str) -> Option<String> {
     let pat = format!("\"{key}\":\"");
     let start = body.find(&pat)? + pat.len();
@@ -293,10 +307,17 @@ fn build_ui(app: &adw::Application) -> adw::Window {
     let state_row = action_row("State", "Stopped");
     let clients_row = action_row("Connected devices", "0");
     let monitor_row = action_row("Monitor", "—");
+    let host_row = action_row("Host", "—");
 
     let status_group = adw::PreferencesGroup::new();
     status_group.set_title("Status");
-    for row in [&binary_row, &state_row, &clients_row, &monitor_row] {
+    for row in [
+        &binary_row,
+        &state_row,
+        &clients_row,
+        &monitor_row,
+        &host_row,
+    ] {
         status_group.add(row);
     }
 
@@ -460,6 +481,7 @@ fn build_ui(app: &adw::Application) -> adw::Window {
         let port_spin_poll = port_spin.clone();
         let clients_row_poll = clients_row.clone();
         let monitor_row_poll = monitor_row.clone();
+        let host_row_poll = host_row.clone();
         let devices_group_poll = devices_group.clone();
         let devices_empty_poll = devices_empty.clone();
         let devices_rows_poll = devices_rows.clone();
@@ -485,6 +507,35 @@ fn build_ui(app: &adw::Application) -> adw::Window {
                     let row = monitor_row_poll.clone();
                     glib::idle_add_local_once(move || {
                         row.set_subtitle(&format!("{w}x{h}"));
+                    });
+                }
+
+                // Compact host meter from the embedded stats snapshot.
+                let cpu = json_f64(&body, "cpu_percent");
+                let mem_used = json_u64(&body, "mem_used");
+                let mem_total = json_u64(&body, "mem_total");
+                let disk_used = json_u64(&body, "disk_used");
+                let disk_total = json_u64(&body, "disk_total");
+                if cpu.is_some() || mem_total.is_some() || disk_total.is_some() {
+                    let cpu_txt = cpu
+                        .map(|v| format!("CPU {:.0}%", v))
+                        .unwrap_or_else(|| "CPU –".into());
+                    let mem_txt = match (mem_used, mem_total) {
+                        (Some(u), Some(t)) if t > 0 => {
+                            format!("RAM {:.1}/{:.1} GB", gb(u), gb(t))
+                        }
+                        _ => "RAM –".into(),
+                    };
+                    let disk_txt = match (disk_used, disk_total) {
+                        (Some(u), Some(t)) if t > 0 => {
+                            format!("Disk {:.0}%", u as f64 / t as f64 * 100.0)
+                        }
+                        _ => "Disk –".into(),
+                    };
+                    let text = format!("{cpu_txt} · {mem_txt} · {disk_txt}");
+                    let row = host_row_poll.clone();
+                    glib::idle_add_local_once(move || {
+                        row.set_subtitle(&text);
                     });
                 }
 

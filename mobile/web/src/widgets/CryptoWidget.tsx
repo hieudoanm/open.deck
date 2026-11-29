@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DetailModal } from "../components/DetailModal";
 import { fetchCoins, fmtPrice, type Coin } from "../lib/crypto";
 import {
   downCls,
@@ -7,19 +8,36 @@ import {
   numCls,
   rowCls,
   rowNameCls,
+  subCls,
   upCls,
 } from "../lib/ui";
 import { Widget } from "./Widget";
 import { SkeletonRows } from "./Skeleton";
 
+const VISIBLE = 4;
+
+const CoinRow = ({ c }: { c: Coin }) => (
+  <div className={rowCls}>
+    <b className={rowNameCls}>{c.symbol}</b>
+    <span className={numCls}>
+      {fmtPrice(c.price)}{" "}
+      <i className={c.change >= 0 ? upCls : downCls}>
+        {c.change >= 0 ? "+" : ""}
+        {c.change.toFixed(2)}%
+      </i>
+    </span>
+  </div>
+);
+
 export const CryptoWidget = () => {
   const [coins, setCoins] = useState<Coin[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
     const load = () =>
-      fetchCoins()
+      fetchCoins(20)
         .then((c) => {
           if (live) {
             setCoins(c);
@@ -41,18 +59,32 @@ export const CryptoWidget = () => {
   }, []);
 
   return (
-    <Widget label="Crypto">
+    <Widget label="Crypto" onClick={() => setOpen(true)}>
       {err ? (
         <div className={emptyCls}>{err}</div>
       ) : coins == null ? (
         <div className={listCls}>
-          <SkeletonRows count={8} />
+          <SkeletonRows count={VISIBLE} />
         </div>
       ) : (
-        <div className={listCls}>
-          {coins.slice(0, 8).map((c) => (
+        <>
+          <div className={listCls}>
+            {coins.slice(0, VISIBLE).map((c) => (
+              <CoinRow key={c.symbol} c={c} />
+            ))}
+          </div>
+          {coins.length > VISIBLE && (
+            <div className={subCls}>tap for all {coins.length} coins</div>
+          )}
+        </>
+      )}
+      {open && coins && (
+        <DetailModal title="Crypto · top 20" onClose={() => setOpen(false)}>
+          {coins.map((c) => (
             <div className={rowCls} key={c.symbol}>
-              <b className={rowNameCls}>{c.symbol}</b>
+              <span className={rowNameCls}>
+                {c.name} <span className="text-muted">{c.symbol}</span>
+              </span>
               <span className={numCls}>
                 {fmtPrice(c.price)}{" "}
                 <i className={c.change >= 0 ? upCls : downCls}>
@@ -62,7 +94,7 @@ export const CryptoWidget = () => {
               </span>
             </div>
           ))}
-        </div>
+        </DetailModal>
       )}
     </Widget>
   );

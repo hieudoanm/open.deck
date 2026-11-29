@@ -11,6 +11,7 @@ mod protocol;
 mod stats;
 mod tls;
 mod tui;
+mod workspaces;
 
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
@@ -125,7 +126,9 @@ struct AppState {
     next_id: AtomicU64,
     actions: Arc<ActionEngine>,
     stats: broadcast::Sender<ServerMessage>,
+    latest_stats: stats::SharedStats,
     clipboard: clipboard::SharedClipboard,
+    workspaces: workspaces::SharedStore,
     capture_stats: Arc<CaptureStats>,
     /// DER bytes of the self-signed cert, served at /opendeck-cert.cer so
     /// phones can install and trust it (enables HTTPS wake lock).
@@ -138,6 +141,10 @@ struct Status {
     desktop_width: u32,
     desktop_height: u32,
     fps: u32,
+    /// Latest host stats snapshot (same shape as the WS `stats` message) so
+    /// desktop apps can render a compact host meter without a socket.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stats: Option<ServerMessage>,
 }
 
 #[derive(Deserialize)]
@@ -202,9 +209,16 @@ async fn main() -> Result<()> {
     let input_tx = input::spawn_input_thread();
     let actions = Arc::new(ActionEngine::load(args.actions.as_deref())?);
     info!(count = actions.list().len(), "actions loaded");
-    let stats_tx = stats::spawn_stats();
+    let (stats_tx, latest_stats) = stats::spawn_stats();
     let clipboard_state = clipboard::new_state();
     clipboard::spawn_poller(clipboard_state.clone());
+    let workspace_store = workspaces::WorkspaceStore::load()
+        .map(std::sync::Mutex::new)
+        .map(std::sync::Arc::new)
+        .unwrap_or_else(|e| {
+            tracing::warn!("workspaces store unavailable: {e}");
+            std::sync::Arc::new(std::sync::Mutex::new(workspaces::WorkspaceStore::empty()))
+        });
 
     // TLS is always on: the web UI gets a secure context so iOS Screen Wake
     // Lock works. The cert is generated once and persisted per user.
@@ -224,7 +238,9 @@ async fn main() -> Result<()> {
         next_id: AtomicU64::new(1),
         actions,
         stats: stats_tx,
+        latest_stats,
         clipboard: clipboard_state,
+        workspaces: workspace_store,
         capture_stats,
         tls_cert: Some(Arc::new(tls_files.cert_der.clone())),
     });
@@ -248,6 +264,13 @@ async fn main() -> Result<()> {
         .route("/clipboard", axum::routing::delete(clipboard_clear_handler))
         .route("/controls", get(controls_list_handler))
         .route("/controls", post(controls_act_handler))
+        .route("/workspaces", get(workspaces_list_handler))
+        .route("/workspaces", post(workspaces_capture_handler))
+        .route("/workspaces/{id}/restore", post(workspaces_restore_handler))
+        .route(
+            "/workspaces/{id}",
+            axum::routing::delete(workspaces_delete_handler),
+        )
         .route("/ws", get(ws_handler))
         .layer(CorsLayer::permissive())
         .with_state(state.clone());
@@ -445,11 +468,17 @@ async fn web_asset_handler(AxumPath(path): AxumPath<String>) -> Response {
 }
 
 async fn status_handler(State(state): State<Arc<AppState>>) -> axum::Json<Status> {
+    let stats = state
+        .latest_stats
+        .lock()
+        .ok()
+        .and_then(|guard| guard.clone());
     axum::Json(Status {
         clients: state.clients.load(Ordering::Relaxed),
         desktop_width: state.monitor.width,
         desktop_height: state.monitor.height,
         fps: state.fps,
+        stats,
     })
 }
 
@@ -693,6 +722,104 @@ async fn controls_act_handler(
 struct ControlsResponse {
     platform: String,
     controls: Vec<controls::ControlInfo>,
+}
+
+// ---- Workspaces (window layout save/restore) ----
+// Window titles are sensitive — token required on every verb.
+
+#[derive(serde::Deserialize)]
+struct WorkspaceCaptureRequest {
+    name: Option<String>,
+}
+
+async fn workspaces_list_handler(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+) -> Response {
+    if !clipboard_token_ok(&state, &params) {
+        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
+    }
+    let store = state.workspaces.clone();
+    let workspaces =
+        tokio::task::spawn_blocking(move || store.lock().map(|s| s.list()).unwrap_or_default())
+            .await
+            .unwrap_or_default();
+    let mut resp = tokio::task::spawn_blocking(workspaces::status)
+        .await
+        .unwrap_or(workspaces::WorkspacesResponse {
+            supported: false,
+            permission: workspaces::Permission::Unsupported,
+            workspaces: Vec::new(),
+        });
+    resp.workspaces = workspaces;
+    Json(resp).into_response()
+}
+
+async fn workspaces_capture_handler(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+    Json(req): Json<WorkspaceCaptureRequest>,
+) -> Response {
+    if !clipboard_token_ok(&state, &params) {
+        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
+    }
+    let store = state.workspaces.clone();
+    let name = req.name.unwrap_or_default();
+    match tokio::task::spawn_blocking(move || {
+        let mut guard = store.lock().map_err(|e| e.to_string())?;
+        workspaces::capture(&mut guard, &name)
+    })
+    .await
+    {
+        Ok(Ok(ws)) => Json(ws).into_response(),
+        Ok(Err(e)) => (StatusCode::BAD_REQUEST, e).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+async fn workspaces_restore_handler(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+    AxumPath(id): AxumPath<String>,
+) -> Response {
+    if !clipboard_token_ok(&state, &params) {
+        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
+    }
+    let store = state.workspaces.clone();
+    match tokio::task::spawn_blocking(move || {
+        let guard = store.lock().map_err(|e| e.to_string())?;
+        workspaces::restore(&guard, &id)
+    })
+    .await
+    {
+        Ok(Ok(result)) => Json(result).into_response(),
+        Ok(Err(e)) => (StatusCode::BAD_REQUEST, e).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+async fn workspaces_delete_handler(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+    AxumPath(id): AxumPath<String>,
+) -> Response {
+    if !clipboard_token_ok(&state, &params) {
+        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
+    }
+    let removed = tokio::task::spawn_blocking(move || {
+        state
+            .workspaces
+            .lock()
+            .map(|mut s| s.delete(&id))
+            .unwrap_or(false)
+    })
+    .await
+    .unwrap_or(false);
+    if removed {
+        (StatusCode::OK, "deleted").into_response()
+    } else {
+        (StatusCode::NOT_FOUND, "workspace not found").into_response()
+    }
 }
 
 async fn ws_handler(

@@ -142,36 +142,24 @@ struct StatsView {
 impl StatsView {
     fn from_message(msg: ServerMessage) -> Option<Self> {
         match msg {
-            ServerMessage::Stats {
-                cpu_percent,
-                mem_used,
-                mem_total,
-                swap_used,
-                swap_total,
-                disk_used,
-                disk_total,
-                net_rx_rate,
-                net_tx_rate,
-                net_interfaces: _,
-                uptime_secs,
-                battery_percent,
-                battery_state,
-                memory_pressure,
-            } => Some(Self {
-                cpu_percent,
-                mem_used,
-                mem_total,
-                swap_used,
-                swap_total,
-                disk_used,
-                disk_total,
-                net_rx_rate,
-                net_tx_rate,
-                uptime_secs,
-                battery_percent,
-                battery_state,
-                memory_pressure,
-            }),
+            ServerMessage::Stats(p) => {
+                let p = *p;
+                Some(Self {
+                    cpu_percent: p.cpu_percent,
+                    mem_used: p.mem_used,
+                    mem_total: p.mem_total,
+                    swap_used: p.swap_used,
+                    swap_total: p.swap_total,
+                    disk_used: p.disk_used,
+                    disk_total: p.disk_total,
+                    net_rx_rate: p.net_rx_rate,
+                    net_tx_rate: p.net_tx_rate,
+                    uptime_secs: p.uptime_secs,
+                    battery_percent: p.battery_percent,
+                    battery_state: p.battery_state,
+                    memory_pressure: p.memory_pressure,
+                })
+            }
             _ => None,
         }
     }

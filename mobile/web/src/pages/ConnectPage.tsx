@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parsePairingLink } from "../lib/pairing";
 
 export interface Creds {
   host: string;
@@ -20,6 +21,22 @@ export const ConnectPage = ({
   statusCls: string;
 }) => {
   const [connecting, setConnecting] = useState(false);
+  const [link, setLink] = useState("");
+  const [linkMsg, setLinkMsg] = useState("");
+
+  // Accept a pasted pairing link (opendeck://connect?…, the server QR's
+  // https URL, or a ws(s):// socket URL) — same payload the native apps get
+  // from deep links and NFC pairing tags.
+  const applyLink = (value: string) => {
+    setLink(value);
+    const parsed = parsePairingLink(value);
+    if (!parsed) {
+      setLinkMsg("");
+      return;
+    }
+    onChange({ ...creds, ...parsed });
+    setLinkMsg("Pairing details filled — tap Connect");
+  };
   return (
     <div className="flex h-full items-center justify-center p-6">
       <div className="card bg-base-200 border-neutral w-full max-w-sm border p-7">
@@ -64,6 +81,21 @@ export const ConnectPage = ({
             spellCheck={false}
             onChange={(e) => onChange({ ...creds, token: e.target.value })}
           />
+        </label>
+        <label className="fieldset mt-3">
+          <span className="text-muted mb-1 block text-xs tracking-wider uppercase">
+            Or paste a pairing link
+          </span>
+          <input
+            className="input input-bordered w-full"
+            value={link}
+            placeholder="opendeck://connect?host=…&port=…&token=…"
+            spellCheck={false}
+            onChange={(e) => applyLink(e.target.value)}
+          />
+          {linkMsg && (
+            <span className="text-success mt-1 block text-xs">{linkMsg}</span>
+          )}
         </label>
         <button
           className="btn btn-primary mt-1.5 w-full"

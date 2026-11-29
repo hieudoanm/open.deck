@@ -39,12 +39,18 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   recursive `receive` loop; decodes binary frames as `UIImage`, parses
   `hello`/`pong`/`stats`/`error`, builds protocol JSON by string interpolation
   (escape `"` and `\` in `sendKey`).
-- `OpenDeck/ConnectView.swift` — host/port/token form.
+- `OpenDeck/ConnectView.swift` — host/port/token form + "Paste pairing
+  link" button (`DeckModel.pastePairingLink` → `UIPasteboard`).
+- `OpenDeck/DeckModel.swift` pairing links — `handleOpenURL` fills the form
+  from `opendeck://connect?host=…&port=…&token=…` deep links, NFC pairing
+  tags, the server QR's `https://<host>:<port>/?host=…` web URL, and
+  `ws(s)://` socket URLs (web ConnectPage paste-link parity).
 - `OpenDeck/StreamView.swift` — `GeometryReader` + `DragGesture`; `mapToDesktop`
   converts view → stream → absolute desktop pixels matching `.scaledToFit`
   letterboxing; bottom row sends ESC/TAB/↵/⌫/arrow keys.
 - `OpenDeck/Clock/` — Clock suite ported from omni macOS (watchface, world
-  clock, timer, stopwatch, pomodoro + Open-Meteo weather): `ClockModels`,
+  clock, timer, stopwatch, pomodoro, countdown + Open-Meteo weather):
+  `ClockModels`,
   `ClockFormatters`, `ClockViewModels` (`@MainActor ObservableObject`s),
   `ClockViews`, `WeatherService`, `Chime`.
 - `OpenDeck/System/` — phone-local monitors (`SystemMonitor`: memory via
@@ -53,7 +59,8 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   renders `desktopStats` (server `{"type":"stats"}` frames, ~2s cadence) with
   a Phone/Desktop segmented toggle.
 - `OpenDeck/IP/` — IP info page (local IPs, public IP lookup, network
-  interfaces): `IPModels`, `IPViewModel`, `IPView`.
+  interfaces): `IPModels`, `IPViewModel`, `IPView` (public IP) +
+  `DnsView` (DNS lookup — own pager page).
 - `OpenDeck/Host/` — host-introspection pages fed by server HTTP endpoints:
   `HostModels.swift` (`PortEntry`/`AppEntry`/`ClipboardEntry` + `HostAPI`
   built from the connect form's host/port + pairing `token`),
@@ -72,7 +79,7 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   Forex/Stock parity): `MarketData.swift` fetchers (CoinGecko, open.er-api.com
   VND base, CNBC quotes — same endpoints + cache windows as web),
   `WidgetsView.swift` cards; countdown persists via `@AppStorage`
-  `opendeck.countdown`. Date/time/weather/timer already live in `Clock/`.
+  `opendeck.countdown` — now a Clock suite section, not a widget card.
 - `OpenDeck/Clipboard/` — `UIPasteboard` history viewer with a
   Phone/Desktop toggle: desktop mode polls `GET /clipboard` and writes
   back via `POST /clipboard` (`ClipboardStore`, `ClipboardView`).

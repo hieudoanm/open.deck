@@ -49,6 +49,21 @@ data class DesktopStats(
     val batteryPercent: Double?,
     val batteryState: String?,
     val memoryPressure: Double?,
+    val hostModel: String?,
+    val cpuBrand: String?,
+    val physicalCores: Int?,
+    val logicalCores: Int?,
+    val loadAvg1: Double?,
+    val loadAvg5: Double?,
+    val loadAvg15: Double?,
+    val memActive: Long?,
+    val memWired: Long?,
+    val memCompressed: Long?,
+    val memCached: Long?,
+    val memInactive: Long?,
+    val memFree: Long?,
+    val diskFree: Long?,
+    val diskPurgeable: Long?,
 )
 
 class DeckClient(
@@ -123,6 +138,21 @@ class DeckClient(
                                 batteryPercent = if (o.has("battery_percent") && !o.isNull("battery_percent")) o.optDouble("battery_percent") else null,
                                 batteryState = if (o.has("battery_state") && !o.isNull("battery_state")) o.optString("battery_state") else null,
                                 memoryPressure = if (o.has("memory_pressure") && !o.isNull("memory_pressure")) o.optDouble("memory_pressure") else null,
+                                hostModel = if (o.has("host_model") && !o.isNull("host_model")) o.optString("host_model") else null,
+                                cpuBrand = if (o.has("cpu_brand") && !o.isNull("cpu_brand")) o.optString("cpu_brand") else null,
+                                physicalCores = if (o.has("physical_cores") && !o.isNull("physical_cores")) o.optInt("physical_cores") else null,
+                                logicalCores = if (o.has("logical_cores") && !o.isNull("logical_cores")) o.optInt("logical_cores") else null,
+                                loadAvg1 = if (o.has("load_avg_1") && !o.isNull("load_avg_1")) o.optDouble("load_avg_1") else null,
+                                loadAvg5 = if (o.has("load_avg_5") && !o.isNull("load_avg_5")) o.optDouble("load_avg_5") else null,
+                                loadAvg15 = if (o.has("load_avg_15") && !o.isNull("load_avg_15")) o.optDouble("load_avg_15") else null,
+                                memActive = optLong(o, "mem_active"),
+                                memWired = optLong(o, "mem_wired"),
+                                memCompressed = optLong(o, "mem_compressed"),
+                                memCached = optLong(o, "mem_cached"),
+                                memInactive = optLong(o, "mem_inactive"),
+                                memFree = optLong(o, "mem_free"),
+                                diskFree = optLong(o, "disk_free"),
+                                diskPurgeable = optLong(o, "disk_purgeable"),
                             )
                             )
                         }
@@ -162,4 +192,7 @@ class DeckClient(
         ws?.close(1000, "bye")
         ws = null
     }
+
+    private fun optLong(o: JSONObject, key: String): Long? =
+        if (o.has(key) && !o.isNull(key)) o.optLong(key) else null
 }

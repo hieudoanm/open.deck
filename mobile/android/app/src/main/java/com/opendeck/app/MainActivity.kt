@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
 
 /// Swipeable dashboard pages — the phone is meant to lie horizontally like a
 /// Stream Deck (parity with iOS DeckPagerView).
-enum class DeckPage { DECK, CONTROL, CLOCK, SYSTEM, IP, PORTS, APPS, CLIPBOARD, NFC, BOOKMARKS, CALC, CONVERTER, WIDGETS }
+enum class DeckPage { DECK, CONTROL, CLOCK, SYSTEM, IP, DNS, PORTS, APPS, WORKSPACES, CLIPBOARD, NFC, BOOKMARKS, CALC, CONVERTER, WIDGETS }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -144,8 +144,10 @@ fun DeckPager(vm: DeckViewModel) {
                 DeckPage.CLOCK -> ClockScreen()
                 DeckPage.SYSTEM -> SystemScreen(vm)
                 DeckPage.IP -> IPScreen()
+                DeckPage.DNS -> DNSScreen()
                 DeckPage.PORTS -> PortsScreen(vm)
                 DeckPage.APPS -> AppsScreen(vm)
+                DeckPage.WORKSPACES -> WorkspacesScreen(vm)
                 DeckPage.CLIPBOARD -> ClipboardScreen(vm)
                 DeckPage.NFC -> NfcScreen(vm)
                 DeckPage.BOOKMARKS -> BookmarksScreen(vm)

@@ -44,6 +44,12 @@ export const SystemView = ({
             <small className={valueSmallCls}>%</small>
           </div>
           <Bar pct={s?.cpu_percent ?? 0} />
+          {s?.load_avg_1 != null && (
+            <div className={subCls}>
+              load {s.load_avg_1.toFixed(2)} / {s.load_avg_5?.toFixed(2)} /{" "}
+              {s.load_avg_15?.toFixed(2)}
+            </div>
+          )}
         </Widget>
 
         <Widget label="Memory">
@@ -57,6 +63,18 @@ export const SystemView = ({
               : ""}
           </div>
           <Bar pct={s?.mem_total ? (s.mem_used / s.mem_total) * 100 : 0} />
+          {s?.mem_active != null && (
+            <div className={subCls}>
+              act {fmtBytes(s.mem_active)} · wired {fmtBytes(s.mem_wired)} · cmp{" "}
+              {fmtBytes(s.mem_compressed)}
+            </div>
+          )}
+          {s?.mem_inactive != null && (
+            <div className={subCls}>
+              inact {fmtBytes(s.mem_inactive)} · cache {fmtBytes(s.mem_cached)}{" "}
+              · free {fmtBytes(s.mem_free)}
+            </div>
+          )}
         </Widget>
 
         <Widget label="Disk">
@@ -68,7 +86,30 @@ export const SystemView = ({
             </small>
           </div>
           <Bar pct={s?.disk_total ? (s.disk_used / s.disk_total) * 100 : 0} />
+          {s?.disk_free != null && (
+            <div className={subCls}>
+              free {fmtBytes(s.disk_free)}
+              {s.disk_purgeable != null && s.disk_purgeable > 0
+                ? ` · purgeable ${fmtBytes(s.disk_purgeable)}`
+                : ""}
+            </div>
+          )}
         </Widget>
+
+        {(s?.host_model || s?.cpu_brand) && (
+          <Widget label="Host">
+            <div className={valueCls}>{s?.host_model || s?.cpu_brand}</div>
+            <div className={subCls}>
+              {[
+                s?.cpu_brand,
+                s?.physical_cores && `${s.physical_cores}c`,
+                s?.logical_cores && `${s.logical_cores}t`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </div>
+          </Widget>
+        )}
 
         <Widget label="Network">
           <div className={valueCls}>{fmtRate(s?.net_rx_rate)}</div>

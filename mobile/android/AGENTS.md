@@ -44,15 +44,15 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   `NfcDispatcher` is enabled in `onResume`/`onPause`; tag intents go to
   `DeckViewModel.onTagScanned`. `onStop` disconnects an active session.
 - `Clock.kt`, `ClockViewModels.kt`, `ClockScreens.kt` — Clock suite ported
-  from omni macOS (watchface, world clock, timer, stopwatch, pomodoro +
-  Open-Meteo weather); coroutine-based VMs, parity with iOS `Clock/`.
+  from omni macOS (watchface, world clock, timer, stopwatch, pomodoro,
+  countdown + Open-Meteo weather); coroutine-based VMs, parity with iOS `Clock/`.
 - `SystemMonitor.kt`, `SystemScreen.kt` — phone-local stats (memory/CPU/
   battery/disk/network via `/proc`, `ActivityManager`, `BatteryManager`)
   plus desktop stats cards rendered from `desktopStats` behind a
   Phone/Desktop toggle — including host battery, memory pressure, and
   per-interface net rates (parity with iOS `System/`).
-- `IPScreen.kt`, `IPService.kt` — IP info page (local interfaces + public IP
-  lookup); parity with iOS `IP/`.
+- `IPScreen.kt`, `DNSScreen.kt`, `IPService.kt` — IP info page (public IP)
+  and DNS lookup page; parity with iOS `IP/` + `DnsView`.
 - `HostApi.kt`, `PortsScreen.kt`, `AppsScreen.kt`, `ControlsScreen.kt` —
   host-introspection pages hitting the server's `GET /ports` (5s poll),
   `POST /ports/kill` (Kill/Force-kill dialog), `GET /apps` (2s poll),

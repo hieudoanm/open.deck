@@ -70,7 +70,22 @@ every 2 seconds with host (desktop machine) metrics:
   "uptime_secs": 3600,
   "battery_percent": 87.5,
   "battery_state": "discharging",
-  "memory_pressure": 12.0
+  "memory_pressure": 12.0,
+  "host_model": "Mac16,1",
+  "cpu_brand": "Apple M4 Pro",
+  "physical_cores": 14,
+  "logical_cores": 14,
+  "load_avg_1": 2.35,
+  "load_avg_5": 1.8,
+  "load_avg_15": 1.42,
+  "mem_active": 9663676416,
+  "mem_wired": 2147483648,
+  "mem_compressed": 1073741824,
+  "mem_cached": 3221225472,
+  "mem_inactive": 4294967296,
+  "mem_free": 1073741824,
+  "disk_free": 172000000000,
+  "disk_purgeable": 8000000000
 }
 ```
 
@@ -80,7 +95,17 @@ Field notes:
   measured server-side (sum of `net_interfaces`).
 - `net_interfaces` lists per-interface rates (name + rx/tx bytes/sec);
   omitted when empty.
-- `disk_*` describes the root filesystem (or first mounted disk).
+- `disk_*` describes the root filesystem (or first mounted disk);
+  `disk_free` is the user-available space and `disk_purgeable` is APFS
+  purgeable space (macOS only, omitted elsewhere).
+- `host_model` is `hw.model` on macOS, the DMI product name on Linux, and
+  the Windows edition string on Windows; `cpu_brand`, `physical_cores`, and
+  `logical_cores` describe the CPU.
+- `load_avg_1`/`load_avg_5`/`load_avg_15` are the 1/5/15-minute load
+  averages; omitted where the platform cannot report them.
+- `mem_active`/`mem_wired`/`mem_compressed`/`mem_cached`/`mem_inactive`/
+  `mem_free` are a platform-dependent memory breakdown (macOS `vm_stat`,
+  Linux `/proc/meminfo`); all are omitted on Windows.
 - `battery_percent`/`battery_state` are omitted when the host has no battery
   (desktop machines). `battery_state` is `"charging"`, `"discharging"`,
   `"full"`, `"ac"`, `"battery"`, or `"unknown"`.
@@ -88,6 +113,8 @@ Field notes:
   omitted on platforms without a probe (Windows).
 - Clients use this to render "desktop" stat cards; phone-local stats remain
   client-side.
+- `GET /status` embeds the latest `stats` snapshot under a `stats` key so
+  desktop companion apps can show a compact host meter without a WebSocket.
 
 ### Binary frames
 
@@ -100,26 +127,36 @@ frame is shared by all connected clients via broadcast.
 In addition to the WebSocket, the server exposes small JSON endpoints used by
 the desktop companions:
 
-| Endpoint                        | Description                                                               |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| `GET /health`                   | Liveness probe → `ok`                                                     |
-| `GET /status`                   | `{clients, desktop_width, desktop_height, fps}`                           |
-| `GET /devices`                  | `[{id, name, addr, connected_at}]` — connected clients                    |
-| `POST /devices/{id}/disconnect` | Kick a device                                                             |
-| `GET /actions`                  | `[{name, kind, detail}]` — available actions                              |
-| `POST /actions/run?token=<t>`   | Body `{"name":"…"}` — run an action (requires pairing token)              |
-| `GET /ports`                    | Listening TCP + bound UDP endpoints with pid/process                      |
-| `POST /ports/kill?token=<t>`    | Body `{"pid":123,"force":false}` — SIGTERM/SIGKILL a pid                  |
-| `GET /apps`                     | Running processes `[{pid,name,cpu_percent,mem_bytes}]`                    |
-| `GET /clipboard?token=<t>`      | Desktop clipboard history `[{id,content,is_url,created_at,copied_count}]` |
-| `POST /clipboard?token=<t>`     | Body `{"content":"…"}` — write to OS clipboard + record                   |
-| `DELETE /clipboard?token=<t>`   | Clear desktop clipboard history                                           |
-| `GET /controls`                 | `{"platform":"…","controls":[{id,label,kind,supported,on,value,detail}]}` |
-| `POST /controls?token=<t>`      | Body `{"id":"wifi","action":"toggle","value":null}` — act on a control    |
+| Endpoint                                  | Description                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `GET /health`                             | Liveness probe → `ok`                                                                                 |
+| `GET /status`                             | `{clients, desktop_width, desktop_height, fps, stats?}` — `stats` is the latest host-metrics snapshot |
+| `GET /devices`                            | `[{id, name, addr, connected_at}]` — connected clients                                                |
+| `POST /devices/{id}/disconnect`           | Kick a device                                                                                         |
+| `GET /actions`                            | `[{name, kind, detail}]` — available actions                                                          |
+| `POST /actions/run?token=<t>`             | Body `{"name":"…"}` — run an action (requires pairing token)                                          |
+| `GET /ports`                              | Listening TCP + bound UDP endpoints with pid/process                                                  |
+| `POST /ports/kill?token=<t>`              | Body `{"pid":123,"force":false}` — SIGTERM/SIGKILL a pid                                              |
+| `GET /apps`                               | Running processes `[{pid,name,cpu_percent,mem_bytes}]`                                                |
+| `GET /clipboard?token=<t>`                | Desktop clipboard history `[{id,content,is_url,created_at,copied_count}]`                             |
+| `POST /clipboard?token=<t>`               | Body `{"content":"…"}` — write to OS clipboard + record                                               |
+| `DELETE /clipboard?token=<t>`             | Clear desktop clipboard history                                                                       |
+| `GET /controls`                           | `{"platform":"…","controls":[{id,label,kind,supported,on,value,detail}]}`                             |
+| `POST /controls?token=<t>`                | Body `{"id":"wifi","action":"toggle","value":null}` — act on a control                                |
+| `GET /workspaces?token=<t>`               | `{"supported":bool,"permission":"granted\|needed\|unsupported","workspaces":[…]}`                     |
+| `POST /workspaces?token=<t>`              | Body `{"name":"…"}` — capture current window layout → workspace JSON                                  |
+| `POST /workspaces/{id}/restore?token=<t>` | Restore a saved layout → `{launched,failed_launch,placed,failed}`                                     |
+| `DELETE /workspaces/{id}?token=<t>`       | Delete a saved workspace                                                                              |
 
-`/ports/kill`, all `/clipboard` routes, and `POST /controls` require the
-pairing token — kill is destructive, clipboard contents are private, and
-controls mutate host state. `/ports/kill` sends SIGTERM by default,
+Workspace JSON: `{id, name, windows:[{id, app, title, screen_id, zone}],
+created_at, updated_at}` where `zone` is `{x,y,width,height}` — a 0...1
+rect relative to the screen's visible frame (top-left origin), and `app`
+is the platform app id (bundle id on macOS, exe path/name elsewhere).
+
+`/ports/kill`, all `/clipboard` routes, `POST /controls`, and all
+`/workspaces` routes require the pairing token — kill is destructive,
+clipboard contents and window titles are private, and workspaces mutate
+host window state. `/ports/kill` sends SIGTERM by default,
 SIGKILL when `"force":true`; the server's own pid and pid 0/1 are refused.
 
 `/controls` reports host hardware toggles: `kind` is `toggle` (action

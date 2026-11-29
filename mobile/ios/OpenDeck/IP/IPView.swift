@@ -8,7 +8,6 @@ struct IPView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DeckTheme.Spacing.lg) {
                 myIPCard
-                dnsCard
             }
             .padding(DeckTheme.Spacing.xl)
         }
@@ -68,40 +67,6 @@ struct IPView: View {
                 .foregroundStyle(.primary)
                 .textSelection(.enabled)
             Spacer()
-        }
-    }
-
-    private var dnsCard: some View {
-        DeckCard(title: "DNS Lookup") {
-            HStack(spacing: DeckTheme.Spacing.sm) {
-                TextField("domain.com", text: $vm.domain)
-                    .textFieldStyle(.roundedBorder)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .onSubmit { Task { await vm.lookupDNS() } }
-                Button("Look up") { Task { await vm.lookupDNS() } }
-                    .buttonStyle(.bordered)
-                    .disabled(vm.domain.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-
-            switch vm.dnsState {
-            case .idle:
-                EmptyView()
-            case .loading:
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DeckTheme.Spacing.md)
-            case let .loaded(response):
-                Text(response.answersText)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.primary)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            case let .failed(message):
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-            }
         }
     }
 

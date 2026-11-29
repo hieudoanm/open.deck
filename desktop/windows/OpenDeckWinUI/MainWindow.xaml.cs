@@ -288,6 +288,32 @@ public sealed partial class MainWindow : Window
             var h = root.GetProperty("desktop_height").GetInt32();
             MonitorText.Text = $"{w}x{h}";
 
+            // Compact host meter from the embedded stats snapshot.
+            if (root.TryGetProperty("stats", out var st) &&
+                st.ValueKind == JsonValueKind.Object)
+            {
+                var cpu = GetDouble(st, "cpu_percent");
+                SetHostMeter(HostCpuText, HostCpuBar,
+                    cpu.HasValue ? $"CPU {cpu:F0}%" : "CPU –",
+                    cpu ?? 0);
+
+                var memUsed = GetLong(st, "mem_used");
+                var memTotal = GetLong(st, "mem_total");
+                var memPct = memUsed.HasValue && memTotal > 0
+                    ? memUsed.Value * 100.0 / memTotal.Value : (double?)null;
+                SetHostMeter(HostMemText, HostMemBar,
+                    memPct.HasValue ? $"{Gb(memUsed!.Value)} / {Gb(memTotal!.Value)} GB" : "RAM –",
+                    memPct ?? 0);
+
+                var diskUsed = GetLong(st, "disk_used");
+                var diskTotal = GetLong(st, "disk_total");
+                var diskPct = diskUsed.HasValue && diskTotal > 0
+                    ? diskUsed.Value * 100.0 / diskTotal.Value : (double?)null;
+                SetHostMeter(HostDiskText, HostDiskBar,
+                    diskPct.HasValue ? $"Disk {diskPct:F0}%" : "Disk –",
+                    diskPct ?? 0);
+            }
+
             var devicesJson = await _http.GetStringAsync($"http://127.0.0.1:{Port}/devices");
             var list = JsonSerializer.Deserialize<List<DeviceItem>>(devicesJson,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
@@ -313,6 +339,22 @@ public sealed partial class MainWindow : Window
                 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch { }
+    }
+
+    private static double? GetDouble(JsonElement obj, string name) =>
+        obj.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.Number
+            ? el.GetDouble() : null;
+
+    private static long? GetLong(JsonElement obj, string name) =>
+        obj.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.Number
+            ? el.GetInt64() : null;
+
+    private static double Gb(long bytes) => bytes / 1073741824.0;
+
+    private void SetHostMeter(TextBlock text, ProgressBar bar, string label, double pct)
+    {
+        text.Text = label;
+        bar.Value = Math.Clamp(pct, 0, 100);
     }
 
     private async void DisconnectButton_Click(object sender, RoutedEventArgs e)

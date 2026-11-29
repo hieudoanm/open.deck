@@ -33,6 +33,14 @@ struct ConnectView: View {
             .buttonStyle(.borderedProminent)
             .disabled(model.status == "Connecting…")
 
+            // Paste a pairing link (opendeck://connect?…, the server QR's
+            // https URL, or a ws(s):// socket URL) — web ConnectPage parity.
+            Button(action: model.pastePairingLink) {
+                Label("Paste pairing link", systemImage: "link")
+                    .font(.callout)
+            }
+            .buttonStyle(.bordered)
+
             // NFC tools entry (parity with Android's ConnectScreen)
             HStack {
                 VStack(alignment: .leading, spacing: 2) {

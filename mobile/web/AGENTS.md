@@ -38,21 +38,36 @@ requires an Android SDK + NDK, then `pnpm tauri:android:init` generates
   startup QR encodes this URL)
 - `src/pages/` — `ConnectPage` (daisyUI card/inputs) and `DeckPage`
   (top bar, swipe pager, dots, nav buttons, `POST /open`)
-- `src/components/` — `SystemView` + `PortsView`/`AppsView` (stat widgets +
-  ports/apps lists), `BookmarksView`
+- `src/components/` — `StreamView` (first pager page: JPEG frames as
+  `<img>` + mouse/keyboard/scroll injection — natives' deck page parity),
+  `SystemView` + `PortsView`/`AppsView` (stat widgets + ports/apps lists;
+  ports rows have token-gated Kill/Force → `POST /ports/kill`),
+  `ClipboardView` (`GET/POST/DELETE /clipboard` desktop history),
+  `IPView` (public IP + geo/org), `DnsView` (DNS lookup — own page),
+  `NfcView ("not supported on
+web" card → Android APK / iOS release links), `BookmarksView`,
+`CalculatorView`, `ConverterView`, `ControlView` (`GET/POST /controls`
+  host hardware toggles)
+- `src/lib/` additions — `ip.ts` (ipify → ipinfo.io → ipapi.co chain +
+  Google DoH `dnsLookup`, natives `IPService` parity), `pairing.ts`
+  (`opendeck://connect` / https QR / `ws(s)://` link → creds parser for the
+  ConnectPage "paste a pairing link" field — native deep-link parity)
 - `src/widgets/` — `ControlView` (first pager page; `GET/POST /controls`
   host hardware toggles — wifi/sound/bluetooth/keyboard/brightness),
-  `WidgetsPage` (composes `WeatherWidget` Open-Meteo, `CountdownWidget`,
-  `CryptoWidget` CoinGecko keyless, `ForexWidget` open.er-api.com VND base,
-  `StockWidget`, `DateTimeWidget`), `TimezonesPage`, `TimerWidget`,
-  `StopwatchWidget`, `Widget` (shared card), `index.ts` barrel
+  `WidgetsPage` (Info page: `WeatherWidget` Open-Meteo, `CryptoWidget`
+  CoinGecko keyless, `ForexWidget` open.er-api.com VND base, `StockWidget` —
+  each shows top rows, tap opens `DetailModal` with the full list),
+  `ClockPage` (all time widgets: Date/Time, `WatchfaceWidget` dot/minimal
+  faces, `PomodoroWidget`, `CountdownWidget`, `TimerWidget`,
+  `StopwatchWidget` + the world-clock zone grid — natives' Clock suite
+  parity), `Widget` (shared card, optional `onClick`), `index.ts` barrel
 - `src/hooks/` — `useWakeLock` (native Screen Wake Lock → hidden muted
   `wake.mp4` fallback for insecure http:// contexts), `useNow` (clock),
   `useLocalStorage` (widget settings)
 - `src/lib/` — `format.ts` (`fmtBytes`/`fmtRate`/`fmtUptime`), `ui.ts`
   (shared Tailwind class strings), `weather.ts` (Open-Meteo + ClockCities
   port), `crypto.ts` (CoinGecko, keyless), `forex.ts` (open.er-api.com VND
-  base), `stocks.ts`, `orientation.ts` (browser landscape lock + rotate prompt)
+  base), `stocks.ts`
 - `src/data/bookmarks.ts` — generated bookmark list migrated from
   `omni/packages/web` `apps.csv` (Phosphor icons via `react-icons/pi`)
 - `src/lib/format.ts` — `fmtBytes` / `fmtRate` / `fmtUptime`

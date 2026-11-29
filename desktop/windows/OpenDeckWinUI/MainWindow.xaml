@@ -49,6 +49,30 @@
                             <TextBlock Text="Connected devices" Opacity="0.6"/>
                             <TextBlock x:Name="ClientsText" Text="0" HorizontalAlignment="Right"/>
                         </Grid>
+                        <Grid>
+                            <TextBlock Text="Host" Opacity="0.6"/>
+                            <StackPanel Orientation="Horizontal" Spacing="12"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Width="92" Spacing="2">
+                                    <TextBlock x:Name="HostCpuText" Text="CPU –" FontSize="10"
+                                               HorizontalAlignment="Center" Opacity="0.6"/>
+                                    <ProgressBar x:Name="HostCpuBar" Height="4"
+                                                 Minimum="0" Maximum="100" Value="0"/>
+                                </StackPanel>
+                                <StackPanel Width="92" Spacing="2">
+                                    <TextBlock x:Name="HostMemText" Text="RAM –" FontSize="10"
+                                               HorizontalAlignment="Center" Opacity="0.6"/>
+                                    <ProgressBar x:Name="HostMemBar" Height="4"
+                                                 Minimum="0" Maximum="100" Value="0"/>
+                                </StackPanel>
+                                <StackPanel Width="92" Spacing="2">
+                                    <TextBlock x:Name="HostDiskText" Text="Disk –" FontSize="10"
+                                               HorizontalAlignment="Center" Opacity="0.6"/>
+                                    <ProgressBar x:Name="HostDiskBar" Height="4"
+                                                 Minimum="0" Maximum="100" Value="0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
                 </Expander>
 

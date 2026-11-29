@@ -80,6 +80,28 @@ struct ContentView: View {
                     Text("Connected devices").foregroundStyle(.secondary)
                     Text("\(manager.clients)")
                 }
+                if let stats = manager.hostStats {
+                    GridRow {
+                        Text("Host").foregroundStyle(.secondary)
+                        HStack(spacing: 18) {
+                            hostMeter("CPU", pct: stats.cpu_percent)
+                            if let memTotal = stats.mem_total, memTotal > 0 {
+                                hostMeter(
+                                    "Memory",
+                                    pct: Double(stats.mem_used ?? 0) / Double(memTotal) * 100,
+                                    detail: "\(Self.gb(stats.mem_used ?? 0)) / \(Self.gb(memTotal)) GB"
+                                )
+                            }
+                            if let diskTotal = stats.disk_total, diskTotal > 0 {
+                                hostMeter(
+                                    "Disk",
+                                    pct: Double(stats.disk_used ?? 0) / Double(diskTotal) * 100,
+                                    detail: Self.gb(stats.disk_used ?? 0) + " GB"
+                                )
+                            }
+                        }
+                    }
+                }
                 if let monitor = manager.monitorInfo {
                     GridRow {
                         Text("Monitor").foregroundStyle(.secondary)
@@ -93,6 +115,25 @@ struct ContentView: View {
     }
 
     // MARK: - Permissions
+
+    /// Compact always-visible host meter: label + thin bar + optional detail.
+    private func hostMeter(_ label: String, pct: Double?, detail: String? = nil) -> some View {
+        let ratio = min(1, max(0, (pct ?? 0) / 100))
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Text(label).font(.caption2).foregroundStyle(.secondary)
+                Text(detail ?? (pct.map { "\(Int($0.rounded()))%" } ?? "–"))
+                    .font(.caption2.monospacedDigit())
+            }
+            ProgressView(value: ratio)
+                .tint(ratio > 0.9 ? .red : ratio > 0.7 ? .orange : .accentColor)
+                .frame(width: 72)
+        }
+    }
+
+    private static func gb(_ bytes: UInt64) -> String {
+        String(format: "%.1f", Double(bytes) / 1_073_741_824)
+    }
 
     private var permissionsSection: some View {
         GroupBox("Permissions") {

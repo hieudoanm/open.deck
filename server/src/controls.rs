@@ -237,53 +237,53 @@ fn sound_set(muted: bool) -> Result<(), String> {
 
 #[cfg(target_os = "macos")]
 fn ctl_bin() -> Result<std::path::PathBuf, String> {
-    use std::sync::OnceLock;
-    static CACHE: OnceLock<Result<std::path::PathBuf, String>> = OnceLock::new();
-    CACHE
-        .get_or_init(|| {
-            let dir = std::env::temp_dir().join("opendeck-ctl");
-            let bin = dir.join("opendeck-ctl");
-            if bin.exists() {
-                return Ok(bin);
-            }
-            let swiftc = sh("xcrun", &["--find", "swiftc"]).or_else(|_| {
-                Command::new("which")
-                    .arg("swiftc")
-                    .output()
-                    .ok()
-                    .and_then(|o| {
-                        let p = String::from_utf8_lossy(&o.stdout).trim().to_string();
-                        if p.is_empty() {
-                            None
-                        } else {
-                            Some(p)
-                        }
-                    })
-                    .ok_or_else(|| "swiftc not found".to_string())
-            })?;
-            std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-            // swiftc only allows top-level code in a file named main.swift.
-            let src = dir.join("main.swift");
-            std::fs::write(&src, include_str!("opendeck-ctl.swift")).map_err(|e| e.to_string())?;
-            let out = Command::new(swiftc)
-                .args(["-O", "-o"])
-                .arg(&bin)
-                .arg(&src)
-                .output()
-                .map_err(|e| format!("swiftc: {e}"))?;
-            if !out.status.success() {
-                return Err(format!(
-                    "swiftc compile failed: {}",
-                    String::from_utf8_lossy(&out.stderr).trim()
-                ));
-            }
-            Ok(bin)
-        })
-        .clone()
+    use std::sync::Mutex;
+    static LOCK: Mutex<()> = Mutex::new(());
+    let dir = std::env::temp_dir().join("opendeck-ctl");
+    let bin = dir.join("opendeck-ctl");
+    // swiftc only allows top-level code in a file named main.swift.
+    let src = dir.join("main.swift");
+    let src_text = include_str!("opendeck-ctl.swift");
+    let _guard = LOCK.lock().map_err(|e| e.to_string())?;
+    // Recompile when the binary is missing or was built from different
+    // sources (the .swift file is embedded at compile time, so a stale
+    // binary would silently lack newer subcommands).
+    let stale = match std::fs::read_to_string(&src) {
+        Ok(existing) => existing != src_text,
+        Err(_) => true,
+    };
+    if bin.exists() && !stale {
+        return Ok(bin);
+    }
+    // Invoke through `xcrun swiftc` (not the resolved toolchain path) so the
+    // driver gets the SDK/sysroot environment; fall back to a `swiftc` on
+    // PATH (the /usr/bin shim resolves the same way).
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::fs::write(&src, src_text).map_err(|e| e.to_string())?;
+    let compile = |program: &str, prefix: &[&str]| {
+        let mut c = Command::new(program);
+        c.args(prefix)
+            .arg("-O")
+            .arg("-o")
+            .arg(&bin)
+            .arg(&src)
+            .output()
+            .map_err(|e| format!("{program}: {e}"))
+    };
+    let out = compile("xcrun", &["swiftc"]).or_else(|_| compile("swiftc", &[]))?;
+    if !out.status.success() {
+        // Don't leave a stale binary behind — the next call must retry.
+        let _ = std::fs::remove_file(&bin);
+        return Err(format!(
+            "swiftc compile failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    Ok(bin)
 }
 
 #[cfg(target_os = "macos")]
-fn ctl(args: &[&str]) -> Result<String, String> {
+pub(crate) fn ctl(args: &[&str]) -> Result<String, String> {
     let bin = ctl_bin()?;
     let out = Command::new(&bin)
         .args(args)

@@ -1,5 +1,7 @@
 package com.opendeck.app
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,7 +32,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -106,7 +113,7 @@ private fun ClockRing(size: Float, progress: Double, color: Color, center: @Comp
 
 enum class ClockSection(val title: String) {
     WATCHFACE("Watchface"), WORLD_CLOCK("World Clock"), TIMER("Timer"),
-    STOPWATCH("Stopwatch"), POMODORO("Pomodoro"),
+    STOPWATCH("Stopwatch"), POMODORO("Pomodoro"), COUNTDOWN("Countdown"),
 }
 
 @Composable
@@ -159,6 +166,7 @@ fun ClockScreen() {
                 ClockSection.TIMER -> TimerContent(timer, scope)
                 ClockSection.STOPWATCH -> StopwatchContent(stopwatch, scope)
                 ClockSection.POMODORO -> PomodoroContent(pomodoro, scope)
+                ClockSection.COUNTDOWN -> CountdownContent()
             }
         }
     }
@@ -383,5 +391,145 @@ private fun PomodoroContent(vm: PomodoroViewModel, scope: CoroutineScope) {
             CircleIconButton("⏭", 40, Color.Gray) { vm.skipPhase() }
         }
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+/** Countdown section — target persisted in SharedPreferences
+ *  (`opendeck.countdown`, web `useLocalStorage` parity). Ported from the
+ *  Widgets page card to a full Clock section. */
+@Composable
+private fun CountdownContent() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("opendeck_widgets", 0) }
+    var targetMs by remember { mutableStateOf(prefs.getLong("countdown", 0L)) }
+    var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+    var showDate by remember { mutableStateOf(false) }
+    var showTime by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf(Calendar.getInstance()) }
+
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            nowMs = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+
+    fun persist(cal: Calendar) {
+        val ms = cal.timeInMillis
+        prefs.edit().putLong("countdown", ms).apply()
+        targetMs = ms
+    }
+
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (targetMs > 0) {
+                val target = Date(targetMs)
+                val diff = targetMs - nowMs
+                // Calendar-aware y/mo/d/h/mi/s breakdown (web `calParts` port).
+                val later = Calendar.getInstance().apply {
+                    timeInMillis = if (diff >= 0) targetMs else nowMs
+                }
+                val earlier = Calendar.getInstance().apply {
+                    timeInMillis = if (diff >= 0) nowMs else targetMs
+                }
+                var s = later[Calendar.SECOND] - earlier[Calendar.SECOND]
+                var mi = later[Calendar.MINUTE] - earlier[Calendar.MINUTE]
+                var h = later[Calendar.HOUR_OF_DAY] - earlier[Calendar.HOUR_OF_DAY]
+                var d = later[Calendar.DAY_OF_MONTH] - earlier[Calendar.DAY_OF_MONTH]
+                var mo = later[Calendar.MONTH] - earlier[Calendar.MONTH]
+                var y = later[Calendar.YEAR] - earlier[Calendar.YEAR]
+                if (s < 0) { s += 60; mi-- }
+                if (mi < 0) { mi += 60; h-- }
+                if (h < 0) { h += 24; d-- }
+                if (d < 0) {
+                    mo--
+                    val dim = Calendar.getInstance().apply {
+                        set(later[Calendar.YEAR], later[Calendar.MONTH], 1)
+                        add(Calendar.DAY_OF_MONTH, -1)
+                    }.get(Calendar.DAY_OF_MONTH)
+                    d += dim
+                }
+                if (mo < 0) { y--; mo += 12 }
+                val warn = diff in 0 until 86_400_000
+                val color = if (warn) Color(0xFFF59E0B) else Color.White
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "${"%02d".format(y)}Y ${"%02d".format(mo)}M ${"%02d".format(d)}D",
+                        color = color, fontSize = 40.sp,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                    Text(
+                        "${"%02d".format(h)}h ${"%02d".format(mi)}m ${"%02d".format(s)}s",
+                        color = color, fontSize = 24.sp,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
+                val fmt = SimpleDateFormat("yyyy.MM.dd HH.mm.ss", Locale.US)
+                Text(
+                    "${if (diff >= 0) "until" else "elapsed since"} ${fmt.format(target)}",
+                    color = Muted, fontSize = 12.sp,
+                )
+            } else {
+                Text(
+                    "--.--.--",
+                    color = Faint, fontSize = 40.sp,
+                    fontFamily = FontFamily.Monospace,
+                )
+            }
+            Spacer(Modifier.height(20.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                if (targetMs > 0) {
+                    Surface(color = SurfaceRaised, shape = CircleShape) {
+                        Text(
+                            "✕",
+                            color = Color.White, fontSize = 14.sp,
+                            modifier = Modifier
+                                .clickable {
+                                    prefs.edit().remove("countdown").apply()
+                                    targetMs = 0
+                                }
+                                .padding(horizontal = 18.dp, vertical = 10.dp),
+                        )
+                    }
+                }
+                Surface(color = Accent, shape = CircleShape) {
+                    Text(
+                        "📅",
+                        fontSize = 20.sp,
+                        modifier = Modifier
+                            .clickable {
+                                picked.timeInMillis = if (targetMs > 0) targetMs
+                                else System.currentTimeMillis() + 86_400_000
+                                showDate = true
+                            }
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    if (showDate) {
+        DatePickerDialog(
+            context,
+            { _, y, m, d ->
+                picked.set(y, m, d)
+                showDate = false
+                showTime = true
+            },
+            picked.get(Calendar.YEAR), picked.get(Calendar.MONTH), picked.get(Calendar.DAY_OF_MONTH),
+        ).show()
+    }
+    if (showTime) {
+        TimePickerDialog(
+            context,
+            { _, h, m ->
+                picked.set(Calendar.HOUR_OF_DAY, h)
+                picked.set(Calendar.MINUTE, m)
+                persist(picked)
+                showTime = false
+            },
+            picked.get(Calendar.HOUR_OF_DAY), picked.get(Calendar.MINUTE), true,
+        ).show()
     }
 }

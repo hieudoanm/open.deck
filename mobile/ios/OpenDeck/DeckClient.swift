@@ -31,6 +31,21 @@ struct DesktopStats {
     var batteryPercent: Double?
     var batteryState: String?
     var memoryPressure: Double?
+    var hostModel: String?
+    var cpuBrand: String?
+    var physicalCores: Int?
+    var logicalCores: Int?
+    var loadAvg1: Double?
+    var loadAvg5: Double?
+    var loadAvg15: Double?
+    var memActive: UInt64?
+    var memWired: UInt64?
+    var memCompressed: UInt64?
+    var memCached: UInt64?
+    var memInactive: UInt64?
+    var memFree: UInt64?
+    var diskFree: UInt64?
+    var diskPurgeable: UInt64?
 }
 
 /// Thin wrapper around URLSessionWebSocketTask speaking the OpenDeck
@@ -129,7 +144,22 @@ final class DeckClient {
                 uptimeSecs: uint64(obj["uptime_secs"]),
                 batteryPercent: obj["battery_percent"] as? Double,
                 batteryState: obj["battery_state"] as? String,
-                memoryPressure: obj["memory_pressure"] as? Double
+                memoryPressure: obj["memory_pressure"] as? Double,
+                hostModel: obj["host_model"] as? String,
+                cpuBrand: obj["cpu_brand"] as? String,
+                physicalCores: obj["physical_cores"] as? Int,
+                logicalCores: obj["logical_cores"] as? Int,
+                loadAvg1: obj["load_avg_1"] as? Double,
+                loadAvg5: obj["load_avg_5"] as? Double,
+                loadAvg15: obj["load_avg_15"] as? Double,
+                memActive: optUInt64(obj["mem_active"]),
+                memWired: optUInt64(obj["mem_wired"]),
+                memCompressed: optUInt64(obj["mem_compressed"]),
+                memCached: optUInt64(obj["mem_cached"]),
+                memInactive: optUInt64(obj["mem_inactive"]),
+                memFree: optUInt64(obj["mem_free"]),
+                diskFree: optUInt64(obj["disk_free"]),
+                diskPurgeable: optUInt64(obj["disk_purgeable"])
             )
             DispatchQueue.main.async { self.onStats?(stats) }
         case "pong":
@@ -149,6 +179,11 @@ final class DeckClient {
         case let n as NSNumber: return n.uint64Value
         default: return 0
         }
+    }
+
+    private func optUInt64(_ value: Any?) -> UInt64? {
+        guard let value, !(value is NSNull) else { return nil }
+        return uint64(value)
     }
 
     func send(_ json: String) {

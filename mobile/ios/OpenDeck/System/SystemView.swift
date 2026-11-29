@@ -159,6 +159,11 @@ struct SystemView: View {
             Text("\(Int(s.cpuPercent.rounded()))%")
                 .font(.caption.monospaced())
                 .foregroundStyle(DeckTheme.muted)
+            if let l1 = s.loadAvg1 {
+                Text("Load \(String(format: "%.2f", l1)) / \(String(format: "%.2f", s.loadAvg5 ?? 0)) / \(String(format: "%.2f", s.loadAvg15 ?? 0))")
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(DeckTheme.faint)
+            }
         }
 
         if let battery = s.batteryPercent {
@@ -196,6 +201,20 @@ struct SystemView: View {
                     .font(.caption2)
                     .foregroundStyle(pressure > 70 ? Color.red : DeckTheme.faint)
             }
+            if let active = s.memActive {
+                Text(ByteFormatter.joined([
+                    ("Active", active), ("Wired", s.memWired ?? 0),
+                    ("Compressed", s.memCompressed ?? 0),
+                ]))
+                .font(.caption2)
+                .foregroundStyle(DeckTheme.faint)
+                Text(ByteFormatter.joined([
+                    ("Inactive", s.memInactive ?? 0), ("Cached", s.memCached ?? 0),
+                    ("Free", s.memFree ?? 0),
+                ]))
+                .font(.caption2)
+                .foregroundStyle(DeckTheme.faint)
+            }
         }
 
         if s.swapTotal > 0 {
@@ -213,6 +232,11 @@ struct SystemView: View {
                 Text(ByteFormatter.usedOverTotal(used: s.diskUsed, total: s.diskTotal))
                     .font(.caption.monospaced())
                     .foregroundStyle(DeckTheme.muted)
+                if let free = s.diskFree {
+                    Text(diskFreeLine(s, free: free))
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(DeckTheme.faint)
+                }
             } else {
                 Text("Unavailable").foregroundStyle(DeckTheme.muted)
             }
@@ -260,8 +284,29 @@ struct SystemView: View {
                 Text("Uptime \(uptimeText(s.uptimeSecs))")
                     .font(.caption)
                     .foregroundStyle(DeckTheme.muted)
+                if let model = s.hostModel, !model.isEmpty {
+                    Text(model)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(DeckTheme.faint)
+                }
+                let cpuBits = [s.cpuBrand, s.physicalCores.map { "\($0) cores" }, s.logicalCores.map { "\($0) threads" }]
+                    .compactMap { $0 }
+                    .filter { !$0.isEmpty }
+                if !cpuBits.isEmpty {
+                    Text(cpuBits.joined(separator: " · "))
+                        .font(.caption2)
+                        .foregroundStyle(DeckTheme.faint)
+                }
             }
         }
+    }
+
+    private func diskFreeLine(_ s: DesktopStats, free: UInt64) -> String {
+        var line = "Free \(ByteFormatter.humanReadable(free))"
+        if let purgeable = s.diskPurgeable, purgeable > 0 {
+            line += " · purgeable \(ByteFormatter.humanReadable(purgeable))"
+        }
+        return line
     }
 
     private func desktopBatteryIcon(_ s: DesktopStats) -> String {

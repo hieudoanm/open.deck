@@ -20,15 +20,21 @@ import { cx, pageCls } from "../lib/ui";
 import { AppsView } from "../components/AppsView";
 import { BookmarksView, chunkBookmarks } from "../components/BookmarksView";
 import { CalculatorView } from "../components/CalculatorView";
+import { ClipboardView } from "../components/ClipboardView";
 import { ConverterView } from "../components/ConverterView";
-import { PortsView } from "../components/PortsView";
-import { SystemView } from "../components/SystemView";
-import { TimezonesPage } from "../widgets/TimezonesPage";
-import { WidgetsPage } from "../widgets/WidgetsPage";
 import { ControlView } from "../components/ControlView";
+import { DnsView } from "../components/DnsView";
+import { IPView } from "../components/IPView";
+import { NfcView } from "../components/NfcView";
+import { PortsView } from "../components/PortsView";
+import { StreamView } from "../components/StreamView";
+import { SystemView } from "../components/SystemView";
+import { WorkspacesView } from "../components/WorkspacesView";
+import { ClockPage } from "../widgets/ClockPage";
+import { WidgetsPage } from "../widgets/WidgetsPage";
 
 const BOOKMARK_PAGES = chunkBookmarks(BOOKMARKS);
-const PAGE_COUNT = 8 + BOOKMARK_PAGES.length;
+const PAGE_COUNT = 14 + BOOKMARK_PAGES.length;
 
 const NAV_BTN_CLS =
   "size-8 rounded-full border border-neutral bg-base-300 text-base-content text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-white active:border-primary";
@@ -66,6 +72,8 @@ export const DeckPage = ({
   const [apps, setApps] = useState<AppEntry[] | null>(null);
   const [page, setPage] = useState(0);
   const [calcExpr, setCalcExpr] = useState("");
+  const [frameUrl, setFrameUrl] = useState<string | null>(null);
+  const frameUrlRef = useRef<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [showBuild, setShowBuild] = useState(false);
   const wake = useWakeLock();
@@ -104,6 +112,7 @@ export const DeckPage = ({
     let closed = false;
     const url = `${secure ? "wss" : "ws"}://${host}:${port}/ws?token=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
+    ws.binaryType = "blob";
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -116,7 +125,16 @@ export const DeckPage = ({
     };
 
     ws.onmessage = (ev) => {
-      if (typeof ev.data !== "string") return; // JPEG frames unused in widget mode
+      if (typeof ev.data !== "string") {
+        // Binary JPEG frame — show on the stream page.
+        const url = URL.createObjectURL(
+          ev.data instanceof Blob ? ev.data : new Blob([ev.data]),
+        );
+        if (frameUrlRef.current) URL.revokeObjectURL(frameUrlRef.current);
+        frameUrlRef.current = url;
+        setFrameUrl(url);
+        return;
+      }
       let msg: Record<string, unknown>;
       try {
         msg = JSON.parse(ev.data);
@@ -146,9 +164,16 @@ export const DeckPage = ({
       setDeckStatus("connection failed", false);
     };
 
+    // Auto-disconnect on exit — parity with the native apps' onStop/background
+    // hooks. pagehide fires on tab close, navigation, and mobile backgrounding.
+    const onPageHide = () => ws.close();
+    window.addEventListener("pagehide", onPageHide);
+
     return () => {
       closed = true;
+      window.removeEventListener("pagehide", onPageHide);
       if (pollRef.current) clearInterval(pollRef.current);
+      if (frameUrlRef.current) URL.revokeObjectURL(frameUrlRef.current);
       ws.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,6 +184,11 @@ export const DeckPage = ({
   }, []);
 
   const startX = useRef<number | null>(null);
+
+  const send = useCallback((msg: Record<string, unknown>) => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+  }, []);
 
   const openUrl = useCallback(
     (url: string) => {
@@ -269,6 +299,14 @@ export const DeckPage = ({
           className="ease flex h-full transition-transform duration-300"
           style={{ transform: `translateX(-${page * 100}%)` }}
         >
+          <section className={cx(pageCls, "overflow-hidden p-0")}>
+            <StreamView
+              hello={hello}
+              frameUrl={frameUrl}
+              send={send}
+              active={page === 0}
+            />
+          </section>
           <section className={pageCls}>
             <ControlView base={base} token={token} />
           </section>
@@ -279,13 +317,28 @@ export const DeckPage = ({
             <WidgetsPage />
           </section>
           <section className={pageCls}>
-            <TimezonesPage />
+            <ClockPage />
           </section>
           <section className={pageCls}>
-            <PortsView ports={ports} />
+            <IPView host={host} port={port} secure={secure} />
+          </section>
+          <section className={pageCls}>
+            <DnsView />
+          </section>
+          <section className={pageCls}>
+            <PortsView ports={ports} base={base} token={token} />
           </section>
           <section className={pageCls}>
             <AppsView apps={apps} />
+          </section>
+          <section className={pageCls}>
+            <WorkspacesView base={base} token={token} />
+          </section>
+          <section className={pageCls}>
+            <ClipboardView base={base} token={token} />
+          </section>
+          <section className={pageCls}>
+            <NfcView />
           </section>
           <section className={pageCls}>
             <CalculatorView expression={calcExpr} onExpression={setCalcExpr} />

@@ -34,7 +34,10 @@ processes via `sysinfo`; both spawn-blocking), `GET|POST|DELETE /clipboard`
 
 - token-gated `POST /controls` (host hardware toggles: wifi/sound/
   bluetooth/keyboard-layout/brightness — platform probes, macOS uses a
-  compiled Swift helper), and `GET /ws?token=…` for the WebSocket upgrade.
+  compiled Swift helper), `GET|POST|DELETE /workspaces` +
+  `POST /workspaces/{id}/restore` (window-layout save/restore, all
+  token-required — window titles are private), and `GET /ws?token=…` for
+  the WebSocket upgrade.
 
 ## Structure
 
@@ -60,6 +63,13 @@ processes via `sysinfo`; both spawn-blocking), `GET|POST|DELETE /clipboard`
   `kill_process` (omni `SignalProcessTerminator` parity).
 - `src/clipboard.rs` — 2s clipboard poller (`pbpaste`/`xclip`/`powershell`)
   - in-memory history (cap 100) behind token-gated `/clipboard` routes.
+- `src/workspaces.rs` — window-layout save/restore (omni Workspaces port):
+  normalized-rect model + `workspaces.json` store in the user data dir,
+  token-gated `/workspaces` routes. Platform backends: macOS shells out to
+  the `opendeck-ctl` Swift helper (`ws-perm`/`ws-list`/`ws-restore` —
+  CGWindowList + AX APIs, needs Accessibility permission), Linux uses
+  `xdotool`/`xrandr` (X11 only, Wayland reports unsupported), Windows uses
+  the embedded `opendeck-ws.ps1` PowerShell helper (user32 P/Invoke).
 - `src/controls.rs` — host hardware controls (`/controls` GET + POST):
   wifi (networksetup/nmcli), sound (osascript/amixer), bluetooth,
   keyboard layout, brightness. macOS compiles `opendeck-ctl.swift` once

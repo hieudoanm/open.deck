@@ -69,16 +69,45 @@ final class DeckModel: ObservableObject {
 
     /// Fill the connect form from an `opendeck://connect?host=…&port=…&token=…`
     /// deep link (the payload encoded in the desktop companions' pairing QR).
+    /// Also accepts the server QR's `https://<host>:<port>/?host=…&port=…&token=…`
+    /// web URL and bare `ws(s)://` socket URLs — the same links the web
+    /// ConnectPage parses when pasted.
     func handleOpenURL(_ url: URL) {
-        guard url.scheme == "opendeck", url.host == "connect" else { return }
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func param(_ name: String) -> String? {
             items.first { $0.name == name }?.value
         }
-        if let h = param("host"), !h.isEmpty { host = h }
-        if let p = param("port"), !p.isEmpty { port = p }
-        if let t = param("token"), !t.isEmpty { token = t }
+        let scheme = url.scheme ?? ""
+        let isConnectLink =
+            (scheme == "opendeck" && url.host == "connect") ||
+            ["http", "https", "ws", "wss"].contains(scheme)
+        guard isConnectLink else { return }
+
+        // opendeck/http(s) links carry everything in query params; ws(s)
+        // socket URLs take host/port from the authority instead.
+        let linkHost = param("host") ?? (["ws", "wss"].contains(scheme) ? url.host : nil)
+        let linkPort = param("port") ?? (["ws", "wss"].contains(scheme) ? url.port.map(String.init) : nil)
+        let linkToken = param("token")
+        if let h = linkHost, !h.isEmpty { host = h }
+        if let p = linkPort, !p.isEmpty { port = p }
+        if let t = linkToken, !t.isEmpty { token = t }
         status = "Pairing details filled — tap Connect"
+    }
+
+    /// Paste a pairing link from the clipboard into the connect form —
+    /// parity with the web ConnectPage's "paste a pairing link" field.
+    func pastePairingLink() {
+        guard let text = UIPasteboard.general.string,
+              let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines))
+        else {
+            status = "Clipboard has no pairing link"
+            return
+        }
+        let before = (host, port, token)
+        handleOpenURL(url)
+        if (host, port, token) == before {
+            status = "Not a pairing link"
+        }
     }
 
     // MARK: - NFC tools

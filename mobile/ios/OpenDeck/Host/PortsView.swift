@@ -135,6 +135,9 @@ private struct PortRow: View {
     var body: some View {
         HStack(spacing: DeckTheme.Spacing.md) {
             CapsuleBadge(text: port.protocolType.uppercased(), tint: port.protocolType == "tcp" ? DeckTheme.accent : .purple)
+            Text(":\(port.port)")
+                .font(.callout.monospacedDigit().weight(.bold))
+                .foregroundStyle(DeckTheme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(port.process.isEmpty ? "pid \(port.pid)" : port.process)
                     .font(.callout.weight(.medium))

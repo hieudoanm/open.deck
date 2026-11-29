@@ -9,8 +9,10 @@ enum DeckPage: Int, Hashable, CaseIterable {
     case clock
     case system
     case ip
+    case dns
     case ports
     case apps
+    case workspaces
     case clipboard
     case nfc
     case bookmarks
@@ -25,8 +27,10 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .clock: return "Clock"
         case .system: return "System"
         case .ip: return "IP"
+        case .dns: return "DNS"
         case .ports: return "Ports"
         case .apps: return "Apps"
+        case .workspaces: return "Workspaces"
         case .clipboard: return "Clipboard"
         case .nfc: return "NFC"
         case .bookmarks: return "Bookmarks"
@@ -43,8 +47,10 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .clock: return "clock"
         case .system: return "cpu"
         case .ip: return "network"
+        case .dns: return "magnifyingglass"
         case .ports: return "list.number"
         case .apps: return "square.grid.2x2"
+        case .workspaces: return "rectangle.3.group"
         case .clipboard: return "doc.on.doc"
         case .nfc: return "antenna.radiowaves.left.and.right"
         case .bookmarks: return "bookmark"
@@ -65,8 +71,10 @@ struct DeckPagerView: View {
             ClockView().tag(DeckPage.clock)
             SystemView(model: model).tag(DeckPage.system)
             IPView().tag(DeckPage.ip)
+            DnsView().tag(DeckPage.dns)
             PortsView(model: model).tag(DeckPage.ports)
             AppsView(model: model).tag(DeckPage.apps)
+            WorkspacesView(model: model).tag(DeckPage.workspaces)
             ClipboardView(model: model).tag(DeckPage.clipboard)
             NfcView(model: model).tag(DeckPage.nfc)
             BookmarksView(model: model).tag(DeckPage.bookmarks)
