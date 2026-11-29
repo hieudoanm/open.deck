@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /** Detail sheet opened by tapping a widget — daisyUI modal, same chrome as
- *  the disconnect/build dialogs in DeckPage. */
+ *  the disconnect/build dialogs in DeckPage. Portaled to <body> because the
+ *  pager strip uses `transform`, which would trap `position: fixed` inside
+ *  the multi-page-wide container and push the modal off-screen. */
 export const DetailModal = ({
   title,
   onClose,
@@ -11,7 +14,7 @@ export const DetailModal = ({
   onClose: () => void;
   children: ReactNode;
 }) => {
-  return (
+  return createPortal(
     <div
       className="modal modal-open bg-black/60 backdrop-blur-sm"
       role="dialog"
@@ -35,6 +38,7 @@ export const DetailModal = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

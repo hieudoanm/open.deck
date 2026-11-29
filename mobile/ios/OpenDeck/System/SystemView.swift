@@ -2,14 +2,21 @@ import SwiftUI
 
 /// System page — battery, memory, CPU, disk and network stats.
 /// Shows phone-local stats, or desktop stats pushed by the server
-/// (`{"type":"stats"}`) when a session is connected.
+/// (`{"type":"stats"}`) when a session is connected. Cards stay minimal;
+/// tapping one opens a sheet with that spec's full details.
 struct SystemView: View {
     @ObservedObject var model: DeckModel
     @StateObject private var vm = SystemViewModel()
     @State private var showDesktop = false
+    @State private var detail: SysDetail?
 
     private var useDesktop: Bool {
         showDesktop && model.connected && model.desktopStats != nil
+    }
+
+    private enum SysDetail: String, Identifiable {
+        case battery, memory, cpu, storage, network, system
+        var id: String { rawValue }
     }
 
     var body: some View {
@@ -36,17 +43,28 @@ struct SystemView: View {
         }
         .task { vm.start() }
         .onDisappear { vm.stop() }
+        .sheet(item: $detail) { kind in
+            detailSheet(kind)
+        }
     }
 
     // MARK: - Phone stats
 
     @ViewBuilder
     private var phoneCards: some View {
-        batteryCard
-        memoryCard
-        cpuCard
-        diskCard
-        networkCard
+        cardButton(.battery) { batteryCard }
+        cardButton(.memory) { memoryCard }
+        cardButton(.cpu) { cpuCard }
+        cardButton(.storage) { diskCard }
+        cardButton(.network) { networkCard }
+    }
+
+    private func cardButton<Content: View>(
+        _ kind: SysDetail,
+        @ViewBuilder _ content: () -> Content
+    ) -> some View {
+        Button { detail = kind } label: { content() }
+            .buttonStyle(.plain)
     }
 
     private var batteryCard: some View {
@@ -99,12 +117,6 @@ struct SystemView: View {
                 Text(ByteFormatter.usedOverTotal(used: m.used, total: m.total))
                     .font(.caption.monospaced())
                     .foregroundStyle(DeckTheme.muted)
-                Text(ByteFormatter.joined([
-                    ("Active", m.active), ("Wired", m.wired),
-                    ("Compressed", m.compressed), ("Free", m.free),
-                ]))
-                .font(.caption2)
-                .foregroundStyle(DeckTheme.faint)
             } else {
                 Text("Unavailable").foregroundStyle(DeckTheme.muted)
             }
@@ -154,96 +166,77 @@ struct SystemView: View {
 
     @ViewBuilder
     private func desktopCards(_ s: DesktopStats) -> some View {
-        DeckCard(title: "CPU") {
-            meter(used: UInt64(s.cpuPercent), total: 100)
-            Text("\(Int(s.cpuPercent.rounded()))%")
-                .font(.caption.monospaced())
-                .foregroundStyle(DeckTheme.muted)
-            if let l1 = s.loadAvg1 {
-                Text("Load \(String(format: "%.2f", l1)) / \(String(format: "%.2f", s.loadAvg5 ?? 0)) / \(String(format: "%.2f", s.loadAvg15 ?? 0))")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(DeckTheme.faint)
+        cardButton(.cpu) {
+            DeckCard(title: "CPU") {
+                meter(used: UInt64(s.cpuPercent), total: 100)
+                Text("\(Int(s.cpuPercent.rounded()))%")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(DeckTheme.muted)
             }
         }
 
         if let battery = s.batteryPercent {
-            DeckCard(title: "Battery") {
-                HStack(spacing: DeckTheme.Spacing.lg) {
-                    Image(systemName: desktopBatteryIcon(s))
-                        .font(.system(size: 30))
-                        .foregroundStyle(DeckTheme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(Int(battery.rounded()))%")
-                            .font(.system(.title3, design: .monospaced))
-                            .monospacedDigit()
-                        Text(s.batteryState ?? "unknown")
-                            .font(.caption)
-                            .foregroundStyle(DeckTheme.muted)
+            cardButton(.battery) {
+                DeckCard(title: "Battery") {
+                    HStack(spacing: DeckTheme.Spacing.lg) {
+                        Image(systemName: desktopBatteryIcon(s))
+                            .font(.system(size: 30))
+                            .foregroundStyle(DeckTheme.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(Int(battery.rounded()))%")
+                                .font(.system(.title3, design: .monospaced))
+                                .monospacedDigit()
+                            Text(s.batteryState ?? "unknown")
+                                .font(.caption)
+                                .foregroundStyle(DeckTheme.muted)
+                        }
+                        Spacer()
+                        ProgressView(value: max(0, min(1, battery / 100)))
+                            .tint(DeckTheme.accent)
                     }
-                    Spacer()
-                    ProgressView(value: max(0, min(1, battery / 100)))
-                        .tint(DeckTheme.accent)
                 }
             }
         }
 
-        DeckCard(title: "Memory") {
-            if s.memTotal > 0 {
-                meter(used: s.memUsed, total: s.memTotal)
-                Text(ByteFormatter.usedOverTotal(used: s.memUsed, total: s.memTotal))
-                    .font(.caption.monospaced())
-                    .foregroundStyle(DeckTheme.muted)
-            } else {
-                Text("Unavailable").foregroundStyle(DeckTheme.muted)
-            }
-            if let pressure = s.memoryPressure {
-                Text("Pressure \(Int(pressure.rounded()))%")
-                    .font(.caption2)
-                    .foregroundStyle(pressure > 70 ? Color.red : DeckTheme.faint)
-            }
-            if let active = s.memActive {
-                Text(ByteFormatter.joined([
-                    ("Active", active), ("Wired", s.memWired ?? 0),
-                    ("Compressed", s.memCompressed ?? 0),
-                ]))
-                .font(.caption2)
-                .foregroundStyle(DeckTheme.faint)
-                Text(ByteFormatter.joined([
-                    ("Inactive", s.memInactive ?? 0), ("Cached", s.memCached ?? 0),
-                    ("Free", s.memFree ?? 0),
-                ]))
-                .font(.caption2)
-                .foregroundStyle(DeckTheme.faint)
+        cardButton(.memory) {
+            DeckCard(title: "Memory") {
+                if s.memTotal > 0 {
+                    meter(used: s.memUsed, total: s.memTotal)
+                    Text(ByteFormatter.usedOverTotal(used: s.memUsed, total: s.memTotal))
+                        .font(.caption.monospaced())
+                        .foregroundStyle(DeckTheme.muted)
+                } else {
+                    Text("Unavailable").foregroundStyle(DeckTheme.muted)
+                }
             }
         }
 
         if s.swapTotal > 0 {
-            DeckCard(title: "Swap") {
-                meter(used: s.swapUsed, total: s.swapTotal)
-                Text(ByteFormatter.usedOverTotal(used: s.swapUsed, total: s.swapTotal))
-                    .font(.caption.monospaced())
-                    .foregroundStyle(DeckTheme.muted)
-            }
-        }
-
-        DeckCard(title: "Storage") {
-            if s.diskTotal > 0 {
-                meter(used: s.diskUsed, total: s.diskTotal)
-                Text(ByteFormatter.usedOverTotal(used: s.diskUsed, total: s.diskTotal))
-                    .font(.caption.monospaced())
-                    .foregroundStyle(DeckTheme.muted)
-                if let free = s.diskFree {
-                    Text(diskFreeLine(s, free: free))
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(DeckTheme.faint)
+            cardButton(.memory) {
+                DeckCard(title: "Swap") {
+                    meter(used: s.swapUsed, total: s.swapTotal)
+                    Text(ByteFormatter.usedOverTotal(used: s.swapUsed, total: s.swapTotal))
+                        .font(.caption.monospaced())
+                        .foregroundStyle(DeckTheme.muted)
                 }
-            } else {
-                Text("Unavailable").foregroundStyle(DeckTheme.muted)
             }
         }
 
-        DeckCard(title: "Network") {
-            VStack(alignment: .leading, spacing: DeckTheme.Spacing.sm) {
+        cardButton(.storage) {
+            DeckCard(title: "Storage") {
+                if s.diskTotal > 0 {
+                    meter(used: s.diskUsed, total: s.diskTotal)
+                    Text(ByteFormatter.usedOverTotal(used: s.diskUsed, total: s.diskTotal))
+                        .font(.caption.monospaced())
+                        .foregroundStyle(DeckTheme.muted)
+                } else {
+                    Text("Unavailable").foregroundStyle(DeckTheme.muted)
+                }
+            }
+        }
+
+        cardButton(.network) {
+            DeckCard(title: "Network") {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Down").font(.caption2).foregroundStyle(DeckTheme.muted)
@@ -255,58 +248,175 @@ struct SystemView: View {
                         Text(ByteFormatter.rate(Double(s.netTxRate))).font(.callout.monospaced())
                     }
                 }
-                let active = s.netInterfaces.filter {
-                    $0.rxRate > 0 || $0.txRate > 0 || $0.name != "lo0"
-                }.prefix(6)
-                if !active.isEmpty {
-                    ForEach(Array(active), id: \.name) { iface in
-                        HStack {
-                            Text(iface.name)
-                                .font(.caption2.monospaced())
-                                .foregroundStyle(DeckTheme.faint)
-                            Spacer()
-                            Text("↓\(ByteFormatter.rate(Double(iface.rxRate))) ↑\(ByteFormatter.rate(Double(iface.txRate)))")
-                                .font(.caption2.monospaced())
-                                .foregroundStyle(DeckTheme.muted)
-                        }
-                    }
-                }
             }
         }
 
-        DeckCard(title: "System") {
-            VStack(alignment: .leading, spacing: 4) {
-                if let battery = s.batteryPercent {
-                    Text("Battery \(Int(battery.rounded()))%")
-                        .font(.caption)
-                        .foregroundStyle(DeckTheme.muted)
-                }
+        cardButton(.system) {
+            DeckCard(title: "System") {
                 Text("Uptime \(uptimeText(s.uptimeSecs))")
+                    .font(.callout.monospaced())
+                Text(s.hostModel ?? "host")
                     .font(.caption)
                     .foregroundStyle(DeckTheme.muted)
-                if let model = s.hostModel, !model.isEmpty {
-                    Text(model)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(DeckTheme.faint)
-                }
-                let cpuBits = [s.cpuBrand, s.physicalCores.map { "\($0) cores" }, s.logicalCores.map { "\($0) threads" }]
-                    .compactMap { $0 }
-                    .filter { !$0.isEmpty }
-                if !cpuBits.isEmpty {
-                    Text(cpuBits.joined(separator: " · "))
-                        .font(.caption2)
-                        .foregroundStyle(DeckTheme.faint)
-                }
+                    .lineLimit(1)
             }
         }
     }
 
-    private func diskFreeLine(_ s: DesktopStats, free: UInt64) -> String {
-        var line = "Free \(ByteFormatter.humanReadable(free))"
-        if let purgeable = s.diskPurgeable, purgeable > 0 {
-            line += " · purgeable \(ByteFormatter.humanReadable(purgeable))"
+    // MARK: - Detail sheets
+
+    @ViewBuilder
+    private func detailSheet(_ kind: SysDetail) -> some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DeckTheme.Spacing.md) {
+                    if useDesktop, let s = model.desktopStats {
+                        desktopDetail(kind, s)
+                    } else {
+                        phoneDetail(kind)
+                    }
+                }
+                .padding(DeckTheme.Spacing.xl)
+            }
+            .navigationTitle(detailTitle(kind))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { detail = nil }
+                }
+            }
         }
-        return line
+        .presentationDetents([.medium, .large])
+    }
+
+    private func detailTitle(_ kind: SysDetail) -> String {
+        switch kind {
+        case .battery: return "Battery"
+        case .memory: return "Memory"
+        case .cpu: return "CPU"
+        case .storage: return "Storage"
+        case .network: return "Network"
+        case .system: return "System"
+        }
+    }
+
+    @ViewBuilder
+    private func phoneDetail(_ kind: SysDetail) -> some View {
+        switch kind {
+        case .battery:
+            detailRow("Level", vm.battery.level >= 0 ? "\(Int((vm.battery.level * 100).rounded()))%" : "unknown")
+            detailRow("Status", vm.battery.statusText)
+            detailRow("Charging", vm.battery.isCharging ? "yes" : "no")
+        case .memory:
+            if let m = vm.memory, m.total > 0 {
+                detailRow("Used / total", ByteFormatter.usedOverTotal(used: m.used, total: m.total))
+                detailRow("Active", ByteFormatter.humanReadable(m.active))
+                detailRow("Wired", ByteFormatter.humanReadable(m.wired))
+                detailRow("Compressed", ByteFormatter.humanReadable(m.compressed))
+                detailRow("Inactive", ByteFormatter.humanReadable(m.inactive))
+                detailRow("Free", ByteFormatter.humanReadable(m.free))
+            } else {
+                Text("Unavailable").foregroundStyle(DeckTheme.muted)
+            }
+        case .cpu:
+            detailRow("Usage", "\(Int(vm.cpuUsage.rounded()))%")
+        case .storage:
+            if let d = vm.disk, d.total > 0 {
+                detailRow("Used / total", ByteFormatter.usedOverTotal(used: d.used, total: d.total))
+                detailRow("Free", ByteFormatter.humanReadable(d.total - d.used))
+            } else {
+                Text("Unavailable").foregroundStyle(DeckTheme.muted)
+            }
+        case .network:
+            detailRow("Download", ByteFormatter.rate(vm.rxRate))
+            detailRow("Upload", ByteFormatter.rate(vm.txRate))
+        case .system:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func desktopDetail(_ kind: SysDetail, _ s: DesktopStats) -> some View {
+        switch kind {
+        case .battery:
+            if let pct = s.batteryPercent {
+                detailRow("Level", "\(Int(pct.rounded()))%")
+            }
+            detailRow("State", s.batteryState ?? "unknown")
+        case .memory:
+            detailRow("Used / total", ByteFormatter.usedOverTotal(used: s.memUsed, total: s.memTotal))
+            if let pressure = s.memoryPressure {
+                detailRow("Pressure", "\(Int(pressure.rounded()))%")
+            }
+            if let active = s.memActive {
+                detailRow("Active", ByteFormatter.humanReadable(active))
+                detailRow("Wired", ByteFormatter.humanReadable(s.memWired ?? 0))
+                detailRow("Compressed", ByteFormatter.humanReadable(s.memCompressed ?? 0))
+                detailRow("Inactive", ByteFormatter.humanReadable(s.memInactive ?? 0))
+                detailRow("Cached", ByteFormatter.humanReadable(s.memCached ?? 0))
+                detailRow("Free", ByteFormatter.humanReadable(s.memFree ?? 0))
+            }
+            if s.swapTotal > 0 {
+                detailRow("Swap", ByteFormatter.usedOverTotal(used: s.swapUsed, total: s.swapTotal))
+            }
+        case .cpu:
+            detailRow("Usage", "\(Int(s.cpuPercent.rounded()))%")
+            if let l1 = s.loadAvg1 {
+                detailRow(
+                    "Load avg",
+                    String(format: "%.2f / %.2f / %.2f", l1, s.loadAvg5 ?? 0, s.loadAvg15 ?? 0)
+                )
+            }
+            if let brand = s.cpuBrand, !brand.isEmpty {
+                detailRow("CPU", brand)
+            }
+            if let cores = s.physicalCores {
+                detailRow("Cores", "\(cores) physical · \(s.logicalCores ?? 0) logical")
+            }
+        case .storage:
+            detailRow("Used / total", ByteFormatter.usedOverTotal(used: s.diskUsed, total: s.diskTotal))
+            if let free = s.diskFree {
+                detailRow("Free", ByteFormatter.humanReadable(free))
+            }
+            if let purgeable = s.diskPurgeable, purgeable > 0 {
+                detailRow("Purgeable", ByteFormatter.humanReadable(purgeable))
+            }
+        case .network:
+            detailRow("Download", ByteFormatter.rate(Double(s.netRxRate)))
+            detailRow("Upload", ByteFormatter.rate(Double(s.netTxRate)))
+            let active = s.netInterfaces.filter {
+                $0.rxRate > 0 || $0.txRate > 0 || $0.name != "lo0"
+            }
+            ForEach(active, id: \.name) { iface in
+                detailRow(
+                    iface.name,
+                    "↓\(ByteFormatter.rate(Double(iface.rxRate))) ↑\(ByteFormatter.rate(Double(iface.txRate)))"
+                )
+            }
+        case .system:
+            detailRow("Uptime", uptimeText(s.uptimeSecs))
+            if let model = s.hostModel, !model.isEmpty {
+                detailRow("Model", model)
+            }
+            if let brand = s.cpuBrand, !brand.isEmpty {
+                detailRow("CPU", brand)
+            }
+            if let cores = s.physicalCores {
+                detailRow("Cores", "\(cores) physical · \(s.logicalCores ?? 0) logical")
+            }
+            if let pct = s.batteryPercent {
+                detailRow("Battery", "\(Int(pct.rounded()))%")
+            }
+        }
+    }
+
+    private func detailRow(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label).foregroundStyle(DeckTheme.muted)
+            Spacer()
+            Text(value).monospacedDigit()
+        }
+        .font(.callout)
     }
 
     private func desktopBatteryIcon(_ s: DesktopStats) -> String {

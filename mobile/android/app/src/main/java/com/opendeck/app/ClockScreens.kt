@@ -112,7 +112,7 @@ private fun ClockRing(size: Float, progress: Double, color: Color, center: @Comp
 }
 
 enum class ClockSection(val title: String) {
-    WATCHFACE("Watchface"), WORLD_CLOCK("World Clock"), TIMER("Timer"),
+    WATCHFACE("Watchface"), TIMER("Timer"),
     STOPWATCH("Stopwatch"), POMODORO("Pomodoro"), COUNTDOWN("Countdown"),
 }
 
@@ -121,16 +121,10 @@ fun ClockScreen() {
     // Scope tied to this screen's composition — timers stop if the page is
     // disposed by the pager.
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val worldClock = remember { WorldClockViewModel(scope) }
     val timer = remember { TimerViewModel() }
     val stopwatch = remember { StopwatchViewModel() }
     val pomodoro = remember { PomodoroViewModel() }
     var section by remember { mutableStateOf(ClockSection.WATCHFACE) }
-
-    LaunchedEffect(section) {
-        if (section == ClockSection.WORLD_CLOCK) worldClock.start() else worldClock.stop()
-    }
-    DisposableEffect(Unit) { onDispose { worldClock.stop() } }
 
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -162,7 +156,6 @@ fun ClockScreen() {
         Box(Modifier.fillMaxSize()) {
             when (section) {
                 ClockSection.WATCHFACE -> WatchfaceContent()
-                ClockSection.WORLD_CLOCK -> WorldClockContent(worldClock)
                 ClockSection.TIMER -> TimerContent(timer, scope)
                 ClockSection.STOPWATCH -> StopwatchContent(stopwatch, scope)
                 ClockSection.POMODORO -> PomodoroContent(pomodoro, scope)
@@ -219,6 +212,22 @@ private fun WatchfaceContent() {
         ChipButton("DOT", !minimal) { minimal = false }
         Spacer(Modifier.width(12.dp))
         ChipButton("MINIMAL", minimal) { minimal = true }
+    }
+}
+
+/** World clock as its own pager page — owns its view model so the 1s tick
+ *  and Open-Meteo refresh only run while this page is on screen. */
+@Composable
+fun WorldClockScreen() {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val vm = remember { WorldClockViewModel(scope) }
+    LaunchedEffect(Unit) { vm.start() }
+    DisposableEffect(Unit) { onDispose { vm.stop() } }
+
+    Column(Modifier.fillMaxSize().padding(24.dp)) {
+        Text("World Clock", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(12.dp))
+        WorldClockContent(vm)
     }
 }
 

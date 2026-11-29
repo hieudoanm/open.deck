@@ -1,99 +1,352 @@
 import SwiftUI
 
-// Clock page — port of omni `Omni/Views/Clock`. One page with a segmented
-// picker across the five clock sections (watchface, world clock, timer,
-// stopwatch, pomodoro).
+// Clock page — widget grid parity with the web `ClockPage`: date/time,
+// countdown, timer and stopwatch cards plus a quarter-width full-height
+// Pomodoro column. Tapping the Time card opens the watchface sheet.
 
 struct ClockView: View {
-    @StateObject private var viewModel = ClockViewModel()
-    @State private var section: ClockViewModel.Section = .watchface
+    @StateObject private var timer = TimerViewModel()
+    @StateObject private var stopwatch = StopwatchViewModel()
+    @StateObject private var pomodoro = PomodoroViewModel()
+    @State private var showWatchface = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Label("Clock", systemImage: "clock")
-                    .font(.headline)
-                Spacer()
-                Text(Date.now.formatted(date: .omitted, time: .shortened))
-                    .font(.caption)
-                    .monospacedDigit()
-                    .foregroundStyle(DeckTheme.muted)
-            }
-            .padding(.bottom, DeckTheme.Spacing.md)
-
-            Picker("Section", selection: $section) {
-                ForEach(ClockViewModel.Section.allCases, id: \.self) { item in
-                    Text(item.title).tag(item)
+        GeometryReader { geo in
+            HStack(alignment: .top, spacing: DeckTheme.Spacing.md) {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: DeckTheme.Spacing.md), count: 3),
+                    spacing: DeckTheme.Spacing.md
+                ) {
+                    DateCard()
+                    TimeCard { showWatchface = true }
+                    CountdownCard()
+                    TimerCard(viewModel: timer)
+                    StopwatchCard(viewModel: stopwatch)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                PomodoroCard(viewModel: pomodoro)
+                    .frame(width: geo.size.width * 0.25 - DeckTheme.Spacing.md * 0.75)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.bottom, DeckTheme.Spacing.md)
-
-            sectionContent(section)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding(DeckTheme.Spacing.xl)
-    }
-
-    @ViewBuilder
-    private func sectionContent(_ section: ClockViewModel.Section) -> some View {
-        switch section {
-        case .watchface:
-            WatchfaceView()
-        case .worldClock:
-            WorldClockView(viewModel: viewModel.worldClock)
-        case .timer:
-            TimerView(viewModel: viewModel.timer)
-        case .stopwatch:
-            StopwatchView(viewModel: viewModel.stopwatch)
-        case .pomodoro:
-            PomodoroView(viewModel: viewModel.pomodoro)
-        case .countdown:
-            CountdownSectionView()
+        .sheet(isPresented: $showWatchface) {
+            WatchfaceSheet()
         }
     }
 }
 
-// MARK: - Watchface
+// MARK: - World Clock page
 
-private struct WatchfaceView: View {
+/// World clock as its own pager page — owns its view model so the 1s tick
+/// and Open-Meteo refresh only run while this page is on screen.
+struct WorldClockPage: View {
+    @StateObject private var viewModel = WorldClockViewModel()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Label("World Clock", systemImage: "globe")
+                .font(.headline)
+                .padding(.bottom, DeckTheme.Spacing.md)
+            WorldClockView(viewModel: viewModel)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(DeckTheme.Spacing.xl)
+    }
+}
+
+// MARK: - Cards
+
+private struct DateCard: View {
+    var body: some View {
+        DeckCard(title: "Date") {
+            TimelineView(.periodic(from: .now, by: 60)) { ctx in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ctx.date.formatted(.dateTime.month(.abbreviated).day()))
+                        .font(.title3.weight(.bold))
+                    Text(
+                        "\(ctx.date.formatted(.dateTime.weekday(.wide))) · \(ctx.date.formatted(.dateTime.year()))"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(DeckTheme.muted)
+                }
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+private struct TimeCard: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            DeckCard(title: "Time") { TimeCardContent() }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct TimeCardContent: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ctx.date.formatted(.dateTime.hour().minute()))
+                    .font(.system(.title2, design: .monospaced))
+                    .monospacedDigit()
+                Text("\(String(format: "%02d", Calendar.current.component(.second, from: ctx.date))) · \(TimeZone.current.identifier)")
+                    .font(.caption2)
+                    .foregroundStyle(DeckTheme.muted)
+                    .lineLimit(1)
+            }
+        }
+    }
+}
+
+/// Countdown card — target persisted via `@AppStorage` `opendeck.countdown`
+/// (web CountdownWidget parity).
+private struct CountdownCard: View {
+    @AppStorage("opendeck.countdown") private var targetISO: String?
+    @State private var editing = false
+    @State private var draft = Date()
+    private let iso = ISO8601DateFormatter()
+
+    var body: some View {
+        DeckCard(title: "Countdown") {
+            CapsuleBadge(
+                text: targetISO == nil ? "not set" : "countdown",
+                font: .system(.caption2, design: .monospaced),
+                tint: DeckTheme.accent,
+                labelColor: .secondary
+            )
+
+            if let target = targetISO.flatMap({ iso.date(from: $0) }) {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let now = ctx.date
+                    let p = Calendar.current.dateComponents(
+                        [.year, .month, .day, .hour, .minute, .second],
+                        from: min(now, target), to: max(now, target))
+                    let warn = target.timeIntervalSince(now) < 24 * 3600
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(pad(p.year))Y \(pad(p.month))M \(pad(p.day))D")
+                            .font(.system(.callout, design: .monospaced))
+                        Text("\(pad(p.hour))h \(pad(p.minute))m \(pad(p.second))s")
+                            .font(.system(.caption, design: .monospaced))
+                    }
+                    .monospacedDigit()
+                    .foregroundStyle(warn ? Color.orange : .white)
+                }
+                HStack(spacing: DeckTheme.Spacing.sm) {
+                    if targetISO != nil {
+                        CircleIconButton(systemImage: "xmark", size: 26, color: .gray) {
+                            targetISO = nil
+                        }
+                    }
+                    CircleIconButton(systemImage: "calendar", size: 26, color: DeckTheme.accent) {
+                        openEditor()
+                    }
+                }
+            } else {
+                Text("--.--.--")
+                    .font(.system(.title3, design: .monospaced))
+                    .foregroundStyle(DeckTheme.faint)
+                CircleIconButton(systemImage: "calendar", size: 26, color: DeckTheme.accent) {
+                    openEditor()
+                }
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+        .sheet(isPresented: $editing) {
+            VStack(spacing: DeckTheme.Spacing.lg) {
+                DatePicker("Target", selection: $draft)
+                HStack {
+                    if targetISO != nil {
+                        Button("Clear", role: .destructive) {
+                            targetISO = nil
+                            editing = false
+                        }
+                    }
+                    Spacer()
+                    Button("Set") {
+                        targetISO = iso.string(from: draft)
+                        editing = false
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+            .padding(DeckTheme.Spacing.lg)
+            .presentationDetents([.height(280)])
+        }
+    }
+
+    private func openEditor() {
+        draft = targetISO.flatMap { iso.date(from: $0) } ?? Date().addingTimeInterval(86400)
+        editing = true
+    }
+
+    private func pad(_ v: Int?) -> String {
+        String(format: "%02d", v ?? 0)
+    }
+}
+
+private struct TimerCard: View {
+    @ObservedObject var viewModel: TimerViewModel
+
+    var body: some View {
+        DeckCard(title: "Timer") {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DeckTheme.Spacing.xs) {
+                    ForEach(TimerViewModel.presets) { preset in
+                        ChipButton(
+                            title: preset.label,
+                            isSelected: viewModel.selectedPreset == preset
+                        ) {
+                            viewModel.applyPreset(preset)
+                        }
+                    }
+                }
+            }
+            Text(viewModel.timeText)
+                .font(.system(.title3, design: .monospaced))
+                .monospacedDigit()
+            HStack(spacing: DeckTheme.Spacing.lg) {
+                CircleIconButton(systemImage: "arrow.counterclockwise", size: 30, color: .gray) {
+                    viewModel.reset()
+                }
+                CircleIconButton(
+                    systemImage: viewModel.isRunning ? "pause.fill" : "play.fill",
+                    size: 40,
+                    color: viewModel.isRunning ? .red : DeckTheme.accent
+                ) {
+                    viewModel.toggleRunning()
+                }
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+private struct StopwatchCard: View {
+    @ObservedObject var viewModel: StopwatchViewModel
+
+    var body: some View {
+        DeckCard(title: "Stopwatch") {
+            Text(viewModel.timeText)
+                .font(.system(.title3, design: .monospaced))
+                .monospacedDigit()
+            HStack(spacing: DeckTheme.Spacing.lg) {
+                CircleIconButton(
+                    systemImage: viewModel.isRunning ? "pause.fill" : "play.fill",
+                    size: 40,
+                    color: viewModel.isRunning ? .red : DeckTheme.accent
+                ) {
+                    if viewModel.isRunning { viewModel.stop() } else { viewModel.start() }
+                }
+                CircleIconButton(systemImage: "arrow.counterclockwise", size: 30, color: .gray) {
+                    viewModel.reset()
+                }
+                .disabled(!viewModel.canReset)
+                .opacity(viewModel.canReset ? 1 : 0.4)
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+/// Pomodoro — quarter-width full-height column (web `PomodoroWidget`
+/// `w-1/4 h-full` parity).
+private struct PomodoroCard: View {
+    @ObservedObject var viewModel: PomodoroViewModel
+
+    var body: some View {
+        DeckCard(title: "Pomodoro") {
+            VStack(spacing: DeckTheme.Spacing.sm) {
+                CapsuleBadge(
+                    text: "\(viewModel.phase.title) · \(viewModel.round)",
+                    font: .system(.caption2, design: .monospaced),
+                    tint: viewModel.phase == .work ? DeckTheme.accent : .green,
+                    labelColor: .secondary
+                )
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: DeckTheme.Spacing.xs) {
+                        ForEach(PomodoroViewModel.presets) { preset in
+                            ChipButton(
+                                title: preset.label,
+                                isSelected: viewModel.selectedPreset == preset
+                            ) {
+                                viewModel.applyPreset(preset)
+                            }
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                ClockRing(size: 120, progress: viewModel.progress, color: faceColor) {
+                    Text(viewModel.timeText)
+                        .font(.system(.title3, design: .monospaced))
+                        .monospacedDigit()
+                }
+                HStack(spacing: DeckTheme.Spacing.md) {
+                    CircleIconButton(systemImage: "arrow.counterclockwise", size: 30, color: .gray) {
+                        viewModel.reset()
+                    }
+                    CircleIconButton(
+                        systemImage: viewModel.isRunning ? "pause.fill" : "play.fill",
+                        size: 48,
+                        color: viewModel.isRunning ? .red : faceColor
+                    ) {
+                        viewModel.toggleRunning()
+                    }
+                    CircleIconButton(systemImage: "forward.end.fill", size: 30, color: .gray) {
+                        viewModel.skipPhase()
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var faceColor: Color {
+        viewModel.phase == .work ? DeckTheme.accent : .green
+    }
+}
+
+// MARK: - Watchface sheet
+
+/// Watchface in a sheet — opened by tapping the Time card (web
+/// `WatchfaceModal` parity).
+private struct WatchfaceSheet: View {
     private enum Face: Hashable {
         case dot
         case minimal
     }
 
     @State private var face: Face = .dot
-    @State private var now = Date()
 
     var body: some View {
-        VStack(spacing: 0) {
-            faceContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
+        VStack(spacing: DeckTheme.Spacing.lg) {
             HStack(spacing: DeckTheme.Spacing.lg) {
                 ChipButton(title: "DOT", isSelected: face == .dot) { face = .dot }
                 ChipButton(title: "MINIMAL", isSelected: face == .minimal) { face = .minimal }
             }
-            .padding(.vertical, DeckTheme.Spacing.md)
-        }
-        .task {
-            while !Task.isCancelled {
-                now = Date()
-                try? await Task.sleep(for: .seconds(1))
+            TimelineView(.periodic(from: .now, by: 1 / 30)) { ctx in
+                faceContent(ctx.date)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .padding(DeckTheme.Spacing.xl)
+        .presentationDetents([.medium, .large])
     }
 
     @ViewBuilder
-    private var faceContent: some View {
+    private func faceContent(_ now: Date) -> some View {
         switch face {
-        case .dot: analogFace
-        case .minimal: minimalFace
+        case .dot: analogFace(now)
+        case .minimal: minimalFace(now)
         }
     }
 
-    private var analogFace: some View {
+    private func analogFace(_ now: Date) -> some View {
         GeometryReader { geometry in
             let minDimension = min(geometry.size.width, geometry.size.height) * 0.7
             ZStack {
@@ -102,9 +355,9 @@ private struct WatchfaceView: View {
                     .overlay { Circle().stroke(DeckTheme.stroke, lineWidth: 2) }
                     .shadow(color: .black.opacity(0.4), radius: 12, y: 6)
 
-                handDot(angle: hourAngle, radius: minDimension * 0.30, size: 26, color: DeckTheme.accent)
-                handDot(angle: minuteAngle, radius: minDimension * 0.34, size: 18, color: DeckTheme.muted)
-                handDot(angle: secondAngle, radius: minDimension * 0.38, size: 10, color: DeckTheme.faint)
+                handDot(angle: hourAngle(now), radius: minDimension * 0.30, size: 26, color: DeckTheme.accent)
+                handDot(angle: minuteAngle(now), radius: minDimension * 0.34, size: 18, color: DeckTheme.muted)
+                handDot(angle: secondAngle(now), radius: minDimension * 0.38, size: 10, color: DeckTheme.faint)
 
                 Circle().fill(.white).frame(width: 5, height: 5)
             }
@@ -125,14 +378,14 @@ private struct WatchfaceView: View {
             )
     }
 
-    private var minimalFace: some View {
+    private func minimalFace(_ now: Date) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: DeckTheme.Spacing.sm) {
-                Text(hourText).foregroundStyle(.primary)
+                Text(hourText(now)).foregroundStyle(.primary)
                 Text(":").foregroundStyle(DeckTheme.faint)
-                Text(minuteText).foregroundStyle(DeckTheme.accent)
+                Text(minuteText(now)).foregroundStyle(DeckTheme.accent)
                 Text(":").foregroundStyle(DeckTheme.faint)
-                Text(secondText).foregroundStyle(.secondary)
+                Text(secondText(now)).foregroundStyle(.secondary)
             }
             .font(.system(size: 72, weight: .light, design: .monospaced))
             .monospacedDigit()
@@ -143,31 +396,31 @@ private struct WatchfaceView: View {
         }
     }
 
-    private var hourText: String {
+    private func hourText(_ now: Date) -> String {
         ClockFormatter.two(Calendar.current.component(.hour, from: now))
     }
 
-    private var minuteText: String {
+    private func minuteText(_ now: Date) -> String {
         ClockFormatter.two(Calendar.current.component(.minute, from: now))
     }
 
-    private var secondText: String {
+    private func secondText(_ now: Date) -> String {
         ClockFormatter.two(Calendar.current.component(.second, from: now))
     }
 
-    private var hourAngle: Double {
+    private func hourAngle(_ now: Date) -> Double {
         let hours = Double(Calendar.current.component(.hour, from: now))
         let minutes = Double(Calendar.current.component(.minute, from: now))
         return (hours.truncatingRemainder(dividingBy: 12)) * 30 + minutes * 0.5
     }
 
-    private var minuteAngle: Double {
+    private func minuteAngle(_ now: Date) -> Double {
         let minutes = Double(Calendar.current.component(.minute, from: now))
         let seconds = Double(Calendar.current.component(.second, from: now))
         return minutes * 6 + seconds * 0.1
     }
 
-    private var secondAngle: Double {
+    private func secondAngle(_ now: Date) -> Double {
         Double(Calendar.current.component(.second, from: now)) * 6
     }
 }
@@ -290,344 +543,5 @@ private struct CityClockRow: View {
             }
         }
         .padding(.vertical, DeckTheme.Spacing.sm)
-    }
-}
-
-// MARK: - Timer
-
-private struct TimerView: View {
-    @ObservedObject var viewModel: TimerViewModel
-
-    var body: some View {
-        GeometryReader { geometry in
-            let ringSize = min(geometry.size.width, geometry.size.height) * 0.5
-            VStack(spacing: DeckTheme.Spacing.xxl) {
-                presetRow
-                Spacer()
-                ring(size: ringSize)
-                controls
-                Spacer()
-                CapsuleBadge(text: viewModel.selectedPreset.label, labelColor: .secondary)
-            }
-            .padding(.vertical, DeckTheme.Spacing.md)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    private var presetRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DeckTheme.Spacing.sm) {
-                ForEach(TimerViewModel.presets) { preset in
-                    ChipButton(
-                        title: preset.label,
-                        isSelected: viewModel.selectedPreset == preset,
-                        accessibilityLabel: "Set timer to \(preset.label)"
-                    ) {
-                        viewModel.applyPreset(preset)
-                    }
-                }
-            }
-        }
-    }
-
-    private func ring(size: CGFloat) -> some View {
-        ClockRing(
-            size: size,
-            progress: viewModel.progress,
-            color: viewModel.isFinished ? .green : DeckTheme.accent
-        ) {
-            VStack(spacing: 2) {
-                Text(viewModel.timeText)
-                    .font(.system(size: min(size * 0.21, 64), weight: .medium, design: .monospaced))
-                    .monospacedDigit()
-                Text(viewModel.isFinished ? "done" : "remaining")
-                    .font(.caption)
-                    .tracking(2)
-                    .foregroundStyle(viewModel.isFinished ? Color.secondary : DeckTheme.accent)
-                    .textCase(.uppercase)
-            }
-        }
-    }
-
-    private var controls: some View {
-        HStack(spacing: DeckTheme.Spacing.xxl) {
-            CircleIconButton(systemImage: "arrow.counterclockwise", size: 30) {
-                viewModel.reset()
-            }
-            .disabled(viewModel.timeText == ClockFormatter.timer(viewModel.totalSeconds) && !viewModel.isFinished)
-
-            CircleIconButton(
-                systemImage: viewModel.isRunning ? "pause.fill" : "play.fill",
-                size: 64,
-                color: viewModel.isRunning ? .red : DeckTheme.accent
-            ) {
-                viewModel.toggleRunning()
-            }
-        }
-    }
-}
-
-// MARK: - Stopwatch
-
-private struct StopwatchView: View {
-    @ObservedObject var viewModel: StopwatchViewModel
-
-    var body: some View {
-        VStack(spacing: DeckTheme.Spacing.xl) {
-            Spacer()
-
-            Text(viewModel.timeText)
-                .font(.system(size: 56, weight: .medium, design: .monospaced))
-                .monospacedDigit()
-
-            controls
-
-            if !viewModel.laps.isEmpty {
-                Divider()
-                lapsTable
-            }
-
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.vertical, DeckTheme.Spacing.md)
-    }
-
-    private var controls: some View {
-        HStack(spacing: DeckTheme.Spacing.xxl) {
-            CircleIconButton(systemImage: "flag.fill", size: 46, color: .gray) {
-                viewModel.lap()
-            }
-            .disabled(!viewModel.isRunning)
-
-            CircleIconButton(
-                systemImage: viewModel.isRunning ? "pause.fill" : "play.fill",
-                size: 70,
-                color: viewModel.isRunning ? .red : DeckTheme.accent
-            ) {
-                if viewModel.isRunning {
-                    viewModel.stop()
-                } else {
-                    viewModel.start()
-                }
-            }
-
-            CircleIconButton(systemImage: "stop.fill", size: 46, color: .gray) {
-                viewModel.stop()
-            }
-            .disabled(!viewModel.isRunning)
-
-            CircleIconButton(systemImage: "arrow.counterclockwise", size: 46, color: .gray) {
-                viewModel.reset()
-            }
-            .disabled(!viewModel.canReset)
-        }
-    }
-
-    private var lapsTable: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(viewModel.laps) { lap in
-                    HStack {
-                        Text("Lap \(lap.index)")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text("+\(ClockFormatter.stopwatch(lap.splitMilliseconds))")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                        Text(ClockFormatter.stopwatch(lap.elapsedMilliseconds))
-                            .monospacedDigit()
-                            .foregroundStyle(.primary)
-                    }
-                    .font(.system(.body, design: .monospaced))
-                    .padding(.vertical, 4)
-                }
-            }
-        }
-        .frame(maxHeight: 220)
-    }
-}
-
-// MARK: - Pomodoro
-
-private struct PomodoroView: View {
-    @ObservedObject var viewModel: PomodoroViewModel
-
-    var body: some View {
-        GeometryReader { geometry in
-            let ringSize = min(geometry.size.width, geometry.size.height) * 0.5
-            VStack(spacing: DeckTheme.Spacing.xl) {
-                presetRow
-                CapsuleBadge(
-                    text: "\(viewModel.phase.title) · \(viewModel.round) / ∞",
-                    font: .system(.caption, design: .monospaced),
-                    tint: viewModel.phase == .work ? DeckTheme.accent : .green,
-                    labelColor: .secondary
-                )
-                .accessibilityLabel(viewModel.statusText)
-
-                ring(size: ringSize)
-
-                controls
-
-                Spacer()
-            }
-            .padding(.vertical, DeckTheme.Spacing.md)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    private var presetRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DeckTheme.Spacing.sm) {
-                ForEach(PomodoroViewModel.presets) { preset in
-                    ChipButton(
-                        title: preset.label,
-                        isSelected: viewModel.selectedPreset == preset,
-                        accessibilityLabel: "Set pomodoro to \(preset.workMinutes) minutes work, \(preset.breakMinutes) minutes break"
-                    ) {
-                        viewModel.applyPreset(preset)
-                    }
-                }
-            }
-        }
-    }
-
-    private func ring(size: CGFloat) -> some View {
-        ClockRing(size: size, progress: viewModel.progress, color: faceColor) {
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(viewModel.timeText)
-                    .font(.system(size: min(size * 0.21, 64), weight: .medium, design: .monospaced))
-                    .monospacedDigit()
-                Text("min")
-                    .font(.system(size: 12, weight: .regular, design: .monospaced))
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var controls: some View {
-        HStack(spacing: DeckTheme.Spacing.xxl) {
-            CircleIconButton(systemImage: "arrow.counterclockwise", size: 30, color: .gray) {
-                viewModel.reset()
-            }
-            .disabled(viewModel.secondsRemaining == viewModel.totalSeconds)
-
-            CircleIconButton(
-                systemImage: viewModel.isRunning ? "pause.fill" : "play.fill",
-                size: 64,
-                color: viewModel.isRunning ? .red : faceColor
-            ) {
-                viewModel.toggleRunning()
-            }
-
-            CircleIconButton(systemImage: "forward.end.fill", size: 30, color: .gray) {
-                viewModel.skipPhase()
-            }
-        }
-    }
-
-    private var faceColor: Color {
-        viewModel.phase == .work ? DeckTheme.accent : .green
-    }
-}
-
-// MARK: - Countdown
-
-/// Countdown section — target date persisted via `@AppStorage`
-/// `opendeck.countdown` (web CountdownWidget / Android WidgetsScreen parity).
-private struct CountdownSectionView: View {
-    @AppStorage("opendeck.countdown") private var targetISO: String?
-    @State private var editing = false
-    @State private var draft = Date()
-    private let iso = ISO8601DateFormatter()
-
-    var body: some View {
-        VStack(spacing: DeckTheme.Spacing.xl) {
-            CapsuleBadge(
-                text: targetISO == nil ? "not set" : "countdown",
-                font: .system(.caption, design: .monospaced),
-                tint: DeckTheme.accent,
-                labelColor: .secondary
-            )
-
-            if let target = targetISO.flatMap({ iso.date(from: $0) }) {
-                TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                    let now = ctx.date
-                    let p = Calendar.current.dateComponents(
-                        [.year, .month, .day, .hour, .minute, .second],
-                        from: min(now, target), to: max(now, target))
-                    let warn = target.timeIntervalSince(now) < 24 * 3600
-                    VStack(spacing: 2) {
-                        Text("\(pad(p.year))Y \(pad(p.month))M \(pad(p.day))D")
-                            .font(.system(size: 40, weight: .light, design: .monospaced))
-                        Text("\(pad(p.hour))h \(pad(p.minute))m \(pad(p.second))s")
-                            .font(.system(size: 24, weight: .regular, design: .monospaced))
-                    }
-                    .monospacedDigit()
-                    .foregroundStyle(warn ? Color.orange : .white)
-                }
-                Text("\(target.timeIntervalSince(Date()) >= 0 ? "until" : "elapsed since") \(stamp(target))")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(DeckTheme.muted)
-            } else {
-                Text("--.--.--")
-                    .font(.system(size: 40, weight: .light, design: .monospaced))
-                    .foregroundStyle(DeckTheme.faint)
-            }
-
-            HStack(spacing: DeckTheme.Spacing.xl) {
-                if targetISO != nil {
-                    CircleIconButton(systemImage: "xmark", size: 30, color: .gray) {
-                        targetISO = nil
-                    }
-                }
-                CircleIconButton(
-                    systemImage: "calendar",
-                    size: 56,
-                    color: DeckTheme.accent
-                ) {
-                    openEditor()
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .sheet(isPresented: $editing) {
-            VStack(spacing: DeckTheme.Spacing.lg) {
-                DatePicker("Target", selection: $draft)
-                HStack {
-                    if targetISO != nil {
-                        Button("Clear", role: .destructive) {
-                            targetISO = nil
-                            editing = false
-                        }
-                    }
-                    Spacer()
-                    Button("Set") {
-                        targetISO = iso.string(from: draft)
-                        editing = false
-                    }
-                    .fontWeight(.semibold)
-                }
-            }
-            .padding(DeckTheme.Spacing.lg)
-            .presentationDetents([.height(280)])
-        }
-    }
-
-    private func openEditor() {
-        draft = targetISO.flatMap { iso.date(from: $0) } ?? Date().addingTimeInterval(86400)
-        editing = true
-    }
-
-    private func pad(_ v: Int?) -> String {
-        String(format: "%02d", v ?? 0)
-    }
-
-    private func stamp(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy.MM.dd HH.mm.ss"
-        return f.string(from: d)
     }
 }

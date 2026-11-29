@@ -24,8 +24,8 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
 - `OpenDeck/OpenDeckApp.swift` — `@main`; hosts `DeckPagerView`; backgrounding
   disconnects the session (Android `onStop` parity).
 - `OpenDeck/DeckPagerView.swift` — swipeable dashboard: `TabView(.page)` over
-  `DeckPage` (deck/control/clock/system/ip/ports/apps/clipboard/nfc/bookmarks/
-  calc/converter/widgets), custom tappable `PageDots`.
+  `DeckPage` (deck/control/clock/worldClock/system/ip/dns/ports/apps/workspaces/
+  clipboard/nfc/bookmarks/calc/converter/widgets), custom tappable `PageDots`.
   Paging is disabled while the stream page is connected so its mouse drag
   gesture doesn't fight the pager pan.
 - `OpenDeck/DeckModel.swift` — `@MainActor ObservableObject`: form fields
@@ -48,16 +48,19 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
 - `OpenDeck/StreamView.swift` — `GeometryReader` + `DragGesture`; `mapToDesktop`
   converts view → stream → absolute desktop pixels matching `.scaledToFit`
   letterboxing; bottom row sends ESC/TAB/↵/⌫/arrow keys.
-- `OpenDeck/Clock/` — Clock suite ported from omni macOS (watchface, world
-  clock, timer, stopwatch, pomodoro, countdown + Open-Meteo weather):
-  `ClockModels`,
+- `OpenDeck/Clock/` — Clock suite ported from omni macOS (timer,
+  stopwatch, pomodoro, countdown + Open-Meteo weather): `ClockModels`,
   `ClockFormatters`, `ClockViewModels` (`@MainActor ObservableObject`s),
-  `ClockViews`, `WeatherService`, `Chime`.
+  `ClockViews` (widget grid — Time card opens the watchface in a sheet,
+  Pomodoro takes a ¼-width full-height column via `GeometryReader`),
+  `WeatherService`, `Chime`.
 - `OpenDeck/System/` — phone-local monitors (`SystemMonitor`: memory via
   `host_statistics64`, CPU via `host_processor_info`, battery via `UIDevice`,
   disk via `URLResourceValues`; `ByteFormatter`) plus `SystemView` which also
   renders `desktopStats` (server `{"type":"stats"}` frames, ~2s cadence) with
-  a Phone/Desktop segmented toggle.
+  a Phone/Desktop segmented toggle. Minimal stat cards; tapping a card opens
+  a per-widget detail `.sheet` with the full breakdown (load averages,
+  memory breakdown, host info, disk free/purgeable).
 - `OpenDeck/IP/` — IP info page (local IPs, public IP lookup, network
   interfaces): `IPModels`, `IPViewModel`, `IPView` (public IP) +
   `DnsView` (DNS lookup — own pager page).

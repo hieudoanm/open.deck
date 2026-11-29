@@ -19,7 +19,7 @@ type Phase = "work" | "break";
 
 // Port of the native PomodoroViewModel: preset work/break phases, round
 // counter, 1s tick, progress ring.
-export const PomodoroWidget = () => {
+export const PomodoroWidget = ({ className }: { className?: string }) => {
   const [presetIdx, setPresetIdx] = useState(1);
   const [phase, setPhase] = useState<Phase>("work");
   const phaseRef = useRef<Phase>("work");
@@ -100,6 +100,7 @@ export const PomodoroWidget = () => {
 
   return (
     <Widget
+      className={className}
       label={
         <span className="flex items-center justify-between">
           Pomodoro

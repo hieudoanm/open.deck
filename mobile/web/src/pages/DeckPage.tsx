@@ -32,9 +32,14 @@ import { SystemView } from "../components/SystemView";
 import { WorkspacesView } from "../components/WorkspacesView";
 import { ClockPage } from "../widgets/ClockPage";
 import { WidgetsPage } from "../widgets/WidgetsPage";
+import { WorldClockPage } from "../widgets/WorldClockPage";
 
 const BOOKMARK_PAGES = chunkBookmarks(BOOKMARKS);
-const PAGE_COUNT = 14 + BOOKMARK_PAGES.length;
+const PAGE_COUNT = 15 + BOOKMARK_PAGES.length;
+// Pager section order: stream, control, system, widgets, clock, world clock,
+// ip, dns, ports, apps, workspaces, clipboard, nfc, calculator, converter,
+// then bookmark pages.
+const CALC_PAGE = 13;
 
 const NAV_BTN_CLS =
   "size-8 rounded-full border border-neutral bg-base-300 text-base-content text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-white active:border-primary";
@@ -320,6 +325,9 @@ export const DeckPage = ({
             <ClockPage />
           </section>
           <section className={pageCls}>
+            <WorldClockPage />
+          </section>
+          <section className={pageCls}>
             <IPView host={host} port={port} secure={secure} />
           </section>
           <section className={pageCls}>
@@ -341,7 +349,11 @@ export const DeckPage = ({
             <NfcView />
           </section>
           <section className={pageCls}>
-            <CalculatorView expression={calcExpr} onExpression={setCalcExpr} />
+            <CalculatorView
+              expression={calcExpr}
+              onExpression={setCalcExpr}
+              active={page === CALC_PAGE}
+            />
           </section>
           <section className={pageCls}>
             <ConverterView expression={calcExpr} />

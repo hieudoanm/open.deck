@@ -32,8 +32,8 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   `onTagScanned` records every read to `nfcHistory` and auto-opens the
   first http(s) URI record when `settings.autoOpenUrl` is on.
 - `MainActivity.kt` — `HorizontalPager` over `DeckPage` (deck/control/clock/
-  system/ip/ports/apps/clipboard/nfc/bookmarks/calc/converter/widgets) with
-  tappable dots — parity with iOS `DeckPagerView`;
+  worldClock/system/ip/dns/ports/apps/workspaces/clipboard/nfc/bookmarks/calc/
+  converter/widgets) with tappable dots — parity with iOS `DeckPagerView`;
   plus input mapping:
   `mapToDesktop()` converts view coords → stream coords → absolute desktop
   pixels (must match `ContentScale.Fit` letterboxing); `keyNameFor()` maps
@@ -44,13 +44,19 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   `NfcDispatcher` is enabled in `onResume`/`onPause`; tag intents go to
   `DeckViewModel.onTagScanned`. `onStop` disconnects an active session.
 - `Clock.kt`, `ClockViewModels.kt`, `ClockScreens.kt` — Clock suite ported
-  from omni macOS (watchface, world clock, timer, stopwatch, pomodoro,
-  countdown + Open-Meteo weather); coroutine-based VMs, parity with iOS `Clock/`.
+  from omni macOS (timer, stopwatch, pomodoro, countdown + Open-Meteo
+  weather); coroutine-based VMs, parity with iOS `Clock/`. `ClockScreen`
+  is a widget grid — the Time card opens the watchface in a dialog and the
+  Pomodoro widget takes a ¼-width full-height column.
+  `WorldClockScreen` is its own pager page (`DeckPage.WORLD_CLOCK`) —
+  `WorldClockViewModel` + `WorldClockContent` in `ClockScreens.kt`.
 - `SystemMonitor.kt`, `SystemScreen.kt` — phone-local stats (memory/CPU/
   battery/disk/network via `/proc`, `ActivityManager`, `BatteryManager`)
   plus desktop stats cards rendered from `desktopStats` behind a
   Phone/Desktop toggle — including host battery, memory pressure, and
-  per-interface net rates (parity with iOS `System/`).
+  per-interface net rates (parity with iOS `System/`). Minimal stat
+  widgets; tapping one opens a per-widget detail dialog with the full
+  breakdown.
 - `IPScreen.kt`, `DNSScreen.kt`, `IPService.kt` — IP info page (public IP)
   and DNS lookup page; parity with iOS `IP/` + `DnsView`.
 - `HostApi.kt`, `PortsScreen.kt`, `AppsScreen.kt`, `ControlsScreen.kt` —

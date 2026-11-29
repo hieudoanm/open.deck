@@ -7,6 +7,7 @@ enum DeckPage: Int, Hashable, CaseIterable {
     case deck
     case control
     case clock
+    case worldClock
     case system
     case ip
     case dns
@@ -25,6 +26,7 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .deck: return "Deck"
         case .control: return "Control"
         case .clock: return "Clock"
+        case .worldClock: return "World Clock"
         case .system: return "System"
         case .ip: return "IP"
         case .dns: return "DNS"
@@ -45,6 +47,7 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .deck: return "display"
         case .control: return "switch.2"
         case .clock: return "clock"
+        case .worldClock: return "globe"
         case .system: return "cpu"
         case .ip: return "network"
         case .dns: return "magnifyingglass"
@@ -69,6 +72,7 @@ struct DeckPagerView: View {
             deckPage.tag(DeckPage.deck)
             ControlsView(model: model).tag(DeckPage.control)
             ClockView().tag(DeckPage.clock)
+            WorldClockPage().tag(DeckPage.worldClock)
             SystemView(model: model).tag(DeckPage.system)
             IPView().tag(DeckPage.ip)
             DnsView().tag(DeckPage.dns)

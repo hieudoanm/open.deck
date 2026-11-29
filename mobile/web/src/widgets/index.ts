@@ -1,6 +1,7 @@
 export { Widget } from "./Widget";
 export { WidgetsPage } from "./WidgetsPage";
 export { ClockPage } from "./ClockPage";
+export { WorldClockPage } from "./WorldClockPage";
 export { DateWidget, TimeWidget } from "./DateTimeWidget";
 export { CryptoWidget } from "./CryptoWidget";
 export { CountdownWidget } from "./CountdownWidget";
@@ -8,7 +9,7 @@ export { ForexWidget } from "./ForexWidget";
 export { StockWidget } from "./StockWidget";
 export { PomodoroWidget } from "./PomodoroWidget";
 export { StopwatchWidget } from "./StopwatchWidget";
-export { WatchfaceWidget } from "./WatchfaceWidget";
+export { WatchfaceModal } from "./WatchfaceModal";
 export { TimerWidget } from "./TimerWidget";
 export { WeatherWidget } from "./WeatherWidget";
 export { SkeletonBar, SkeletonRows, SkeletonTiles } from "./Skeleton";

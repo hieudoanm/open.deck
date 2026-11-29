@@ -4,45 +4,6 @@ import Foundation
 // state driving the Clock page's five sections.
 
 @MainActor
-final class ClockViewModel: ObservableObject {
-    let worldClock = WorldClockViewModel()
-    let timer = TimerViewModel()
-    let stopwatch = StopwatchViewModel()
-    let pomodoro = PomodoroViewModel()
-
-    enum Section: String, CaseIterable, Hashable {
-        case watchface
-        case worldClock
-        case timer
-        case stopwatch
-        case pomodoro
-        case countdown
-
-        var title: String {
-            switch self {
-            case .watchface: return "Watchface"
-            case .worldClock: return "World Clock"
-            case .timer: return "Timer"
-            case .stopwatch: return "Stopwatch"
-            case .pomodoro: return "Pomodoro"
-            case .countdown: return "Countdown"
-            }
-        }
-
-        var systemImage: String {
-            switch self {
-            case .watchface: return "clock"
-            case .worldClock: return "globe"
-            case .timer: return "timer"
-            case .stopwatch: return "stopwatch"
-            case .pomodoro: return "hourglass"
-            case .countdown: return "calendar"
-            }
-        }
-    }
-}
-
-@MainActor
 final class WorldClockViewModel: ObservableObject {
     let cities: [ClockCity]
 

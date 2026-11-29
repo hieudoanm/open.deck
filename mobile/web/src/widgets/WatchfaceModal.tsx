@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNow } from "../hooks/useNow";
 import { cx, subCls } from "../lib/ui";
-import { Widget } from "./Widget";
+import { DetailModal } from "../components/DetailModal";
 
 type Face = "dot" | "minimal";
 
@@ -31,7 +31,7 @@ const DotFace = ({ now }: { now: Date }) => {
     );
   };
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-55">
+    <div className="relative mx-auto aspect-square w-full max-w-70">
       <div className="bg-base-300 border-neutral absolute inset-0 rounded-full border-2 shadow-lg" />
       {dot(hourA, r * 0.82, 10, "bg-accent")}
       {dot(minA, r, 7, "bg-base-content/60")}
@@ -60,34 +60,32 @@ const MinimalFace = ({ now }: { now: Date }) => (
   </div>
 );
 
-export const WatchfaceWidget = () => {
+/** Watchface as a modal — opened by tapping the Time widget on the Clock
+ *  page (natives' watchface section parity). */
+export const WatchfaceModal = ({ onClose }: { onClose: () => void }) => {
   const [face, setFace] = useState<Face>("dot");
   const now = useNow(1000);
   return (
-    <Widget
-      label={
-        <span className="flex items-center justify-between">
-          Watchface
-          <span className="flex gap-1">
-            {(["dot", "minimal"] as const).map((f) => (
-              <button
-                key={f}
-                className={cx(
-                  "cursor-pointer rounded border-0 px-1.5 py-px text-[10px] uppercase",
-                  face === f
-                    ? "bg-primary text-white"
-                    : "bg-base-300 text-muted hover:text-base-content",
-                )}
-                onClick={() => setFace(f)}
-              >
-                {f}
-              </button>
-            ))}
-          </span>
-        </span>
-      }
-    >
-      {face === "dot" ? <DotFace now={now} /> : <MinimalFace now={now} />}
-    </Widget>
+    <DetailModal title="Watchface" onClose={onClose}>
+      <div className="flex justify-center gap-1">
+        {(["dot", "minimal"] as const).map((f) => (
+          <button
+            key={f}
+            className={cx(
+              "cursor-pointer rounded border-0 px-2 py-0.5 text-[10px] uppercase",
+              face === f
+                ? "bg-primary text-white"
+                : "bg-base-300 text-muted hover:text-base-content",
+            )}
+            onClick={() => setFace(f)}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+      <div className="py-2">
+        {face === "dot" ? <DotFace now={now} /> : <MinimalFace now={now} />}
+      </div>
+    </DetailModal>
   );
 };

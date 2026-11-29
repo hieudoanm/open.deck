@@ -18,10 +18,10 @@ export const DateWidget = () => {
   );
 };
 
-export const TimeWidget = () => {
+export const TimeWidget = ({ onClick }: { onClick?: () => void }) => {
   const now = useNow();
   return (
-    <Widget label="Time">
+    <Widget label="Time" onClick={onClick}>
       <div className={clockValueCls}>
         {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
       </div>

@@ -106,15 +106,23 @@ const calculate = (expression: string): string => {
 export const CalculatorView = ({
   expression,
   onExpression,
+  active = true,
 }: {
   expression: string;
   onExpression: Dispatch<SetStateAction<string>>;
+  active?: boolean;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Every pager page mounts at once — only grab focus while this page is
+  // visible, and never let focus() scroll the overflow-hidden pager (it
+  // would yank the view to the calculator on load).
   useEffect(() => {
-    containerRef.current?.focus();
-  }, []);
+    const el = containerRef.current;
+    if (!el) return;
+    if (active) el.focus({ preventScroll: true });
+    else el.blur();
+  }, [active]);
 
   const append = (v: string) => onExpression((p) => p + v);
   const del = () => onExpression((p) => p.slice(0, -1));

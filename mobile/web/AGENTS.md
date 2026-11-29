@@ -40,7 +40,9 @@ requires an Android SDK + NDK, then `pnpm tauri:android:init` generates
   (top bar, swipe pager, dots, nav buttons, `POST /open`)
 - `src/components/` — `StreamView` (first pager page: JPEG frames as
   `<img>` + mouse/keyboard/scroll injection — natives' deck page parity),
-  `SystemView` + `PortsView`/`AppsView` (stat widgets + ports/apps lists;
+  `SystemView` (minimal stat widgets — CPU/mem/disk/net/battery/host —
+  each tap opens a `DetailModal` with the full breakdown) +
+  `PortsView`/`AppsView` (ports/apps lists;
   ports rows have token-gated Kill/Force → `POST /ports/kill`),
   `ClipboardView` (`GET/POST/DELETE /clipboard` desktop history),
   `IPView` (public IP + geo/org), `DnsView` (DNS lookup — own page),
@@ -57,10 +59,12 @@ web" card → Android APK / iOS release links), `BookmarksView`,
   `WidgetsPage` (Info page: `WeatherWidget` Open-Meteo, `CryptoWidget`
   CoinGecko keyless, `ForexWidget` open.er-api.com VND base, `StockWidget` —
   each shows top rows, tap opens `DetailModal` with the full list),
-  `ClockPage` (all time widgets: Date/Time, `WatchfaceWidget` dot/minimal
-  faces, `PomodoroWidget`, `CountdownWidget`, `TimerWidget`,
-  `StopwatchWidget` + the world-clock zone grid — natives' Clock suite
-  parity), `Widget` (shared card, optional `onClick`), `index.ts` barrel
+  `ClockPage` (widget grid: Date/Time card opens the watchface in a
+  `DetailModal`, `PomodoroWidget` in a ¼-width full-height column,
+  `CountdownWidget`, `TimerWidget`, `StopwatchWidget` — natives' Clock
+  suite parity), `WorldClockPage`
+  (zone grid, own pager page after Clock), `Widget` (shared card,
+  optional `onClick`), `index.ts` barrel
 - `src/hooks/` — `useWakeLock` (native Screen Wake Lock → hidden muted
   `wake.mp4` fallback for insecure http:// contexts), `useNow` (clock),
   `useLocalStorage` (widget settings)
