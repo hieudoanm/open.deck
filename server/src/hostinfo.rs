@@ -230,3 +230,143 @@ fn fill_process_names(ports: &mut [PortEntry]) {
         }
     }
 }
+
+// ---- /system/* — environment, PATH and per-mount disk detail ----
+// Ported from omni `system env|path|disk`.
+
+#[derive(Debug, Serialize)]
+pub struct EnvEntry {
+    pub key: String,
+    pub value: String,
+}
+
+/// Environment variables, optionally filtered by key prefix. The pairing
+/// token env var is always excluded — handlers are additionally token-gated.
+pub fn env_vars(prefix: &str, sort: bool) -> Vec<EnvEntry> {
+    let mut entries: Vec<EnvEntry> = std::env::vars()
+        .filter(|(k, _)| k != "OPENSDECK_TOKEN")
+        .filter(|(k, _)| prefix.is_empty() || k.starts_with(prefix))
+        .map(|(key, value)| EnvEntry { key, value })
+        .collect();
+    if sort {
+        entries.sort_by(|a, b| a.key.cmp(&b.key));
+    }
+    entries
+}
+
+#[derive(Debug, Serialize)]
+pub struct PathEntry {
+    pub index: usize,
+    pub dir: String,
+    pub exists: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct PathLookup {
+    pub command: String,
+    pub path: String,
+}
+
+/// PATH directories in order, or a `command` lookup resolving to the first
+/// executable match (omni `system path [command]`).
+pub fn path_info(command: &str, sort: bool) -> Result<serde_json::Value, String> {
+    let dirs: Vec<std::path::PathBuf> =
+        std::env::split_paths(&std::env::var("PATH").unwrap_or_default()).collect();
+
+    if !command.is_empty() {
+        for dir in &dirs {
+            let p = dir.join(command);
+            if is_executable(&p) {
+                return Ok(serde_json::json!(PathLookup {
+                    command: command.to_string(),
+                    path: p.display().to_string(),
+                }));
+            }
+        }
+        return Err(format!("command {command:?} not found in PATH"));
+    }
+
+    let mut entries: Vec<PathEntry> = dirs
+        .iter()
+        .enumerate()
+        .map(|(index, d)| PathEntry {
+            index,
+            dir: d.display().to_string(),
+            exists: d.exists(),
+        })
+        .collect();
+    if sort {
+        entries.sort_by(|a, b| a.dir.cmp(&b.dir));
+    }
+    Ok(serde_json::json!(entries))
+}
+
+#[cfg(unix)]
+fn is_executable(p: &std::path::Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(p)
+        .map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+        .unwrap_or(false)
+}
+
+#[cfg(not(unix))]
+fn is_executable(p: &std::path::Path) -> bool {
+    p.is_file()
+}
+
+#[derive(Debug, Serialize)]
+pub struct DiskEntry {
+    pub mount: String,
+    pub name: String,
+    pub fstype: String,
+    pub total: u64,
+    pub used: u64,
+    pub free: u64,
+    pub used_percent: f64,
+}
+
+/// Per-mount disk usage (omni `system disk`) — richer than the aggregate
+/// disk fields in the stats broadcast.
+pub fn disk_list(filter: &str, sort: bool) -> Vec<DiskEntry> {
+    let Ok(disks) = sysinfo::Disks::new_with_refreshed_list() else {
+        return Vec::new();
+    };
+    let filter = filter.to_lowercase();
+    let mut entries: Vec<DiskEntry> = disks
+        .iter()
+        .filter(|d| {
+            filter.is_empty()
+                || d.mount_point()
+                    .to_string_lossy()
+                    .to_lowercase()
+                    .contains(&filter)
+                || d.name().to_string_lossy().to_lowercase().contains(&filter)
+        })
+        .map(|d| {
+            let total = d.total_space();
+            let free = d.available_space();
+            let used = total.saturating_sub(free);
+            DiskEntry {
+                mount: d.mount_point().to_string_lossy().into_owned(),
+                name: d.name().to_string_lossy().into_owned(),
+                fstype: d.file_system().to_string_lossy().into_owned(),
+                total,
+                used,
+                free,
+                used_percent: if total > 0 {
+                    used as f64 / total as f64 * 100.0
+                } else {
+                    0.0
+                },
+            }
+        })
+        .collect();
+    if sort {
+        entries.sort_by(|a, b| {
+            b.used_percent
+                .partial_cmp(&a.used_percent)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+    }
+    entries
+}

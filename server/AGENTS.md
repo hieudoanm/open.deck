@@ -28,7 +28,11 @@ HTTP endpoints: `GET /` and any other unmatched path serve the embedded web
 UI — the Vite build output in `server/web/` (source: `mobile/web/`, built via
 `make web`). `GET /health`, `GET /status` (JSON client count + desktop/stream
 info), `GET /ports` + `POST /ports/kill` (SIGTERM/SIGKILL, token-required) +
-`GET /apps` (host introspection — listening sockets via `lsof`/`netstat`,
+`GET /ports/check|find|scan` + `GET /net/ip|dns|ping|whois|http|status` +
+`GET /system/env|path|disk` (host/network diagnostics ported from the omni
+CLI `net`/`port`/`system` modules — see `src/netinfo.rs`; `/ports/scan`,
+`/net/http`, `/system/env` are token-gated), `GET /apps` (host introspection
+— listening sockets via `lsof`/`netstat`,
 processes via `sysinfo`; both spawn-blocking), `GET|POST|DELETE /clipboard`
 (desktop clipboard history + write-back, token-required), `GET /controls`
 
@@ -53,7 +57,12 @@ processes via `sysinfo`; both spawn-blocking), `GET|POST|DELETE /clipboard`
   mobile System pages can show desktop stats.
 - `src/hostinfo.rs` — `GET /ports` + `GET /apps` collectors: lsof on unix /
   netstat on Windows for listening sockets (pid + process name), sysinfo for
-  the process list (cpu/mem). Blocking — handlers use `spawn_blocking`.
+  the process list (cpu/mem), plus `/system/env|path|disk` helpers. Blocking
+  — handlers use `spawn_blocking`.
+- `src/netinfo.rs` — `/net/*` + `/ports/check|find|scan` diagnostics ported
+  from omni CLI: public IP geo (ipify→ipinfo→ipapi), hand-rolled UDP/53 DNS
+  (A/AAAA/CNAME/MX/NS/TXT), TCP ping, whois, HTTP fetch (ureq), statuspage
+  probes, port scan. All blocking — handlers use `spawn_blocking`.
 - `src/input.rs` — dedicated OS input thread (`enigo`) consuming
   `ClientMessage`s for mouse, scroll, key, and text injection.
 - `src/stats.rs` — 2s `sysinfo` sampler → `ServerMessage::Stats` broadcast;

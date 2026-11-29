@@ -7,6 +7,7 @@ mod clipboard;
 mod controls;
 mod hostinfo;
 mod input;
+mod netinfo;
 mod protocol;
 mod stats;
 mod tls;
@@ -173,6 +174,11 @@ struct ControlActRequest {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // ureq and axum-server's tls-rustls pull in both rustls crypto providers
+    // (aws-lc-rs and ring); rustls refuses to auto-pick, so install one.
+    let _ = rustls::crypto::CryptoProvider::install_default(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    );
     let args = Args::parse();
     let filter =
         tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into());
@@ -257,6 +263,18 @@ async fn main() -> Result<()> {
         .route("/actions/run", post(actions_run_handler))
         .route("/ports", get(ports_handler))
         .route("/ports/kill", post(ports_kill_handler))
+        .route("/ports/check", get(ports_check_handler))
+        .route("/ports/find", get(ports_find_handler))
+        .route("/ports/scan", get(ports_scan_handler))
+        .route("/net/ip", get(net_ip_handler))
+        .route("/net/dns", get(net_dns_handler))
+        .route("/net/ping", get(net_ping_handler))
+        .route("/net/whois", get(net_whois_handler))
+        .route("/net/http", get(net_http_handler))
+        .route("/net/status", get(net_status_handler))
+        .route("/system/env", get(system_env_handler))
+        .route("/system/path", get(system_path_handler))
+        .route("/system/disk", get(system_disk_handler))
         .route("/open", post(open_handler))
         .route("/apps", get(apps_handler))
         .route("/clipboard", get(clipboard_get_handler))
@@ -561,6 +579,219 @@ async fn apps_handler() -> Json<Vec<hostinfo::AppEntry>> {
         .await
         .unwrap_or_default();
     Json(apps)
+}
+
+fn param(params: &HashMap<String, String>, key: &str) -> String {
+    params.get(key).cloned().unwrap_or_default()
+}
+
+fn param_u64(params: &HashMap<String, String>, key: &str, default: u64) -> u64 {
+    param(params, key).parse().unwrap_or(default)
+}
+
+/// `GET /ports/check?target=host:port&timeout=3` — TCP connect probe
+/// (omni `port check`).
+async fn ports_check_handler(Query(params): Query<HashMap<String, String>>) -> Response {
+    let target = param(&params, "target");
+    if target.is_empty() {
+        return (StatusCode::BAD_REQUEST, "target=host:port is required").into_response();
+    }
+    let timeout = param_u64(&params, "timeout", 3).clamp(1, 30);
+    let open = tokio::task::spawn_blocking(move || netinfo::check_port_open(&target, timeout))
+        .await
+        .unwrap_or(false);
+    Json(serde_json::json!({ "target": param(&params, "target"), "open": open })).into_response()
+}
+
+/// `GET /ports/find?start=8000&end=9000` — first free localhost port
+/// (omni `port find`).
+async fn ports_find_handler(Query(params): Query<HashMap<String, String>>) -> Response {
+    let start = param_u64(&params, "start", 8000) as u16;
+    let end = param_u64(&params, "end", 9000) as u16;
+    match tokio::task::spawn_blocking(move || netinfo::find_port(start, end)).await {
+        Ok(Ok(port)) => Json(serde_json::json!({ "port": port })).into_response(),
+        Ok(Err(e)) => (StatusCode::NOT_FOUND, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// `GET /ports/scan?host=&ports=22,80,443|8000-8100&timeout=2` — open-port
+/// scan (omni `port scan`). Token required: bulk probing of arbitrary hosts
+/// is a reconnaissance surface.
+async fn ports_scan_handler(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+) -> Response {
+    let provided = params.get("token").cloned().unwrap_or_default();
+    if provided != state.token {
+        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
+    }
+    let host = param(&params, "host");
+    let ports = param(&params, "ports");
+    let timeout = param_u64(&params, "timeout", 2).clamp(1, 10);
+    let host_scan = host.clone();
+    let result =
+        tokio::task::spawn_blocking(move || netinfo::scan_ports(&host_scan, &ports, timeout))
+            .await
+            .unwrap_or(netinfo::ScanResult {
+                host,
+                open_ports: Vec::new(),
+            });
+    Json(result).into_response()
+}
+
+/// `GET /net/ip` — public IP geo (ipify → ipinfo.io → ipapi.co) plus LAN
+/// interface addresses (omni `net ip`).
+async fn net_ip_handler() -> Json<netinfo::IpResponse> {
+    let info = tokio::task::spawn_blocking(netinfo::ip_info)
+        .await
+        .unwrap_or(netinfo::IpResponse {
+            public: None,
+            interfaces: Vec::new(),
+        });
+    Json(info)
+}
+
+/// `GET /net/dns?domain=&type=a,aaaa,cname,mx,ns,txt` — DNS records via
+/// the host's configured nameservers (omni `net ip dns`).
+async fn net_dns_handler(Query(params): Query<HashMap<String, String>>) -> Response {
+    let domain = param(&params, "domain");
+    if domain.trim().is_empty() {
+        return (StatusCode::BAD_REQUEST, "domain is required").into_response();
+    }
+    let record_type = param(&params, "type");
+    match tokio::task::spawn_blocking(move || netinfo::dns_lookup(&domain, &record_type)).await {
+        Ok(Ok(result)) => Json(result).into_response(),
+        Ok(Err(e)) => (StatusCode::BAD_REQUEST, format!("{e:#}")).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// `GET /net/ping?host=&port=80&count=4&timeout=5` — TCP connect latency
+/// (omni `net ping`; `timeout` in seconds).
+async fn net_ping_handler(Query(params): Query<HashMap<String, String>>) -> Response {
+    let host = param(&params, "host");
+    if host.trim().is_empty() {
+        return (StatusCode::BAD_REQUEST, "host is required").into_response();
+    }
+    let port = param_u64(&params, "port", 80) as u16;
+    let count = param_u64(&params, "count", 4) as u32;
+    let timeout = param(&params, "timeout").parse::<f64>().unwrap_or(5.0);
+    match tokio::task::spawn_blocking(move || netinfo::tcp_ping(&host, port, count, timeout)).await
+    {
+        Ok(Ok(summary)) => Json(summary).into_response(),
+        Ok(Err(e)) => (StatusCode::BAD_REQUEST, format!("{e:#}")).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// `GET /net/whois?domain=&server=` — whois lookup (omni `net whois`).
+async fn net_whois_handler(Query(params): Query<HashMap<String, String>>) -> Response {
+    let domain = param(&params, "domain");
+    let server = param(&params, "server");
+    match tokio::task::spawn_blocking(move || netinfo::whois(&domain, &server)).await {
+        Ok(Ok(text)) => ([("content-type", "text/plain; charset=utf-8")], text).into_response(),
+        Ok(Err(e)) => (StatusCode::BAD_REQUEST, format!("{e:#}")).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// `GET /net/http?url=&method=GET&data=&header=k:v,k2:v2` — fetch a URL
+/// through the host (omni `net http`). Token required: an open proxy on the
+/// LAN is an SSRF surface.
+async fn net_http_handler(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+) -> Response {
+    let provided = params.get("token").cloned().unwrap_or_default();
+    if provided != state.token {
+        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
+    }
+    let url = param(&params, "url");
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return (StatusCode::BAD_REQUEST, "url must be http(s)").into_response();
+    }
+    let method = param(&params, "method");
+    let method = if method.is_empty() {
+        "GET".to_string()
+    } else {
+        method
+    };
+    let data = param(&params, "data");
+    let body = (!data.is_empty()).then(|| data.into_bytes());
+    let headers: Vec<(String, String)> = param(&params, "header")
+        .split(',')
+        .filter_map(|h| {
+            let (k, v) = h.trim().split_once(':')?;
+            Some((k.trim().to_string(), v.trim().to_string()))
+        })
+        .collect();
+    match tokio::task::spawn_blocking(move || {
+        netinfo::http_fetch(&method, &url, body.as_deref(), &headers)
+    })
+    .await
+    {
+        Ok(Ok((status, content_type, bytes))) => Json(serde_json::json!({
+            "status": status,
+            "content_type": content_type,
+            "body": String::from_utf8_lossy(&bytes),
+        }))
+        .into_response(),
+        Ok(Err(e)) => (StatusCode::BAD_REQUEST, format!("{e:#}")).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// `GET /net/status` — statuspage.io probes for common SaaS/dev services
+/// (omni `net status`).
+async fn net_status_handler() -> Json<Vec<netinfo::ServiceStatus>> {
+    let statuses = tokio::task::spawn_blocking(netinfo::service_statuses)
+        .await
+        .unwrap_or_default();
+    Json(statuses)
+}
+
+/// `GET /system/env?prefix=&sort=` — environment variables. Token required:
+/// env vars routinely contain credentials.
+async fn system_env_handler(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+) -> Response {
+    let provided = params.get("token").cloned().unwrap_or_default();
+    if provided != state.token {
+        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
+    }
+    let prefix = param(&params, "prefix");
+    let sort = param(&params, "sort") == "true" || param(&params, "sort") == "1";
+    let entries = tokio::task::spawn_blocking(move || hostinfo::env_vars(&prefix, sort))
+        .await
+        .unwrap_or_default();
+    Json(entries).into_response()
+}
+
+/// `GET /system/path?command=&sort=` — PATH dirs, or resolve `command` to
+/// its executable path (omni `system path`).
+async fn system_path_handler(Query(params): Query<HashMap<String, String>>) -> Response {
+    let command = param(&params, "command");
+    let sort = param(&params, "sort") == "true" || param(&params, "sort") == "1";
+    match tokio::task::spawn_blocking(move || hostinfo::path_info(&command, sort)).await {
+        Ok(Ok(value)) => Json(value).into_response(),
+        Ok(Err(e)) => (StatusCode::NOT_FOUND, e).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// `GET /system/disk?filter=&sort=` — per-mount disk usage (omni
+/// `system disk`).
+async fn system_disk_handler(
+    Query(params): Query<HashMap<String, String>>,
+) -> Json<Vec<hostinfo::DiskEntry>> {
+    let filter = param(&params, "filter");
+    let sort = param(&params, "sort") == "true" || param(&params, "sort") == "1";
+    let entries = tokio::task::spawn_blocking(move || hostinfo::disk_list(&filter, sort))
+        .await
+        .unwrap_or_default();
+    Json(entries)
 }
 
 /// Kill is destructive — require the pairing token (same pattern as

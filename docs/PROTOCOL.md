@@ -127,36 +127,50 @@ frame is shared by all connected clients via broadcast.
 In addition to the WebSocket, the server exposes small JSON endpoints used by
 the desktop companions:
 
-| Endpoint                                  | Description                                                                                           |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `GET /health`                             | Liveness probe → `ok`                                                                                 |
-| `GET /status`                             | `{clients, desktop_width, desktop_height, fps, stats?}` — `stats` is the latest host-metrics snapshot |
-| `GET /devices`                            | `[{id, name, addr, connected_at}]` — connected clients                                                |
-| `POST /devices/{id}/disconnect`           | Kick a device                                                                                         |
-| `GET /actions`                            | `[{name, kind, detail}]` — available actions                                                          |
-| `POST /actions/run?token=<t>`             | Body `{"name":"…"}` — run an action (requires pairing token)                                          |
-| `GET /ports`                              | Listening TCP + bound UDP endpoints with pid/process                                                  |
-| `POST /ports/kill?token=<t>`              | Body `{"pid":123,"force":false}` — SIGTERM/SIGKILL a pid                                              |
-| `GET /apps`                               | Running processes `[{pid,name,cpu_percent,mem_bytes}]`                                                |
-| `GET /clipboard?token=<t>`                | Desktop clipboard history `[{id,content,is_url,created_at,copied_count}]`                             |
-| `POST /clipboard?token=<t>`               | Body `{"content":"…"}` — write to OS clipboard + record                                               |
-| `DELETE /clipboard?token=<t>`             | Clear desktop clipboard history                                                                       |
-| `GET /controls`                           | `{"platform":"…","controls":[{id,label,kind,supported,on,value,detail}]}`                             |
-| `POST /controls?token=<t>`                | Body `{"id":"wifi","action":"toggle","value":null}` — act on a control                                |
-| `GET /workspaces?token=<t>`               | `{"supported":bool,"permission":"granted\|needed\|unsupported","workspaces":[…]}`                     |
-| `POST /workspaces?token=<t>`              | Body `{"name":"…"}` — capture current window layout → workspace JSON                                  |
-| `POST /workspaces/{id}/restore?token=<t>` | Restore a saved layout → `{launched,failed_launch,placed,failed}`                                     |
-| `DELETE /workspaces/{id}?token=<t>`       | Delete a saved workspace                                                                              |
+| Endpoint                                    | Description                                                                                           |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `GET /health`                               | Liveness probe → `ok`                                                                                 |
+| `GET /status`                               | `{clients, desktop_width, desktop_height, fps, stats?}` — `stats` is the latest host-metrics snapshot |
+| `GET /devices`                              | `[{id, name, addr, connected_at}]` — connected clients                                                |
+| `POST /devices/{id}/disconnect`             | Kick a device                                                                                         |
+| `GET /actions`                              | `[{name, kind, detail}]` — available actions                                                          |
+| `POST /actions/run?token=<t>`               | Body `{"name":"…"}` — run an action (requires pairing token)                                          |
+| `GET /ports`                                | Listening TCP + bound UDP endpoints with pid/process                                                  |
+| `POST /ports/kill?token=<t>`                | Body `{"pid":123,"force":false}` — SIGTERM/SIGKILL a pid                                              |
+| `GET /apps`                                 | Running processes `[{pid,name,cpu_percent,mem_bytes}]`                                                |
+| `GET /clipboard?token=<t>`                  | Desktop clipboard history `[{id,content,is_url,created_at,copied_count}]`                             |
+| `POST /clipboard?token=<t>`                 | Body `{"content":"…"}` — write to OS clipboard + record                                               |
+| `DELETE /clipboard?token=<t>`               | Clear desktop clipboard history                                                                       |
+| `GET /controls`                             | `{"platform":"…","controls":[{id,label,kind,supported,on,value,detail}]}`                             |
+| `POST /controls?token=<t>`                  | Body `{"id":"wifi","action":"toggle","value":null}` — act on a control                                |
+| `GET /workspaces?token=<t>`                 | `{"supported":bool,"permission":"granted\|needed\|unsupported","workspaces":[…]}`                     |
+| `POST /workspaces?token=<t>`                | Body `{"name":"…"}` — capture current window layout → workspace JSON                                  |
+| `POST /workspaces/{id}/restore?token=<t>`   | Restore a saved layout → `{launched,failed_launch,placed,failed}`                                     |
+| `DELETE /workspaces/{id}?token=<t>`         | Delete a saved workspace                                                                              |
+| `GET /ports/check?target=h:p&timeout=3`     | TCP connect probe → `{target, open}`                                                                  |
+| `GET /ports/find?start=8000&end=9000`       | First free localhost port → `{port}`                                                                  |
+| `GET /ports/scan?token=<t>&host=&ports=`    | Open-port scan (`ports` = `22,80` or `8000-8100`, empty = common set) → `{host, open_ports}`          |
+| `GET /net/ip`                               | Public IP geo (ipify→ipinfo→ipapi) + LAN interface addresses → `{public, interfaces}`                 |
+| `GET /net/dns?domain=&type=`                | DNS records via host resolvers (`type` = comma list of a,aaaa,cname,mx,ns,txt; empty = all)           |
+| `GET /net/ping?host=&port=&count=&timeout=` | TCP connect latency → `{sent, successes, failures, loss_percent, avg_ms, results}`                    |
+| `GET /net/whois?domain=&server=`            | whois lookup → `text/plain`                                                                           |
+| `GET /net/http?token=<t>&url=&method=`      | Fetch a URL through the host (`data`, `header=k:v,…`) → `{status, content_type, body}`                |
+| `GET /net/status`                           | statuspage.io probes for ~26 SaaS/dev services → `[{group, name, status}]`                            |
+| `GET /system/env?token=<t>&prefix=&sort=`   | Environment variables (pairing token env var always excluded)                                         |
+| `GET /system/path?command=&sort=`           | PATH dirs, or resolve `command` → its executable path                                                 |
+| `GET /system/disk?filter=&sort=`            | Per-mount disk usage `[{mount, name, fstype, total, used, free, used_percent}]`                       |
 
 Workspace JSON: `{id, name, windows:[{id, app, title, screen_id, zone}],
 created_at, updated_at}` where `zone` is `{x,y,width,height}` — a 0...1
 rect relative to the screen's visible frame (top-left origin), and `app`
 is the platform app id (bundle id on macOS, exe path/name elsewhere).
 
-`/ports/kill`, all `/clipboard` routes, `POST /controls`, and all
-`/workspaces` routes require the pairing token — kill is destructive,
-clipboard contents and window titles are private, and workspaces mutate
-host window state. `/ports/kill` sends SIGTERM by default,
+`/ports/kill`, all `/clipboard` routes, `POST /controls`, all
+`/workspaces` routes, `GET /ports/scan`, `GET /net/http`, and
+`GET /system/env` require the pairing token — kill is destructive,
+clipboard contents and window titles are private, workspaces mutate
+host window state, port scans and HTTP fetches are reconnaissance/SSRF
+surfaces, and env vars routinely contain credentials. `/ports/kill` sends SIGTERM by default,
 SIGKILL when `"force":true`; the server's own pid and pid 0/1 are refused.
 
 `/controls` reports host hardware toggles: `kind` is `toggle` (action
