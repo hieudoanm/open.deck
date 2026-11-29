@@ -10,7 +10,7 @@
     "rust",
     "android"
   ],
-  "license": "MIT OR Apache-2.0",
+  "license": "MIT",
   "author": {
     "name": "Hieu Doan",
     "email": "hieu.doan.professional@gmail.com",

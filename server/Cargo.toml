@@ -1,9 +1,9 @@
 [package]
 name = "open-deck-server"
 version = "0.0.1"
-edition = "2021"
+edition = "2024"
 description = "OpenDeck companion server: streams your desktop to your phone and injects input"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 
 [dependencies]
 axum = { version = "=0.8.9", features = ["ws"] }

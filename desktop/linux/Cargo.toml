@@ -1,9 +1,9 @@
 [package]
 name = "opendeck-linux"
 version = "0.0.1"
-edition = "2021"
+edition = "2024"
 description = "OpenDeck desktop companion: run the OpenDeck server with a native UI"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 
 [dependencies]
 gtk4 = "=0.11.5"

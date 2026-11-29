@@ -100,4 +100,4 @@ dotnet build OpenDeckWinUI/OpenDeckWinUI.csproj -c Release
 ## License
 
 By contributing, you agree that your contributions will be licensed under the
-repository license in [`LICENSE`](LICENSE) (MIT OR Apache-2.0).
+repository license in [`LICENSE`](LICENSE) (MIT).

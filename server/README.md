@@ -69,4 +69,4 @@ Wire format (JSON control frames + binary JPEG frames) is specified in
 
 ## License
 
-MIT OR Apache-2.0
+MIT

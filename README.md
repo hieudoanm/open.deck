@@ -85,4 +85,4 @@ The project site and hosted docs live at
 
 ## License
 
-MIT OR Apache-2.0
+MIT

@@ -96,7 +96,7 @@ processes via `sysinfo`; both spawn-blocking), `GET|POST|DELETE /clipboard`
 
 ## Conventions
 
-- Edition 2021; keep dependencies already in `Cargo.toml` unless the protocol
+- Edition 2024; keep dependencies already in `Cargo.toml` unless the protocol
   genuinely requires otherwise.
 - One broadcast frame is shared by all connected clients — do not encode
   per-client copies.
