@@ -68,6 +68,7 @@ pub struct RestoreResult {
 #[serde(rename_all = "lowercase")]
 pub enum Permission {
     Granted,
+    #[allow(dead_code)]
     Needed,
     Unsupported,
 }

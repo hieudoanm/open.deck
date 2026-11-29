@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Win32;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;

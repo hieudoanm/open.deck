@@ -354,11 +354,16 @@ async fn main() -> Result<()> {
         info!(%tls_addr, "TLS listening");
         let app_tls = app.clone();
         tokio::spawn(async move {
-            if let Err(e) = axum_server::from_tcp_rustls(listener, config)
-                .serve(app_tls.into_make_service_with_connect_info::<SocketAddr>())
-                .await
-            {
-                error!("TLS server failed: {e}");
+            match axum_server::from_tcp_rustls(listener, config) {
+                Ok(server) => {
+                    if let Err(e) = server
+                        .serve(app_tls.into_make_service_with_connect_info::<SocketAddr>())
+                        .await
+                    {
+                        error!("TLS server failed: {e}");
+                    }
+                }
+                Err(e) => error!("TLS server failed: {e}"),
             }
         });
     }

@@ -26,6 +26,7 @@ private val Muted = Color(0xFF8A919C)
 private val Faint = Color(0xFF5C636E)
 private val Danger = Color(0xFFEF4444)
 
+@Composable
 private fun Header(title: String, trailing: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
@@ -144,7 +145,7 @@ private fun LevelTile(c: ControlInfo, onCommit: (Int) -> Unit) {
     var local by remember { mutableStateOf<Float?>(null) }
     val shown = (local ?: (c.value ?: 0).toFloat()).coerceIn(0f, 100f)
     val muted = c.on == false
-    TileSurface(enabled = c.supported) {
+    TileSurface(enabled = c.supported, onClick = {}) {
         Text(c.label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         Slider(
             value = shown,

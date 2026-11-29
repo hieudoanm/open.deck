@@ -1470,8 +1470,8 @@ fn pkg_row(entry: &PkgEntry, subtitle_extra: &str) -> adw::ActionRow {
     row
 }
 
-fn clear_box(box_: &gtk4::Box) {
-    while let Some(child) = box_.first_child() {
+fn clear_box(widget: &gtk4::Widget) {
+    while let Some(child) = widget.first_child() {
         child.unparent();
     }
 }
@@ -1496,7 +1496,7 @@ fn rebuild_apps_list(
     on_open: &Rc<dyn Fn(&DeskApp)>,
     on_remove: &Rc<dyn Fn(&DeskApp)>,
 ) {
-    clear_box(list_box);
+    clear_box(list_box.upcast_ref());
     let mut last_group: Option<&str> = None;
     for app in apps {
         if last_group != Some(app.group) {
@@ -1549,7 +1549,7 @@ fn rebuild_pkg_list(
     on_install: Option<&Rc<dyn Fn(String)>>,
     on_remove: Option<&Rc<dyn Fn(String)>>,
 ) {
-    clear_box(list_box);
+    clear_box(list_box.upcast_ref());
     for entry in entries {
         let row = pkg_row(entry, &subtitle_extra(entry));
         if let Some(f) = on_install {
@@ -1587,7 +1587,7 @@ fn rebuild_updates_list(
     updates: &[PkgUpdate],
     on_upgrade: &Rc<dyn Fn(String)>,
 ) {
-    clear_box(list_box);
+    clear_box(list_box.upcast_ref());
     for u in updates {
         let row = adw::ActionRow::new();
         row.set_title(&u.name);
@@ -1618,7 +1618,7 @@ fn rebuild_services_list(
     services: &[SvcEntry],
     on_action: &Rc<dyn Fn(&str, &str)>,
 ) {
-    clear_box(list_box);
+    clear_box(list_box.upcast_ref());
     for svc in services {
         let row = adw::ActionRow::new();
         row.set_title(svc.name.trim_end_matches(".service"));
@@ -1859,6 +1859,7 @@ fn build_apps_window(parent: &adw::Window) {
     let on_remove_pkg_f = on_remove_pkg.clone();
     {
         let installed_data_f = installed_data.clone();
+        let installed_list_f = installed_list.clone();
         installed_filter.connect_search_changed(move |entry| {
             let q = entry.text().to_lowercase();
             let filtered: Vec<PkgEntry> = installed_data_f
@@ -1868,7 +1869,7 @@ fn build_apps_window(parent: &adw::Window) {
                 .cloned()
                 .collect();
             rebuild_pkg_list(
-                &installed_list,
+                &installed_list_f,
                 &filtered,
                 |e| e.version.clone(),
                 None,
@@ -1882,6 +1883,7 @@ fn build_apps_window(parent: &adw::Window) {
     let on_remove_app_s = on_remove_app.clone();
     {
         let apps_data_s = apps_data.clone();
+        let apps_list_s = apps_list.clone();
         apps_search.connect_search_changed(move |entry| {
             let q = entry.text().to_lowercase();
             let filtered: Vec<DeskApp> = apps_data_s
@@ -1894,7 +1896,7 @@ fn build_apps_window(parent: &adw::Window) {
                 })
                 .cloned()
                 .collect();
-            rebuild_apps_list(&apps_list, &filtered, &on_open_s, &on_remove_app_s);
+            rebuild_apps_list(&apps_list_s, &filtered, &on_open_s, &on_remove_app_s);
         });
     }
 
