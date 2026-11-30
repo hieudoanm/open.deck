@@ -748,6 +748,7 @@ jobs:
       - desktop-native-linux
       - desktop-native-macos
       - desktop-native-windows
+      - desktop-web-tauri
       - mobile-native-android
       - mobile-native-ios
       - mobile-web-android
@@ -809,6 +810,23 @@ jobs:
           name: mobile-web-ios-open-deck
           path: dist
 
+      - name: Download Desktop Web Tauri bundles
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: desktop-web-tauri-*
+          path: tauri
+          merge-multiple: true
+
+      - name: Flatten Tauri bundles into release assets
+        shell: bash
+        run: |
+          mkdir -p dist-tauri
+          find tauri -type f \
+            \( -name '*.dmg' -o -name '*.msi' -o -name '*.exe' \
+               -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) \
+            -exec cp {} dist-tauri/ \;
+          ls -la dist-tauri
+
       - name: Delete existing latest release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -822,4 +840,6 @@ jobs:
           tag_name: latest
           name: OpenDeck (latest)
           body_path: RELEASE.md
-          files: dist/*
+          files: |
+            dist/*
+            dist-tauri/*
