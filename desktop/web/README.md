@@ -54,10 +54,27 @@ pnpm install
 pnpm dev          # vite dev server (port 5174)
 pnpm build        # tsc -b && vite build -> dist/
 pnpm preview      # serve the production build locally
+pnpm tauri:dev    # Tauri desktop shell (macOS/Linux/Windows)
+pnpm tauri:build  # release bundles (.app/.deb/.msi/…)
 pnpm format       # prettier --write
 pnpm lint:check   # eslint
 ```
 
-Deployed standalone (any static host) or behind the same-origin server.
-Not wired into `make web` — that target embeds `mobile/web` into the
-server binary; this is an alternative console.
+## Tauri desktop shell
+
+`src-tauri/` wraps the Vite build in a Tauri v2 desktop app
+(`com.opendeck.desktop`, window 1280×800 min 960×600) — the same
+`tauri =2.13.0` / `tauri-build =2.8.0` pins as `mobile/web`. It targets
+desktop platforms only (no `gen/apple`/`gen/android`); run
+`pnpm tauri:dev`/`pnpm tauri:build` from this directory. `Cargo.lock` is
+committed; `cargo check`/`clippy` apply inside `src-tauri/`.
+
+The shell loads `dist/` (or `localhost:5174` in dev) — all server
+communication stays plain `fetch`/WebSocket to the host:port entered on
+the connect screen, so the app works against any reachable
+`open-deck-server`.
+
+Deployed standalone (any static host), behind the same-origin server, or
+as a native desktop bundle via Tauri. Not wired into `make web` — that
+target embeds `mobile/web` into the server binary; this is an
+alternative console.

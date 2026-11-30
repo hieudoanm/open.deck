@@ -233,7 +233,7 @@ jobs:
           retention-days: 7
 
   desktop-web-quality:
-    name: Desktop Web - Quality
+    name: Desktop - Web - Quality
     runs-on: ubuntu-latest
 
     steps:
@@ -261,27 +261,30 @@ jobs:
       - name: Lint
         run: pnpm --filter @opendeck/desktop-web lint:check
 
-      - name: Build desktop web UI
+      - name: Build Desktop Web UI
         run: pnpm --filter @opendeck/desktop-web build
 
-  desktop-web-build:
-    name: Desktop Web - Build (${{ matrix.artifact }})
+  # Build the desktop web console as native Tauri bundles per OS. The
+  # beforeBuildCommand in src-tauri/tauri.conf.json runs `pnpm build`
+  # (tsc -b && vite build -> dist/) before cargo compiles the shell.
+  desktop-web-tauri:
+    name: Desktop - Web - Tauri (${{ matrix.artifact }})
     needs:
       - desktop-web-quality
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: macos-latest
-            artifact: desktop-web-macos-silicon
+            artifact: desktop-web-tauri-macos-arm64
           - os: macos-15-intel
-            artifact: desktop-web-macos-intel
+            artifact: desktop-web-tauri-macos-x64
           - os: windows-latest
-            artifact: desktop-web-windows
+            artifact: desktop-web-tauri-windows-x64
           - os: ubuntu-latest
-            artifact: desktop-web-linux
+            artifact: desktop-web-tauri-linux-x64
 
     steps:
       - name: Checkout repository
@@ -299,17 +302,35 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: desktop/web/src-tauri
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+            /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build desktop web UI
-        run: pnpm --filter @opendeck/desktop-web build
+      - name: Build Tauri bundle
+        working-directory: desktop/web
+        run: pnpm exec tauri build
 
-      - name: Upload desktop web build
+      - name: Upload Tauri bundle
         uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: desktop/web/dist
+          path: desktop/web/src-tauri/target/release/bundle
           if-no-files-found: error
           retention-days: 7
 

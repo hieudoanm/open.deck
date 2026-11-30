@@ -1,0 +1,16 @@
+[package]
+name = "opendeck-desktop-web"
+version = "0.1.0"
+edition = "2024"
+description = "OpenDeck desktop web console packaged with Tauri"
+license = "MIT"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.0", features = [] }

@@ -13,11 +13,18 @@ pnpm install
 pnpm dev          # vite dev server (port 5174, strict)
 pnpm build        # tsc -b && vite build -> dist/
 pnpm preview      # serve the production build locally
+pnpm tauri:dev    # Tauri v2 desktop shell (src-tauri/)
+pnpm tauri:build  # release bundles
 pnpm format       # prettier --write (tailwind class sorting enabled)
 pnpm format:check
 pnpm lint         # eslint --fix
 pnpm lint:check   # eslint
 ```
+
+`src-tauri/` verification: `cd src-tauri && cargo check` /
+`cargo clippy --all-targets -- -D warnings`. `Cargo.lock` is committed;
+`tauri =2.13.0` / `tauri-build =2.8.0` are pinned exact (same as
+`mobile/web`). Desktop targets only — no `gen/apple`/`gen/android`.
 
 ## Structure
 
@@ -38,6 +45,9 @@ pnpm lint:check   # eslint
 - `src/widgets/` — info/clock widgets shared with `mobile/web`.
 - `src/lib/` — `qr.ts` (`qrcode` → data URL), `pairing.ts` (pairing-link
   parser), `format.ts`, `ui.ts`, plus mobile-shared fetch helpers.
+- `src-tauri/` — Tauri v2 shell (`tauri.conf.json`, Rust lib/bin,
+  capabilities, icons copied from `mobile/web`); `devUrl` is
+  `localhost:5174`, `frontendDist` is `../dist`.
 - `src/data/bookmarks.ts` — canonical bookmark list (same file as
   `mobile/web`; `node scripts/gen-bookmarks.mjs` regenerates natives).
 
