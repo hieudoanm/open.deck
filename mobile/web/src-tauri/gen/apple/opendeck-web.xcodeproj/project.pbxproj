@@ -1,0 +1,460 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D6E148E0AB3E0C1E82DAF6E /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CACE1B0A1F6C4B25A3B63D15 /* CoreGraphics.framework */; };
+		278750BD9D9F8C3F41006EC6 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E0E569FB830C44A1EA993655 /* UIKit.framework */; };
+		5A01870E18A9C852AC9EB05F /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 86D06FDE9ADFD7D165E757FB /* libapp.a */; };
+		6394E3167748C8B2D7E9D941 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 6BDD7C3BAAA35C40CBAC1B57 /* assets */; };
+		67D07F707E93A22462403F3B /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E27A37F1CFD88908C8323CBE /* Security.framework */; };
+		713CECA9B716F197708615D9 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A5DA1471E07EBE7ED03E7DC5 /* MetalKit.framework */; };
+		8E32252AD0EC3510BAE441D5 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A3FE1EA6E8AC55DC9D5054C /* QuartzCore.framework */; };
+		A679A9519D987F81E7F0CACC /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3C59E7F3F8BE1C37DDBC67C6 /* WebKit.framework */; };
+		CBCE044A192C184410220053 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5B6F6A468DF775A5E95879A3 /* Assets.xcassets */; };
+		E3C3A2948036469FE39437B7 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EEC340F0755313530B463F7 /* Metal.framework */; };
+		EAFA40DBE29B854935ABDCD3 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E9616B739521A8BB9CC57571 /* LaunchScreen.storyboard */; };
+		ECEC301D6CDC046C17908CA1 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 8F5088F55FB1AF31F855F87A /* main.mm */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0A3FE1EA6E8AC55DC9D5054C /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		2FCDBBD95E21AAAF1FD5E640 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		385E5AEA5B9DC0BA39C26AEB /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		3C59E7F3F8BE1C37DDBC67C6 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		452BEAB0B92B33BC61922586 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		5B6F6A468DF775A5E95879A3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6BDD7C3BAAA35C40CBAC1B57 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		822AF500CB129D8CD3846118 /* opendeck-web_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "opendeck-web_iOS.entitlements"; sourceTree = "<group>"; };
+		86D06FDE9ADFD7D165E757FB /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		8F5088F55FB1AF31F855F87A /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		9D2898CC5978B1EE25B73F45 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		9EEC340F0755313530B463F7 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		A5DA1471E07EBE7ED03E7DC5 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		C2381B5036497F0BDC789AF8 /* opendeck-web_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "opendeck-web_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CACE1B0A1F6C4B25A3B63D15 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		E0E569FB830C44A1EA993655 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		E27A37F1CFD88908C8323CBE /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		E9616B739521A8BB9CC57571 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D9889844B650D745629F66E2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A01870E18A9C852AC9EB05F /* libapp.a in Frameworks */,
+				0D6E148E0AB3E0C1E82DAF6E /* CoreGraphics.framework in Frameworks */,
+				E3C3A2948036469FE39437B7 /* Metal.framework in Frameworks */,
+				713CECA9B716F197708615D9 /* MetalKit.framework in Frameworks */,
+				8E32252AD0EC3510BAE441D5 /* QuartzCore.framework in Frameworks */,
+				67D07F707E93A22462403F3B /* Security.framework in Frameworks */,
+				278750BD9D9F8C3F41006EC6 /* UIKit.framework in Frameworks */,
+				A679A9519D987F81E7F0CACC /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		09D99CF918FE8BB53B7AF3E2 /* opendeck-web_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				2FCDBBD95E21AAAF1FD5E640 /* Info.plist */,
+				822AF500CB129D8CD3846118 /* opendeck-web_iOS.entitlements */,
+			);
+			path = "opendeck-web_iOS";
+			sourceTree = "<group>";
+		};
+		6263601D543AE2AEB7DB99C3 /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		6506DEF4F062DC3EB6497A5C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C2381B5036497F0BDC789AF8 /* opendeck-web_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		97CF1D36CD90610E789ED7B9 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				CACE1B0A1F6C4B25A3B63D15 /* CoreGraphics.framework */,
+				86D06FDE9ADFD7D165E757FB /* libapp.a */,
+				9EEC340F0755313530B463F7 /* Metal.framework */,
+				A5DA1471E07EBE7ED03E7DC5 /* MetalKit.framework */,
+				0A3FE1EA6E8AC55DC9D5054C /* QuartzCore.framework */,
+				E27A37F1CFD88908C8323CBE /* Security.framework */,
+				E0E569FB830C44A1EA993655 /* UIKit.framework */,
+				3C59E7F3F8BE1C37DDBC67C6 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B2B225581D4369322365F0F0 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				9D2898CC5978B1EE25B73F45 /* lib.rs */,
+				385E5AEA5B9DC0BA39C26AEB /* main.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		B5FC531CAE55540AEC5F7FC0 = {
+			isa = PBXGroup;
+			children = (
+				6BDD7C3BAAA35C40CBAC1B57 /* assets */,
+				5B6F6A468DF775A5E95879A3 /* Assets.xcassets */,
+				E9616B739521A8BB9CC57571 /* LaunchScreen.storyboard */,
+				6263601D543AE2AEB7DB99C3 /* Externals */,
+				09D99CF918FE8BB53B7AF3E2 /* opendeck-web_iOS */,
+				B81D3F29093858FA64384E0A /* Sources */,
+				B2B225581D4369322365F0F0 /* src */,
+				97CF1D36CD90610E789ED7B9 /* Frameworks */,
+				6506DEF4F062DC3EB6497A5C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B81D3F29093858FA64384E0A /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				D0AF7EF6CDFE656BA5D74EA9 /* opendeck-web */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		D0AF7EF6CDFE656BA5D74EA9 /* opendeck-web */ = {
+			isa = PBXGroup;
+			children = (
+				8F5088F55FB1AF31F855F87A /* main.mm */,
+				FD58A7DDFC17C99F812A7E90 /* bindings */,
+			);
+			path = "opendeck-web";
+			sourceTree = "<group>";
+		};
+		FD58A7DDFC17C99F812A7E90 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				452BEAB0B92B33BC61922586 /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2ADF7C574687B7F160239ED2 /* opendeck-web_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 587F7EA0391D469ADAB7F929 /* Build configuration list for PBXNativeTarget "opendeck-web_iOS" */;
+			buildPhases = (
+				C3C6784B67ABDBE9BD4C4C4B /* Build Rust Code */,
+				19AA15CFEA5E3891D3EEBFC9 /* Sources */,
+				9E077B5B6037412A99550146 /* Resources */,
+				D9889844B650D745629F66E2 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "opendeck-web_iOS";
+			packageProductDependencies = (
+			);
+			productName = "opendeck-web_iOS";
+			productReference = C2381B5036497F0BDC789AF8 /* opendeck-web_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8C3BEDB409FD236DE3701C3A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 0B78980D3FECFDF68D820E42 /* Build configuration list for PBXProject "opendeck-web" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B5FC531CAE55540AEC5F7FC0;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6506DEF4F062DC3EB6497A5C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2ADF7C574687B7F160239ED2 /* opendeck-web_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9E077B5B6037412A99550146 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CBCE044A192C184410220053 /* Assets.xcassets in Resources */,
+				EAFA40DBE29B854935ABDCD3 /* LaunchScreen.storyboard in Resources */,
+				6394E3167748C8B2D7E9D941 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		C3C6784B67ABDBE9BD4C4C4B /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "pnpm tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${FORCE_COLOR} ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		19AA15CFEA5E3891D3EEBFC9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ECEC301D6CDC046C17908CA1 /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		269A5D2EA08141AA4D1AEC9A /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+		40E2B00840C56276D4501492 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "opendeck-web_iOS/opendeck-web_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "opendeck-web_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.opendeck.web;
+				PRODUCT_NAME = "OpenDeck";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		6C709875D9A1F65BDFC8BC09 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		9AFD11569CEB902A74986A0E /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "opendeck-web_iOS/opendeck-web_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "opendeck-web_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.opendeck.web;
+				PRODUCT_NAME = "OpenDeck";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0B78980D3FECFDF68D820E42 /* Build configuration list for PBXProject "opendeck-web" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				269A5D2EA08141AA4D1AEC9A /* debug */,
+				6C709875D9A1F65BDFC8BC09 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		587F7EA0391D469ADAB7F929 /* Build configuration list for PBXNativeTarget "opendeck-web_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9AFD11569CEB902A74986A0E /* debug */,
+				40E2B00840C56276D4501492 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8C3BEDB409FD236DE3701C3A /* Project object */;
+}
