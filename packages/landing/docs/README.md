@@ -10,7 +10,9 @@ events — all over a single WebSocket on your local network.
 - **Getting started** — install the server and apps, pair your phone.
 - **Concepts** — how capture, streaming and input injection fit together.
 - **Guides** — server flags plus per-platform guides for the desktop companions
-  (macOS, Linux, Windows) and phone apps (Android, iOS).
+  (macOS, Linux, Windows), the desktop web console, and phone apps (mobile web
+  PWA, Android, iOS); also TLS, actions and troubleshooting.
+- **API reference** — token auth/scopes and the full REST endpoint list.
 
 ## Components
 
@@ -22,6 +24,7 @@ events — all over a single WebSocket on your local network.
 | macOS app          | SwiftUI companion (`desktop/macos`) — runs the server, shows a pairing QR |
 | Linux app          | GTK4/libadwaita companion (`desktop/linux`)                               |
 | Windows app        | WinUI companion (`desktop/windows`)                                       |
+| Desktop web        | Browser/Tauri console (`desktop/web`) — stream, pairing QR, server admin  |
 
 ## Interfaces
 
@@ -29,8 +32,10 @@ events — all over a single WebSocket on your local network.
 | ----------- | ---------------------------------------------------------------------------------------------------------------- |
 | Phone app   | Live desktop view + touch/keyboard input                                                                         |
 | Desktop app | Companion app with QR pairing                                                                                    |
+| Web console | Browser or Tauri build of `desktop/web` — remote desktop + server admin over the same API                        |
 | Server CLI  | `open-deck-server` with `--port`, `--fps`, `--quality`, …                                                        |
 | Protocol    | Documented WebSocket + JSON ([PROTOCOL.md](https://github.com/hieudoanm/open.deck/blob/master/server/README.md)) |
+| REST API    | Token-gated JSON endpoints — [reference](api-reference/endpoints.md)                                             |
 
 ## Platforms
 

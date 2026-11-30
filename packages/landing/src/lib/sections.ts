@@ -2,6 +2,7 @@ export const DOC_SECTIONS: { id: string; label: string }[] = [
   { id: 'getting-started', label: 'Getting started' },
   { id: 'concepts', label: 'Concepts' },
   { id: 'guides', label: 'Guides' },
+  { id: 'api-reference', label: 'API reference' },
 ];
 
 export const sectionLabel = (id: string): string => {

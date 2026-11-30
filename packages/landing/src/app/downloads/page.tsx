@@ -41,7 +41,10 @@ const DESKTOP: Cell[] = [
     icon: PiAppleLogo,
     desc: 'OpenDeckMac companion — starts the server, shows the pairing QR. Needs open-deck-server on PATH, in the app folder, or via OPENSDECK_SERVER.',
     assets: [
-      { label: 'macOS (.dmg)', href: `${ASSET}/desktop-macos-open-deck.dmg` },
+      {
+        label: 'macOS (.dmg)',
+        href: `${ASSET}/desktop-native-macos-open-deck.dmg`,
+      },
     ],
   },
   {
@@ -51,7 +54,7 @@ const DESKTOP: Cell[] = [
     assets: [
       {
         label: 'Windows (.exe)',
-        href: `${ASSET}/desktop-windows-open-deck.exe`,
+        href: `${ASSET}/desktop-native-windows-open-deck.exe`,
       },
     ],
   },
@@ -59,7 +62,68 @@ const DESKTOP: Cell[] = [
     name: 'Linux',
     icon: PiLinuxLogo,
     desc: 'opendeck-linux companion (GTK4/libadwaita). Requires GTK4 + libadwaita runtime libraries and the server binary.',
-    assets: [{ label: 'Linux', href: `${ASSET}/desktop-linux-open-deck` }],
+    assets: [
+      { label: 'Linux', href: `${ASSET}/desktop-native-linux-open-deck` },
+    ],
+  },
+];
+
+const DESKTOP_WEB: Cell[] = [
+  {
+    name: 'macOS (Apple Silicon)',
+    icon: PiAppleLogo,
+    desc: 'Tauri build of the desktop web console — stream, pairing QR, server admin. Unsigned; right-click → Open on first launch.',
+    assets: [
+      {
+        label: 'Apple Silicon (.dmg)',
+        href: `${ASSET}/desktop-web-macos-arm64-open-deck.dmg`,
+      },
+    ],
+  },
+  {
+    name: 'macOS (Intel)',
+    icon: PiAppleLogo,
+    desc: 'Tauri build of the desktop web console for Intel Macs.',
+    assets: [
+      {
+        label: 'Intel (.dmg)',
+        href: `${ASSET}/desktop-web-macos-x64-open-deck.dmg`,
+      },
+    ],
+  },
+  {
+    name: 'Windows',
+    icon: PiWindowsLogo,
+    desc: 'Tauri build of the desktop web console — MSI or NSIS setup.',
+    assets: [
+      {
+        label: 'Windows (.msi)',
+        href: `${ASSET}/desktop-web-windows-x64-open-deck.msi`,
+      },
+      {
+        label: 'Windows (setup.exe)',
+        href: `${ASSET}/desktop-web-windows-x64-open-deck-setup.exe`,
+      },
+    ],
+  },
+  {
+    name: 'Linux',
+    icon: PiLinuxLogo,
+    desc: 'Tauri build of the desktop web console — AppImage, deb or rpm.',
+    assets: [
+      {
+        label: 'AppImage',
+        href: `${ASSET}/desktop-web-linux-x64-open-deck.AppImage`,
+      },
+      {
+        label: 'deb',
+        href: `${ASSET}/desktop-web-linux-x64-open-deck.deb`,
+      },
+      {
+        label: 'rpm',
+        href: `${ASSET}/desktop-web-linux-x64-open-deck.rpm`,
+      },
+    ],
   },
 ];
 
@@ -118,7 +182,7 @@ const MOBILE: Cell[] = [
     assets: [
       {
         label: 'Android APK',
-        href: `${ASSET}/mobile-android-open-deck.apk`,
+        href: `${ASSET}/mobile-native-android-open-deck.apk`,
       },
     ],
   },
@@ -126,7 +190,37 @@ const MOBILE: Cell[] = [
     name: 'iOS',
     icon: PiAppleLogo,
     desc: 'OpenDeck for iPhone — build with Xcode or wait for TestFlight. Simulator build attached to releases.',
-    assets: [{ label: 'iOS', href: RELEASE_PAGE }],
+    assets: [
+      {
+        label: 'iOS (.app.zip)',
+        href: `${ASSET}/mobile-native-ios-open-deck.app.zip`,
+      },
+    ],
+  },
+];
+
+const MOBILE_WEB: Cell[] = [
+  {
+    name: 'Android (Tauri)',
+    icon: PiAndroidLogo,
+    desc: 'Tauri build of the mobile web dashboard — installable APK around the same UI the server embeds.',
+    assets: [
+      {
+        label: 'Android APK',
+        href: `${ASSET}/mobile-web-android-open-deck.apk`,
+      },
+    ],
+  },
+  {
+    name: 'iOS (Tauri)',
+    icon: PiAppleLogo,
+    desc: 'Unsigned xcarchive of the Tauri iOS build — open in Xcode to sign and deploy.',
+    assets: [
+      {
+        label: 'iOS (.xcarchive.zip)',
+        href: `${ASSET}/mobile-web-ios-open-deck.xcarchive.zip`,
+      },
+    ],
   },
 ];
 
@@ -203,6 +297,10 @@ const SOURCE_STEPS: { label: string; cmd: string }[] = [
     cmd: 'cd open.deck/desktop/windows && dotnet build OpenDeckWinUI.sln -c Release',
   },
   {
+    label: 'Desktop web console (browser or Tauri)',
+    cmd: 'cd open.deck/desktop/web && pnpm install && pnpm dev   # or: pnpm tauri:build',
+  },
+  {
     label: 'Android app',
     cmd: 'cd open.deck/mobile/android && ./gradlew installDebug',
   },
@@ -237,8 +335,16 @@ const Downloads: FC = () => (
           <CardGrid cells={DESKTOP} cols="lg:grid-cols-3" />
         </Section>
 
+        <Section icon={PiDesktopTower} title="Desktop web console">
+          <CardGrid cells={DESKTOP_WEB} cols="lg:grid-cols-4" />
+        </Section>
+
         <Section icon={PiAndroidLogo} title="Mobile">
           <CardGrid cells={MOBILE} cols="lg:grid-cols-2" />
+        </Section>
+
+        <Section icon={PiAndroidLogo} title="Mobile web (Tauri)">
+          <CardGrid cells={MOBILE_WEB} cols="lg:grid-cols-2" />
         </Section>
 
         <Section icon={PiHardDrives} title="Server">

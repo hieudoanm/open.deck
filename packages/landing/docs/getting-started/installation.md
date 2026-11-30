@@ -53,6 +53,35 @@ cd desktop/linux
 cargo build --release
 ```
 
+**Windows**
+
+```sh
+cd desktop/windows
+dotnet build OpenDeckWinUI.sln -c Release
+```
+
+## Build the web consoles
+
+**Mobile web** (`mobile/web` — the dashboard embedded in the server binary, also
+wrapped for Android/iOS via Tauri)
+
+```sh
+cd mobile/web
+pnpm install
+pnpm dev      # vite dev server
+pnpm build    # tsc -b && vite build -> dist/
+```
+
+**Desktop web console** (`desktop/web` — browser or Tauri desktop app)
+
+```sh
+cd desktop/web
+pnpm install
+pnpm dev        # vite dev server on :5174
+pnpm tauri:dev  # native desktop shell
+pnpm tauri:build  # release bundles (.dmg/.msi/.exe/.deb/.AppImage/.rpm)
+```
+
 ## Prebuilt binaries
 
 Binaries for released platforms are attached to the

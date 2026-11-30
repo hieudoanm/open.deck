@@ -1,10 +1,15 @@
 # Protocol
 
-OpenDeck uses a single WebSocket connection per phone:
+OpenDeck uses a single WebSocket connection per client:
 
 ```text
 ws://<host>:<port>/ws?token=<PAIRING_TOKEN>
 ```
+
+Use `wss://` and the TLS port (`--tls-port`, default `--port + 1`) for a secure
+context — see [TLS](../guides/tls.md). The token also works as the
+`X-OpenDeck-Token` header where the transport allows it; tokens carry a
+`full`/`view` scope — see [Authentication](../api-reference/auth.md).
 
 - **Media:** binary frames, each one complete JPEG image of the primary display
   downscaled to `max_width`/`max_height`.
@@ -22,6 +27,7 @@ The first text frame after the upgrade is `hello`:
   "type": "hello",
   "version": 1,
   "name": "open-deck-server",
+  "scope": "full",
   "desktop_width": 1920,
   "desktop_height": 1080,
   "stream_width": 1280,
@@ -32,8 +38,22 @@ The first text frame after the upgrade is `hello`:
 ```
 
 `desktop_*` is the monitor's native resolution; `stream_*` is the resolution of
-the JPEG frames actually sent. `{"type":"error","message":"…"}` is reserved for
+the JPEG frames actually sent. `fps` is the configured capture rate, `max_fps`
+the current ceiling. `scope` is `"full"` or `"view"` — the permission level of
+the token this client authenticated with; `view` clients get frames and `stats`
+but every input message is rejected with an `error` frame.
+`{"type":"error","message":"…"}` is reserved for rejected messages and
 server-side failures.
+
+## Host stats
+
+While at least one client is connected, the server pushes a `stats` text frame
+roughly every 2 seconds with host metrics — CPU, memory (used/total plus a
+platform-dependent breakdown), swap, disk, per-interface network rates, uptime,
+battery, memory pressure, CPU model/cores, load averages, and host model. All
+sizes are bytes; rates are bytes/second. Fields are omitted where the platform
+can't report them (e.g. battery on desktops, memory breakdown on Windows).
+`GET /status` embeds the latest snapshot so non-WS clients can poll it.
 
 ## Client → server
 
@@ -51,10 +71,17 @@ server-side failures.
 
 {"type":"text","text":"hello world"}
 
+{"type":"run_action","name":"media-play-pause"}
+
 {"type":"ping"}
 ```
 
-The server answers `{"type":"pong"}` to `ping`.
+The server answers `{"type":"pong"}` to `ping`. `run_action` triggers a
+server-side [action](../guides/actions.md) (media keys, custom commands) —
+`full`-scoped tokens only.
+
+Client `hello` (`{"type":"hello","name":"Pixel 4","version":1}`) is optional
+metadata; the server does not require it before accepting input.
 
 ## Field notes
 
@@ -69,6 +96,8 @@ The server answers `{"type":"pong"}` to `ping`.
 - `scroll` `dx`/`dy` are wheel ticks; positive `dy` scrolls down, positive `dx`
   scrolls right.
 - `text` types a literal string through the OS text-input path.
+- Clients authenticated with a `view`-scoped token may send `hello`/`ping` only
+  — `mouse_*`, `scroll`, `key`, `text` and `run_action` get an `error` reply.
 
 Because the protocol is plain JSON over WebSocket, third-party clients — a
 touchscreen kiosk, a Stream Deck hardware button bridge, a status dashboard —

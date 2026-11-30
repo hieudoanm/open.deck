@@ -66,7 +66,7 @@ iPad/simulator the screen shows "NFC is not available".
 
 Not available on iOS — there is no AccessibilityService equivalent, so the app
 can't enforce staying in the foreground. (Android-only feature; see
-`mobile-android.md`.)
+`mobile-native-android.md`.)
 
 ## Auto-disconnect on exit
 
