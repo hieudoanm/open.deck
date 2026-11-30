@@ -4,7 +4,7 @@ OpenDeck desktop web console: React 19 + Vite + TypeScript + Tailwind CSS
 v4 + daisyUI 5. Browser port of the native desktop companions
 (`desktop/linux`, `desktop/macos`, `desktop/windows`) — server status,
 pairing QR, launch settings, and the full remote-desktop/admin surface —
-talking to `open-deck-server` over the protocol in `docs/PROTOCOL.md`.
+talking to `open-deck-server` over the protocol in `server/README.md`.
 
 ## Commands
 
@@ -43,7 +43,7 @@ pnpm lint:check   # eslint
 
 ## Conventions
 
-- Wire protocol is `docs/PROTOCOL.md`; `server/src/protocol.rs` mirrors
+- Wire protocol is `server/README.md`; `server/src/protocol.rs` mirrors
   it — update both together. Client → server is JSON text frames; server
   → client is JSON text + binary JPEG frames.
 - All API endpoints need the pairing token (`?token=` or

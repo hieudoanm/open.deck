@@ -6,7 +6,7 @@
 
 - Repository: https://github.com/hieudoanm/open.deck
 - Site: https://hieudoanm.github.io/open.deck/
-- Protocol: https://github.com/hieudoanm/open.deck/blob/master/docs/PROTOCOL.md
+- Protocol: https://github.com/hieudoanm/open.deck/blob/master/server/README.md
 
 ## Documentation
 

@@ -32,7 +32,7 @@ render a QR code for quick phone setup.
 | `desktop/macos/`    | macOS companion (server manager + QR)               | Swift, SwiftUI                            |
 | `desktop/windows/`  | Windows companion (server manager + QR)             | C#, WinUI 3 (Fluent)                      |
 | `packages/landing/` | Project site, docs, and downloads                   | Next.js static export                     |
-| `docs/PROTOCOL.md`  | Wire protocol specification                         | —                                         |
+| `server/README.md`  | Wire protocol specification                         | —                                         |
 
 ## Quick start
 
@@ -76,7 +76,7 @@ Each desktop app manages the server lifecycle for you:
 
 ## Protocol
 
-See [`docs/PROTOCOL.md`](docs/PROTOCOL.md). Summary: one WebSocket per client;
+See [`server/README.md`](server/README.md). Summary: one WebSocket per client;
 server → client binary JPEG frames + JSON hello/pong; client → server JSON
 mouse/keyboard/text messages.
 

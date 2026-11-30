@@ -30,7 +30,7 @@ events — all over a single WebSocket on your local network.
 | Phone app   | Live desktop view + touch/keyboard input                                                                         |
 | Desktop app | Companion app with QR pairing                                                                                    |
 | Server CLI  | `open-deck-server` with `--port`, `--fps`, `--quality`, …                                                        |
-| Protocol    | Documented WebSocket + JSON ([PROTOCOL.md](https://github.com/hieudoanm/open.deck/blob/master/docs/PROTOCOL.md)) |
+| Protocol    | Documented WebSocket + JSON ([PROTOCOL.md](https://github.com/hieudoanm/open.deck/blob/master/server/README.md)) |
 
 ## Platforms
 

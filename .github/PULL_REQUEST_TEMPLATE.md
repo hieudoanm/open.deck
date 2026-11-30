@@ -11,5 +11,5 @@
 - [ ] Tests added/updated for new behaviour
 - [ ] Documentation updated (`README.md`, `docs/`, or package README)
 - [ ] `CONTRIBUTING.md` conventions followed
-- [ ] Protocol changes update `docs/PROTOCOL.md` and `server/src/protocol.rs` together
+- [ ] Protocol changes update `server/README.md` and `server/src/protocol.rs` together
 - [ ] No secrets, pairing tokens, or credentials committed

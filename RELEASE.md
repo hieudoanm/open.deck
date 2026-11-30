@@ -103,7 +103,7 @@ link the desktop apps and server UI show.
 ### Documentation
 
 - [README](https://github.com/hieudoanm/open.deck#readme)
-- [Protocol spec](https://github.com/hieudoanm/open.deck/blob/master/docs/PROTOCOL.md)
+- [Protocol spec](https://github.com/hieudoanm/open.deck/blob/master/server/README.md)
 - [Server docs](https://github.com/hieudoanm/open.deck/tree/master/server)
 - [Contributing](https://github.com/hieudoanm/open.deck/blob/master/CONTRIBUTING.md)
 - [Landing site & docs](https://hieudoanm.github.io/open.deck/docs/)

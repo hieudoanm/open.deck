@@ -11,7 +11,7 @@ ws://<host>:<port>/ws?token=<PAIRING_TOKEN>
 - **Control:** JSON text frames in both directions.
 
 The full normative description lives in the repository:
-[`docs/PROTOCOL.md`](https://github.com/hieudoanm/open.deck/blob/master/docs/PROTOCOL.md).
+[`server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md).
 
 ## Server → client
 

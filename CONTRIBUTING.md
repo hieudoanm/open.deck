@@ -21,7 +21,7 @@ explicit design discussion.
 - `desktop/macos/` — SwiftUI companion for macOS.
 - `desktop/windows/` — WinUI 3 companion for Windows.
 - `packages/landing/` — Next.js static site for the project docs and downloads.
-- `docs/PROTOCOL.md` — normative wire protocol.
+- `server/README.md` — normative wire protocol.
 
 ## Setup
 
@@ -84,7 +84,7 @@ dotnet build OpenDeckWinUI/OpenDeckWinUI.csproj -c Release
 
 ## Conventions
 
-- Keep the wire protocol stable: update `docs/PROTOCOL.md` and
+- Keep the wire protocol stable: update `server/README.md` and
   `server/src/protocol.rs` together, and keep clients compatible.
 - Screen frames are JPEG binary WebSocket frames; control messages are JSON
   text frames. `mouse_move` coordinates are absolute desktop pixels.

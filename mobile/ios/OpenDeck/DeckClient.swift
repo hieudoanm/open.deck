@@ -49,7 +49,7 @@ struct DesktopStats {
 }
 
 /// Thin wrapper around URLSessionWebSocketTask speaking the OpenDeck
-/// protocol (see docs/PROTOCOL.md). Runs its receive loop on a dedicated
+/// protocol (see server/README.md). Runs its receive loop on a dedicated
 /// URLSession delegate queue.
 final class DeckClient {
     var onFrame: ((UIImage) -> Void)?
