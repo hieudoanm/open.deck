@@ -1,9 +1,6 @@
 ## OpenDeck — latest build
 
-OpenDeck turns an old phone or a browser tab into a "Stream Deck"-style
-companion for your PC: a Rust server streams the desktop over WebSocket and
-injects touch/keyboard input back into the session. Every client below talks
-to the same `open-deck-server` — pick whichever fits.
+OpenDeck turns an old phone or a browser tab into a "Stream Deck"-style companion for your PC: a Rust server streams the desktop over WebSocket and injects touch/keyboard input back into the session. Every client below talks to the same `open-deck-server` — pick whichever fits.
 
 ### Downloads
 
@@ -11,9 +8,7 @@ All files are attached to this release. Grab the ones you need:
 
 #### Server — `open-deck-server`
 
-The companion process that captures the screen and brokers client
-connections. Embed-free single binaries; the web UI is compiled in.
-Source: [`server/`](https://github.com/hieudoanm/open.deck/tree/master/server).
+The companion process that captures the screen and brokers client connections. Embed-free single binaries; the web UI is compiled in. Source: [`server/`](https://github.com/hieudoanm/open.deck/tree/master/server).
 
 | Platform            | Asset                                |
 | ------------------- | ------------------------------------ |
@@ -24,8 +19,7 @@ Source: [`server/`](https://github.com/hieudoanm/open.deck/tree/master/server).
 
 #### Native desktop companions
 
-Standalone GUI front-ends that find (or spawn) the server for you —
-pairing QR, status, and remote control without a phone.
+Standalone GUI front-ends that find (or spawn) the server for you — pairing QR, status, and remote control without a phone.
 
 | Platform          | Asset                       | Notes                    |
 | ----------------- | --------------------------- | ------------------------ |
@@ -51,11 +45,7 @@ Same UI as `mobile/web`, wrapped as installable apps.
 
 #### Desktop web console
 
-[`desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/desktop/web)
-— the browser port of the desktop companions — is built per platform in CI
-but shipped as workflow artifacts rather than release assets (it's a static
-`dist/` you can host anywhere): `desktop-web-{linux,windows,macos-silicon,
-macos-intel}` on the [latest CI run](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml).
+[`desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/desktop/web) — the browser port of the desktop companions — is built per platform in CI but shipped as workflow artifacts rather than release assets (it's a static `dist/` you can host anywhere): `desktop-web-{linux,windows,macos-silicon,macos-intel}` on the [latest CI run](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml).
 
 ### Quick start
 
@@ -63,47 +53,40 @@ macos-intel}` on the [latest CI run](https://github.com/hieudoanm/open.deck/acti
 open-deck-server --port 47821
 ```
 
-Useful flags: `--bind`, `--fps`, `--quality`, `--max-width`,
-`--token`/`OPENSDECK_TOKEN`, `--tui`, `--tls-port`. TLS is always on for the
-web UI; the self-signed cert is served at `/opendeck-cert.cer`. Full flag
-reference:
-[`server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md).
+Useful flags — each on its own line:
 
-The server prints a random 24-character pairing token (or use
-`--token`/`OPENSDECK_TOKEN`) plus the WebSocket URL:
+- `--bind <addr>` — interface to listen on (default: all interfaces).
+- `--port <n>` — WebSocket/HTTP port (default `47821`).
+- `--tls-port <n>` — HTTPS port for the web UI (default `--port + 1`).
+- `--fps <n>` — screen capture frame rate.
+- `--quality <n>` — JPEG quality of streamed frames.
+- `--max-width <px>` — downscale frames wider than this (default `1280`).
+- `--token <t>` / `OPENSDECK_TOKEN` — fixed pairing token; otherwise a random 24-character token is printed on startup.
+- `--tui` — interactive terminal UI instead of the startup banner.
+- `--tls-only` — disable the plaintext `ws://` listener (clients use `wss://`).
+
+TLS is always on for the web UI; the self-signed cert is served at `/opendeck-cert.cer`. Full flag reference: [`server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md).
+
+The server prints a pairing token plus the WebSocket URL:
 
 ```text
 ws://<this-pc>:47821/ws?token=<token>
 ```
 
-Pair any client with the LAN address and token — or paste the QR/`opendeck://`
-link the desktop apps and server UI show.
+Pair any client with the LAN address and token — or paste the QR/`opendeck://` link the desktop apps and server UI show.
 
 ### What's inside
 
-- **Server** (`server/`) — Rust + Axum: screen capture, WebSocket fan-out,
-  input injection, clipboard history, host controls, ports/apps/process
-  management, workspaces, TLS, optional TUI.
-  [`README`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md) ·
-  [`AGENTS.md`](https://github.com/hieudoanm/open.deck/blob/master/server/AGENTS.md)
-- **Web dashboard** (`mobile/web/`, embedded in the server binary) — React +
-  Vite: stream view, system stats, clock suite, world clock, calculator,
-  converter, bookmarks, DNS/IP tools, NFC (Android), workspaces.
-  [`mobile/web`](https://github.com/hieudoanm/open.deck/tree/master/mobile/web)
+- **Server** (`server/`) — Rust + Axum: screen capture, WebSocket fan-out, input injection, clipboard history, host controls, ports/apps/process management, workspaces, TLS, optional TUI. [`README`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md) · [`AGENTS.md`](https://github.com/hieudoanm/open.deck/blob/master/server/AGENTS.md)
+- **Web dashboard** (`mobile/web/`, embedded in the server binary) — React + Vite: stream view, system stats, clock suite, world clock, calculator, converter, bookmarks, DNS/IP tools, NFC (Android), workspaces. [`mobile/web`](https://github.com/hieudoanm/open.deck/tree/master/mobile/web)
 - **Desktop web console** (`desktop/web/`) — same surface as a desktop web app.
-- **Native companions** — one app per platform, each with its own README:
-  [`desktop/linux`](https://github.com/hieudoanm/open.deck/tree/master/desktop/linux) ·
-  [`desktop/macos`](https://github.com/hieudoanm/open.deck/tree/master/desktop/macos) ·
-  [`desktop/windows`](https://github.com/hieudoanm/open.deck/tree/master/desktop/windows) ·
-  [`mobile/ios`](https://github.com/hieudoanm/open.deck/tree/master/mobile/ios) ·
-  [`mobile/android`](https://github.com/hieudoanm/open.deck/tree/master/mobile/android)
-- **Tauri wrappers** — `mobile/web/src-tauri` produces the installable
-  Android/iOS builds above.
+- **Native companions** — one app per platform, each with its own README: [`desktop/linux`](https://github.com/hieudoanm/open.deck/tree/master/desktop/linux) · [`desktop/macos`](https://github.com/hieudoanm/open.deck/tree/master/desktop/macos) · [`desktop/windows`](https://github.com/hieudoanm/open.deck/tree/master/desktop/windows) · [`mobile/ios`](https://github.com/hieudoanm/open.deck/tree/master/mobile/ios) · [`mobile/android`](https://github.com/hieudoanm/open.deck/tree/master/mobile/android)
+- **Tauri wrappers** — `mobile/web/src-tauri` produces the installable Android/iOS builds above.
 
 ### Documentation
 
 - [README](https://github.com/hieudoanm/open.deck#readme)
-- [Protocol spec](https://github.com/hieudoanm/open.deck/blob/master/server/README.md)
+- [Protocol spec](https://github.com/hieudoanm/open.deck/blob/master/server/README.md#protocol)
 - [Server docs](https://github.com/hieudoanm/open.deck/tree/master/server)
 - [Contributing](https://github.com/hieudoanm/open.deck/blob/master/CONTRIBUTING.md)
 - [Landing site & docs](https://hieudoanm.github.io/open.deck/docs/)
