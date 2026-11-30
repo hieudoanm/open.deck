@@ -61,7 +61,7 @@ struct PortsView: View {
 
     private func kill(force: Bool) {
         guard let target = killTarget,
-              let api = HostAPI(host: model.host, port: model.port, token: model.token)
+              let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure)
         else { return }
         killTarget = nil
         Task {
@@ -96,7 +96,7 @@ struct PortsView: View {
 
     private func poll() async {
         while !Task.isCancelled {
-            if model.connected, let api = HostAPI(host: model.host, port: model.port, token: model.token) {
+            if model.connected, let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure) {
                 do {
                     ports = try await api.ports()
                     error = nil

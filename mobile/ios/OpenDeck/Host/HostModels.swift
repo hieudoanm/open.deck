@@ -150,7 +150,7 @@ struct HostAPI {
     let base: URL
     var token: String
 
-    init?(host: String, port: String, token: String = "") {
+    init?(host: String, port: String, token: String = "", secure: Bool = false) {
         var h = host.trimmingCharacters(in: .whitespaces)
         if h.isEmpty { return nil }
         // Accept bare IPs/hostnames; strip any scheme the user pasted.
@@ -159,7 +159,8 @@ struct HostAPI {
             h = u.host ?? ""
         }
         let p = port.trimmingCharacters(in: .whitespaces).isEmpty ? "47821" : port
-        guard let url = URL(string: "http://\(h):\(p)") else { return nil }
+        let scheme = secure ? "https" : "http"
+        guard let url = URL(string: "\(scheme)://\(h):\(p)") else { return nil }
         base = url
         self.token = token.trimmingCharacters(in: .whitespaces)
     }

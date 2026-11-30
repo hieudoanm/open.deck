@@ -62,7 +62,7 @@ fun ControlsScreen(vm: DeckViewModel) {
         while (isActive) {
             if (vm.connState == ConnState.CONNECTED && vm.host.isNotBlank()) {
                 try {
-                    data = HostApi(vm.host, vm.port, vm.token).controls()
+                    data = HostApi(vm.host, vm.port, vm.token, vm.secure).controls()
                     error = null
                 } catch (_: Exception) {
                     error = "unreachable"
@@ -75,7 +75,7 @@ fun ControlsScreen(vm: DeckViewModel) {
     fun act(id: String, action: String, value: Int? = null) {
         scope.launch {
             try {
-                HostApi(vm.host, vm.port, vm.token).controlAct(id, action, value)
+                HostApi(vm.host, vm.port, vm.token, vm.secure).controlAct(id, action, value)
             } catch (_: Exception) {
                 /* surfaced on next poll */
             }

@@ -25,6 +25,12 @@ fn cert_dir() -> Result<PathBuf> {
         .context("cannot determine user data directory")?
         .join("opendeck");
     fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
+    // The dir holds the TLS private key — keep it owner-only.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o700))?;
+    }
     Ok(dir)
 }
 
@@ -73,7 +79,9 @@ pub fn ensure(lan_ip: Option<IpAddr>) -> Result<CertFiles> {
     params
         .distinguished_name
         .push(rcgen::DnType::CommonName, "OpenDeck");
-    params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+    // pathLenConstraint 0: the cert may anchor TLS but must not sign
+    // further subordinate CAs.
+    params.is_ca = IsCa::Ca(BasicConstraints::Constrained(0));
     let key = KeyPair::generate().context("cannot generate TLS key")?;
     let cert = params
         .self_signed(&key)

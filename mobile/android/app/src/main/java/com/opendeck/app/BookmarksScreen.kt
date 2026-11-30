@@ -35,7 +35,7 @@ fun BookmarksScreen(vm: DeckViewModel) {
         opened = b.href
         scope.launch {
             try {
-                HostApi(vm.host, vm.port, vm.token).openUrl(b.href)
+                HostApi(vm.host, vm.port, vm.token, vm.secure).openUrl(b.href)
             } catch (_: Exception) {
                 /* surfaced on next tap */
             }

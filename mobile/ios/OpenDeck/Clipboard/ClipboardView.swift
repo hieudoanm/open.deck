@@ -217,7 +217,7 @@ struct ClipboardView: View {
 
     private func pollDesktop() async {
         while !Task.isCancelled {
-            if useDesktop, let api = HostAPI(host: model.host, port: model.port, token: model.token) {
+            if useDesktop, let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure) {
                 do {
                     desktopItems = try await api.clipboard()
                     desktopError = nil
@@ -231,12 +231,12 @@ struct ClipboardView: View {
 
     /// Write the item back to the *desktop* clipboard (not the phone's).
     private func copyToDesktop(_ item: ClipboardEntry) {
-        guard let api = HostAPI(host: model.host, port: model.port, token: model.token) else { return }
+        guard let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure) else { return }
         Task { try? await api.clipboardWrite(item.content) }
     }
 
     private func clearDesktop() {
-        guard let api = HostAPI(host: model.host, port: model.port, token: model.token) else { return }
+        guard let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure) else { return }
         Task {
             try? await api.clipboardClear()
             desktopItems = []

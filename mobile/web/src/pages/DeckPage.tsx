@@ -49,6 +49,16 @@ const ICON_BTN_DANGER_CLS =
   "size-8 rounded-full border border-error/40 bg-base-300 text-error text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-error active:text-white active:border-error";
 const WAKE_BADGE_CLS =
   "text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral text-muted shrink-0";
+// Client → server message types that act on the host; a "view"-scoped token
+// is rejected for these server-side, so don't bother sending them.
+const INPUT_TYPES = new Set([
+  "mouse_move",
+  "mouse_button",
+  "scroll",
+  "key",
+  "text",
+  "run_action",
+]);
 const VERSION_BTN_CLS =
   "text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral bg-base-300 text-muted cursor-pointer shrink-0 active:bg-primary active:text-white active:border-primary";
 
@@ -82,6 +92,7 @@ export const DeckPage = ({
   const [confirming, setConfirming] = useState(false);
   const [showBuild, setShowBuild] = useState(false);
   const wake = useWakeLock();
+  const viewOnly = hello?.scope === "view";
 
   const wsRef = useRef<WebSocket | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -92,26 +103,29 @@ export const DeckPage = ({
   }, []);
 
   const pollHttp = useCallback(async () => {
+    const auth = `token=${encodeURIComponent(token)}`;
     try {
-      const r = await fetch(`${base}/status`);
+      const r = await fetch(`${base}/status?${auth}`);
       setServer(await r.json());
     } catch {
       /* ignore */
     }
-    try {
-      const r = await fetch(`${base}/ports`);
-      setPorts(await r.json());
-    } catch {
-      /* ignore */
+    if (!viewOnly) {
+      try {
+        const r = await fetch(`${base}/ports?${auth}`);
+        setPorts(await r.json());
+      } catch {
+        /* ignore */
+      }
+      try {
+        const r = await fetch(`${base}/apps?${auth}`);
+        const list: AppEntry[] = await r.json();
+        setApps(list);
+      } catch {
+        /* ignore */
+      }
     }
-    try {
-      const r = await fetch(`${base}/apps`);
-      const list: AppEntry[] = await r.json();
-      setApps(list);
-    } catch {
-      /* ignore */
-    }
-  }, [base]);
+  }, [base, token, viewOnly]);
 
   useEffect(() => {
     let closed = false;
@@ -190,20 +204,25 @@ export const DeckPage = ({
 
   const startX = useRef<number | null>(null);
 
-  const send = useCallback((msg: Record<string, unknown>) => {
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
-  }, []);
+  const send = useCallback(
+    (msg: Record<string, unknown>) => {
+      if (viewOnly && INPUT_TYPES.has(String(msg.type))) return;
+      const ws = wsRef.current;
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+    },
+    [viewOnly],
+  );
 
   const openUrl = useCallback(
     (url: string) => {
+      if (viewOnly) return;
       fetch(`${base}/open?token=${encodeURIComponent(token)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
       }).catch(() => {});
     },
-    [base, token],
+    [base, token, viewOnly],
   );
 
   const wakeBadge =
@@ -250,6 +269,14 @@ export const DeckPage = ({
         />
         <span className="text-muted truncate text-xs">{statusText}</span>
         {wakeBadge}
+        {viewOnly && (
+          <span
+            className={cx(WAKE_BADGE_CLS, "text-warning border-warning/40")}
+            title="view-only token — input and host controls are disabled"
+          >
+            view only
+          </span>
+        )}
         <span className="flex-1" />
         <button
           className={VERSION_BTN_CLS}

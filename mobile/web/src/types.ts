@@ -1,5 +1,6 @@
 export interface HelloMsg {
   type: "hello";
+  scope?: "full" | "view";
   desktop_width: number;
   desktop_height: number;
   stream_width: number;

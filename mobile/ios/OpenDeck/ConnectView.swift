@@ -25,6 +25,16 @@ struct ConnectView: View {
                     .textFieldStyle(.roundedBorder)
             }
 
+            Toggle(isOn: $model.secure) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Secure connection")
+                    Text("wss/https — enter the TLS port; requires the OpenDeck CA profile installed")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .tint(.green)
+
             Button(action: model.connect) {
                 Text(model.status == "Connecting…" ? "Connecting…" : "Connect")
                     .frame(maxWidth: .infinity)

@@ -20,6 +20,9 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
     var host by mutableStateOf("")
     var port by mutableStateOf("47821")
     var token by mutableStateOf("")
+    /** Secure mode: wss/https on the server's TLS port instead of ws/http.
+     *  Requires the OpenDeck self-signed CA installed as a user certificate. */
+    var secure by mutableStateOf(false)
     var status by mutableStateOf("Not connected")
     var connState by mutableStateOf(ConnState.DISCONNECTED)
     var frame by mutableStateOf<ImageBitmap?>(null)
@@ -80,10 +83,17 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /// Fill the connect form from an `opendeck://connect` deep link.
-    fun applyDeepLink(host: String?, port: String?, token: String?) {
+    /// `tlsPort` (emitted by current desktop companions) switches the form to
+    /// secure mode and supplies the TLS port to connect on.
+    fun applyDeepLink(host: String?, port: String?, token: String?, tlsPort: String? = null) {
         if (!host.isNullOrBlank()) this.host = host
+        if (tlsPort != null) {
+            secure = true
+            val tp = tlsPort.filter(Char::isDigit)
+            if (tp.isNotEmpty()) this.port = tp
+        }
         val p = port?.filter(Char::isDigit).orEmpty()
-        if (p.isNotEmpty()) this.port = p
+        if (p.isNotEmpty() && tlsPort == null) this.port = p
         if (!token.isNullOrBlank()) this.token = token
         if (connState == ConnState.DISCONNECTED) status = "Pairing details filled — tap Connect"
     }
@@ -96,6 +106,7 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
             host = uri.getQueryParameter("host"),
             port = uri.getQueryParameter("port"),
             token = uri.getQueryParameter("token"),
+            tlsPort = uri.getQueryParameter("tls_port"),
         )
     }
 
@@ -189,7 +200,8 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
             status = "Enter host and token"
             return
         }
-        val url = "ws://$h:$p/ws?token=$t"
+        val scheme = if (secure) "wss" else "ws"
+        val url = "$scheme://$h:$p/ws?token=$t"
         client?.connect(url)
     }
 

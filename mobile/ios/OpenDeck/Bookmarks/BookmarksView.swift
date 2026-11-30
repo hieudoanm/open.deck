@@ -37,7 +37,7 @@ struct BookmarksView: View {
     }
 
     private func open(_ url: String) {
-        guard let api = HostAPI(host: model.host, port: model.port, token: model.token) else { return }
+        guard let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure) else { return }
         opened = url
         Task {
             try? await api.openUrl(url)

@@ -97,7 +97,7 @@ struct WorkspacesView: View {
     }
 
     private func api() -> HostAPI? {
-        HostAPI(host: model.host, port: model.port, token: model.token)
+        HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure)
     }
 
     private func load() async {

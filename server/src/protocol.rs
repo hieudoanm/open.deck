@@ -1,5 +1,5 @@
 //! Wire protocol shared between open-deck-server and the mobile clients.
-//! See docs/PROTOCOL.md for the human-readable spec.
+//! See server/README.md for the human-readable spec.
 
 use serde::{Deserialize, Serialize};
 
@@ -11,6 +11,9 @@ pub enum ServerMessage {
     Hello {
         version: u32,
         name: String,
+        /// Permission scope of the token this client authenticated with:
+        /// "full" or "view". View clients must not send input messages.
+        scope: String,
         /// Native resolution of the captured monitor.
         desktop_width: u32,
         desktop_height: u32,
@@ -171,6 +174,22 @@ pub enum ClientMessage {
         name: String,
     },
     Ping,
+}
+
+impl ClientMessage {
+    /// True for messages that act on the host (input injection or running
+    /// server-side actions). `view`-scoped tokens may not send these.
+    pub fn requires_full_scope(&self) -> bool {
+        matches!(
+            self,
+            ClientMessage::MouseMove { .. }
+                | ClientMessage::MouseButton { .. }
+                | ClientMessage::Scroll { .. }
+                | ClientMessage::Key { .. }
+                | ClientMessage::Text { .. }
+                | ClientMessage::RunAction { .. }
+        )
+    }
 }
 
 /// A single encoded screen frame shared with all connected clients.

@@ -56,7 +56,7 @@ struct AppsView: View {
 
     private func poll() async {
         while !Task.isCancelled {
-            if model.connected, let api = HostAPI(host: model.host, port: model.port) {
+            if model.connected, let api = HostAPI(host: model.host, port: model.port, secure: model.secure) {
                 do {
                     apps = try await api.apps()
                     error = nil

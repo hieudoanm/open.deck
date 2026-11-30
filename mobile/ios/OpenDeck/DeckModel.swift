@@ -6,6 +6,10 @@ final class DeckModel: ObservableObject {
     @Published var host = ""
     @Published var port = "47821"
     @Published var token = ""
+    /// Secure mode: wss/https on the server's TLS port instead of ws/http.
+    /// Requires the OpenDeck self-signed CA to be installed and trusted
+    /// (the same profile the server's /opendeck-cert.cer provides).
+    @Published var secure = false
     @Published var status = "Not connected"
     @Published var connected = false
     @Published var frame: UIImage?
@@ -64,7 +68,8 @@ final class DeckModel: ObservableObject {
             status = "Enter host and token"
             return
         }
-        client.connect(urlString: "ws://\(h):\(port)/ws?token=\(t)")
+        let scheme = secure ? "wss" : "ws"
+        client.connect(urlString: "\(scheme)://\(h):\(port)/ws?token=\(t)")
     }
 
     /// Fill the connect form from an `opendeck://connect?host=…&port=…&token=…`
@@ -88,8 +93,20 @@ final class DeckModel: ObservableObject {
         let linkHost = param("host") ?? (["ws", "wss"].contains(scheme) ? url.host : nil)
         let linkPort = param("port") ?? (["ws", "wss"].contains(scheme) ? url.port.map(String.init) : nil)
         let linkToken = param("token")
+        let linkTlsPort = param("tls_port")
+
+        // Secure mode: explicit wss/https links and opendeck links carrying
+        // `tls_port` (emitted by current desktop companions) mean wss/https.
+        switch scheme {
+        case "wss", "https": secure = true
+        case "ws": secure = false
+        default: if linkTlsPort != nil { secure = true }
+        }
         if let h = linkHost, !h.isEmpty { host = h }
-        if let p = linkPort, !p.isEmpty { port = p }
+        // In secure mode the TLS port wins when the link provides it; for
+        // https links `port` already IS the TLS port.
+        let effectivePort = secure ? (linkTlsPort ?? linkPort) : linkPort
+        if let p = effectivePort, !p.isEmpty { port = p }
         if let t = linkToken, !t.isEmpty { token = t }
         status = "Pairing details filled — tap Connect"
     }

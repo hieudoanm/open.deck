@@ -93,14 +93,18 @@ fn is_executable(path: &std::path::Path) -> bool {
             .unwrap_or(false)
 }
 
-/// Minimal HTTP GET against a server path. Returns the body, or None.
-fn fetch_path(port: u16, path: &str) -> Option<String> {
+/// Minimal HTTP GET against a server path. Every API endpoint requires the
+/// pairing token, passed as `?token=`. Returns the body, or None.
+fn fetch_path(port: u16, path: &str, token: &str) -> Option<String> {
     let addr = format!("127.0.0.1:{port}");
     let mut stream =
         TcpStream::connect_timeout(&addr.parse().ok()?, Duration::from_millis(800)).ok()?;
     stream
         .write_all(
-            format!("GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n").as_bytes(),
+            format!(
+                "GET {path}?token={token} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n"
+            )
+            .as_bytes(),
         )
         .ok()?;
     let mut buf = String::new();
@@ -108,8 +112,8 @@ fn fetch_path(port: u16, path: &str) -> Option<String> {
     buf.split("\r\n\r\n").nth(1).map(str::to_string)
 }
 
-fn fetch_status(port: u16) -> Option<String> {
-    fetch_path(port, "/status")
+fn fetch_status(port: u16, token: &str) -> Option<String> {
+    fetch_path(port, "/status", token)
 }
 
 /// Minimal HTTP POST (empty or small JSON body) against a server path.
@@ -442,8 +446,12 @@ fn build_ui(app: &adw::Application) -> adw::Window {
                         token_row_msg.set_subtitle(&tok);
                         if let Some(ip) = lan_ip() {
                             let port = port_spin_msg.value() as u16;
-                            let payload =
-                                format!("opendeck://connect?host={ip}&port={port}&token={tok}");
+                            // tls_port = server TLS port (defaults to
+                            // --port + 1) for wss/https pairing.
+                            let payload = format!(
+                                "opendeck://connect?host={ip}&port={port}&tls_port={}&token={tok}",
+                                port.saturating_add(1)
+                            );
                             if let Some(svg) = render_qr_svg(&payload) {
                                 let path = std::env::temp_dir()
                                     .join(format!("opendeck-qr-{}.svg", std::process::id()));
@@ -493,7 +501,8 @@ fn build_ui(app: &adw::Application) -> adw::Window {
         let last_actions = std::rc::Rc::new(std::cell::RefCell::new(String::new()));
         glib::timeout_add_local(Duration::from_secs(2), move || {
             let port = port_spin_poll.value() as u16;
-            if let Some(body) = fetch_status(port) {
+            let token = token_store_poll.borrow().clone();
+            if let Some(body) = fetch_status(port, &token) {
                 if let Some(n) = json_u64(&body, "clients") {
                     let row = clients_row_poll.clone();
                     glib::idle_add_local_once(move || {
@@ -540,7 +549,7 @@ fn build_ui(app: &adw::Application) -> adw::Window {
                 }
 
                 // Devices list.
-                if let Some(dev_body) = fetch_path(port, "/devices") {
+                if let Some(dev_body) = fetch_path(port, "/devices", &token) {
                     if *last_devices.borrow() != dev_body {
                         *last_devices.borrow_mut() = dev_body.clone();
                         for row in devices_rows_poll.borrow_mut().drain(..) {
@@ -555,10 +564,16 @@ fn build_ui(app: &adw::Application) -> adw::Window {
                             let btn = gtk4::Button::with_label("Disconnect");
                             btn.add_css_class("flat");
                             btn.set_valign(gtk4::Align::Center);
+                            let tok_btn = token.clone();
                             btn.connect_clicked(move |_| {
                                 let p = port;
+                                let t = tok_btn.clone();
                                 std::thread::spawn(move || {
-                                    http_post(p, &format!("/devices/{id}/disconnect"), None);
+                                    http_post(
+                                        p,
+                                        &format!("/devices/{id}/disconnect?token={t}"),
+                                        None,
+                                    );
                                 });
                             });
                             row.add_suffix(&btn);
@@ -569,7 +584,7 @@ fn build_ui(app: &adw::Application) -> adw::Window {
                 }
 
                 // Actions buttons.
-                if let Some(act_body) = fetch_path(port, "/actions") {
+                if let Some(act_body) = fetch_path(port, "/actions", &token) {
                     if *last_actions.borrow() != act_body {
                         *last_actions.borrow_mut() = act_body.clone();
                         for btn in action_buttons_poll.borrow_mut().drain(..) {

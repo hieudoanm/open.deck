@@ -102,7 +102,7 @@ data class WorkspaceRestoreResult(
 )
 
 /** Thin client for the server's host-introspection HTTP endpoints. */
-class HostApi(host: String, port: String, private val token: String = "") {
+class HostApi(host: String, port: String, private val token: String = "", secure: Boolean = false) {
     private val base: String
     private val client = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -114,7 +114,8 @@ class HostApi(host: String, port: String, private val token: String = "") {
         // Accept bare host or pasted URL — keep only the host part.
         h = h.substringAfter("://", h).substringBefore('/').substringBefore(':')
         val p = port.trim().ifEmpty { "47821" }
-        base = "http://$h:$p"
+        val scheme = if (secure) "https" else "http"
+        base = "$scheme://$h:$p"
     }
 
     suspend fun ports(): List<PortEntry> = withContext(Dispatchers.IO) {

@@ -99,7 +99,7 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
 
 ## Conventions
 
-- The wire protocol is the contract — `docs/PROTOCOL.md` at repo root and
+- The wire protocol is the contract — `server/README.md` at repo root and
   `server/src/protocol.rs` are normative. JSON is built by hand with
   `JSONObject.quote` for key strings; keep message shapes in sync with the
   server.
@@ -111,4 +111,8 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   exposes pin/delete/clearUnpinned — parity with iOS `ClipboardStore`.
 - `usesCleartextTraffic="true"` is required for `ws://`; do not add remote
   endpoints or weaken the pairing-token flow.
+- Secure mode (`vm.secure` / `tls_port` pairing param) switches to
+  `wss://`+`https://` on the server's TLS port. `network_security_config.xml`
+  trusts user-installed CAs so the OpenDeck self-signed cert profile works —
+  keep `<certificates src="user"/>` there.
 - Treat tokens as secrets — never log them.

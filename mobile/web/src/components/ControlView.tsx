@@ -112,14 +112,16 @@ export const ControlView = ({
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch(`${base}/controls`);
+      const r = await fetch(
+        `${base}/controls?token=${encodeURIComponent(token)}`,
+      );
       if (!r.ok) throw new Error(String(r.status));
       setData(await r.json());
       setErr(null);
     } catch {
       setErr("unreachable");
     }
-  }, [base]);
+  }, [base, token]);
 
   useEffect(() => {
     const first = setTimeout(load, 0);

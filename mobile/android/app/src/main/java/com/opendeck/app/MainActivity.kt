@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
             host = data.getQueryParameter("host"),
             port = data.getQueryParameter("port"),
             token = data.getQueryParameter("token"),
+            tlsPort = data.getQueryParameter("tls_port"),
         )
     }
 }
@@ -221,6 +222,21 @@ fun ConnectScreen(vm: DeckViewModel) {
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.weight(2f),
             )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Secure connection", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "wss/https — enter the TLS port; requires the OpenDeck CA installed",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.DarkGray,
+                )
+            }
+            Switch(checked = vm.secure, onCheckedChange = { vm.secure = it })
         }
         Spacer(Modifier.height(24.dp))
         Button(

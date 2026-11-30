@@ -113,12 +113,15 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
 
 ## Conventions
 
-- The wire protocol is the contract — `docs/PROTOCOL.md` and
+- The wire protocol is the contract — `server/README.md` and
   `server/src/protocol.rs` are normative. `mouse_move` uses absolute desktop
   pixels; scale via `hello`'s `desktop_*`/`stream_*` fields.
 - Regenerate with `xcodegen generate` after changing `project.yml`; never
   hand-edit `OpenDeck.xcodeproj/`.
-- Plain `ws://` only (LAN); `NSAllowsArbitraryLoads` is intentional.
+- `ws://` is the default (LAN); `NSAllowsArbitraryLoads` is intentional.
+  Secure mode (`model.secure` / `tls_port` pairing param / `wss`/`https`
+  links) switches to `wss://`+`https://` on the server's TLS port and
+  requires the OpenDeck self-signed CA profile installed and trusted.
 - Keep the UI dark-first (`preferredColorScheme(.dark)`); no third-party
   dependencies.
 - **Feature parity with `mobile/android` is a goal.** NFC read/write +

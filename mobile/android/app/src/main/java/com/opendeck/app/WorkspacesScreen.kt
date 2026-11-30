@@ -36,7 +36,7 @@ fun WorkspacesScreen(vm: DeckViewModel) {
     suspend fun load() {
         if (vm.connState == ConnState.CONNECTED && vm.host.isNotBlank()) {
             try {
-                data = HostApi(vm.host, vm.port, vm.token).workspaces()
+                data = HostApi(vm.host, vm.port, vm.token, vm.secure).workspaces()
                 error = null
             } catch (_: Exception) {
                 error = "Unable to load workspaces"
@@ -87,7 +87,7 @@ fun WorkspacesScreen(vm: DeckViewModel) {
                                 busyId = ws.id
                                 notice = null
                                 try {
-                                    val r = HostApi(vm.host, vm.port, vm.token)
+                                    val r = HostApi(vm.host, vm.port, vm.token, vm.secure)
                                         .restoreWorkspace(ws.id)
                                     notice = "Placed ${r.placed}/${r.placed + r.failed} windows" +
                                         (if (r.launched.isNotEmpty()) " · launched ${r.launched.size}" else "") +
@@ -145,7 +145,7 @@ fun WorkspacesScreen(vm: DeckViewModel) {
                     scope.launch {
                         busyId = "save"
                         try {
-                            HostApi(vm.host, vm.port, vm.token).captureWorkspace(name)
+                            HostApi(vm.host, vm.port, vm.token, vm.secure).captureWorkspace(name)
                             load()
                         } catch (e: Exception) {
                             error = e.message
@@ -173,7 +173,7 @@ fun WorkspacesScreen(vm: DeckViewModel) {
                         scope.launch {
                             busyId = t.id
                             try {
-                                HostApi(vm.host, vm.port, vm.token).deleteWorkspace(t.id)
+                                HostApi(vm.host, vm.port, vm.token, vm.secure).deleteWorkspace(t.id)
                                 load()
                             } catch (e: Exception) {
                                 error = e.message

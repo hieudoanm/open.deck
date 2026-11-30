@@ -35,7 +35,7 @@ fun PortsScreen(vm: DeckViewModel) {
         while (isActive) {
             if (vm.connState == ConnState.CONNECTED && vm.host.isNotBlank()) {
                 try {
-                    ports = HostApi(vm.host, vm.port, vm.token).ports()
+                    ports = HostApi(vm.host, vm.port, vm.token, vm.secure).ports()
                     error = null
                 } catch (_: Exception) {
                     error = "Unable to read ports"
@@ -89,7 +89,7 @@ fun PortsScreen(vm: DeckViewModel) {
                     if (t != null) {
                         scope.launch {
                             try {
-                                HostApi(vm.host, vm.port, vm.token).killPort(t.pid)
+                                HostApi(vm.host, vm.port, vm.token, vm.secure).killPort(t.pid)
                             } catch (e: Exception) {
                                 killError = e.message
                             }
@@ -105,7 +105,7 @@ fun PortsScreen(vm: DeckViewModel) {
                         if (t != null) {
                             scope.launch {
                                 try {
-                                    HostApi(vm.host, vm.port, vm.token).killPort(t.pid, force = true)
+                                    HostApi(vm.host, vm.port, vm.token, vm.secure).killPort(t.pid, force = true)
                                 } catch (e: Exception) {
                                     killError = e.message
                                 }

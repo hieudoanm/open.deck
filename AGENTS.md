@@ -14,9 +14,11 @@
 
 ## Conventions
 
-- Wire protocol is specified in `docs/PROTOCOL.md`; `server/src/protocol.rs`
+- Wire protocol is specified in `server/README.md`; `server/src/protocol.rs`
   mirrors it — update both together.
-- Mobile/desktop clients talk to `ws://<host>:<port>/ws?token=<token>`.
+- Mobile/desktop clients talk to `ws://<host>:<port>/ws?token=<token>` by
+  default; pairing links may carry `tls_port=` for wss/https secure mode
+  (server `--tls-only` disables plaintext entirely).
 - Server prints a random pairing token unless `--token`/`OPENSDECK_TOKEN` is set.
 - Screen frames are JPEG binary WS frames; control messages are JSON text frames.
 - Keep OpenDeck local-first: no cloud relay, telemetry, accounts, or remote API.

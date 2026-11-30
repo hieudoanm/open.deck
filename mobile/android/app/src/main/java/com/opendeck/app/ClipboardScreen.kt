@@ -153,7 +153,7 @@ fun ClipboardScreen(vm: DeckViewModel) {
         while (isActive) {
             if (useDesktop) {
                 try {
-                    desktopItems = HostApi(vm.host, vm.port, vm.token).clipboard()
+                    desktopItems = HostApi(vm.host, vm.port, vm.token, vm.secure).clipboard()
                     desktopError = null
                 } catch (_: Exception) {
                     desktopError = "Unable to read desktop clipboard"
@@ -198,7 +198,7 @@ fun ClipboardScreen(vm: DeckViewModel) {
                 error = desktopError,
                 onCopy = { item ->
                     scope.launch {
-                        try { HostApi(vm.host, vm.port, vm.token).clipboardWrite(item.content) }
+                        try { HostApi(vm.host, vm.port, vm.token, vm.secure).clipboardWrite(item.content) }
                         catch (_: Exception) {}
                     }
                 },
@@ -236,7 +236,7 @@ fun ClipboardScreen(vm: DeckViewModel) {
                 TextButton(onClick = {
                     confirmDesktopClear = false
                     scope.launch {
-                        try { HostApi(vm.host, vm.port, vm.token).clipboardClear() }
+                        try { HostApi(vm.host, vm.port, vm.token, vm.secure).clipboardClear() }
                         catch (_: Exception) {}
                         desktopItems = emptyList()
                     }

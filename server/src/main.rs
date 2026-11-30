@@ -2,6 +2,7 @@
 //! and injects their input back into the OS.
 
 mod actions;
+mod auth;
 mod capture;
 mod clipboard;
 mod controls;
@@ -11,6 +12,7 @@ mod netinfo;
 mod protocol;
 mod stats;
 mod tls;
+mod tokens;
 mod tui;
 mod workspaces;
 
@@ -25,7 +27,7 @@ use anyhow::{Context, Result};
 use axum::{
     Json, Router,
     extract::{
-        ConnectInfo, Path as AxumPath, Query, State,
+        ConnectInfo, Path as AxumPath, Query, Request, State,
         ws::{Message, WebSocket, WebSocketUpgrade},
     },
     http::StatusCode,
@@ -40,9 +42,35 @@ use tokio::sync::{broadcast, mpsc, oneshot};
 use tower_http::cors::CorsLayer;
 use tracing::{error, info, warn};
 
+/// Baseline browser hardening headers on every response (web UI included).
+/// No CSP: the Vite bundle's inline/module wiring would need auditing first.
+async fn security_headers(req: Request, next: axum::middleware::Next) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    let set = |h: &mut axum::http::HeaderMap, name: &'static str, value: &'static str| {
+        h.insert(
+            axum::http::HeaderName::from_static(name),
+            axum::http::HeaderValue::from_static(value),
+        );
+    };
+    set(h, "x-content-type-options", "nosniff");
+    set(h, "referrer-policy", "no-referrer");
+    set(h, "x-frame-options", "DENY");
+    res
+}
+
 use actions::ActionEngine;
 use capture::{CaptureConfig, CaptureStats, MonitorInfo, spawn_capture};
 use protocol::{ClientMessage, Frame, ServerMessage};
+
+/// Client → server WS messages are small JSON control frames; cap both the
+/// assembled message and individual frames so a token holder can't exhaust
+/// memory with giant payloads.
+const MAX_WS_MESSAGE: usize = 64 * 1024;
+/// Server pings clients on this cadence; a client that stops answering
+/// (dead socket) is dropped after `WS_IDLE_TIMEOUT`.
+const WS_PING_INTERVAL: Duration = Duration::from_secs(30);
+const WS_IDLE_TIMEOUT: Duration = Duration::from_secs(120);
 
 #[derive(Parser)]
 #[command(name = "open-deck-server", about = "OpenDeck companion server")]
@@ -86,6 +114,12 @@ struct Args {
     /// changes the port. Defaults to --port + 1.
     #[arg(long)]
     tls_port: Option<u16>,
+
+    /// Serve only the TLS listener — no plaintext ws:// on --port. Clients
+    /// must use wss:// (requires the self-signed CA to be trusted on the
+    /// device, e.g. the /opendeck-cert.cer profile flow).
+    #[arg(long)]
+    tls_only: bool,
 }
 
 /// A connected client device, surfaced via GET /devices.
@@ -94,16 +128,20 @@ struct Device {
     name: String,
     addr: SocketAddr,
     connected_at: u64,
+    /// Which pairing token this device authenticated with (for display and
+    /// revocation kick).
+    token_id: u64,
     kick: oneshot::Sender<()>,
 }
 
 impl Device {
-    fn info(&self) -> DeviceInfo {
+    fn info(&self, token_name: &str) -> DeviceInfo {
         DeviceInfo {
             id: self.id,
             name: self.name.clone(),
             addr: self.addr.to_string(),
             connected_at: self.connected_at,
+            token_name: token_name.to_string(),
         }
     }
 }
@@ -114,10 +152,17 @@ struct DeviceInfo {
     name: String,
     addr: String,
     connected_at: u64,
+    /// Name of the pairing token this device used ("primary" or a minted name).
+    token_name: String,
 }
 
 struct AppState {
+    /// The bootstrap pairing token secret — kept for banner/TUI display;
+    /// authentication itself goes through `tokens`.
     token: String,
+    auth: auth::AuthGate,
+    /// Named pairing tokens with full/view scopes (see `tokens.rs`).
+    tokens: tokens::TokenStore,
     frames: broadcast::Sender<Arc<Frame>>,
     monitor: MonitorInfo,
     fps: u32,
@@ -195,11 +240,25 @@ async fn main() -> Result<()> {
         tracing_subscriber::fmt().with_env_filter(filter).init();
     }
 
+    let custom_token = args.token.is_some();
     let token = args.token.unwrap_or_else(|| {
+        // 24 uppercase alphanumeric chars ≈ 124 bits — brute-forcing the
+        // pairing token over the LAN is not feasible.
         Alphanumeric
-            .sample_string(&mut rand::rng(), 8)
+            .sample_string(&mut rand::rng(), 24)
             .to_uppercase()
     });
+    // An empty token would make token_eq("", "") pass for every request —
+    // refuse to start rather than run wide open.
+    if token.is_empty() {
+        anyhow::bail!("pairing token must not be empty");
+    }
+    if custom_token && token.len() < 16 {
+        warn!(
+            "custom pairing token is shorter than 16 characters — \
+             anyone on the network who guesses it gets full remote control"
+        );
+    }
 
     let capture_stats = Arc::new(CaptureStats::default());
     let (frames, monitor) = spawn_capture(
@@ -235,6 +294,8 @@ async fn main() -> Result<()> {
 
     let state = Arc::new(AppState {
         token: token.clone(),
+        auth: auth::AuthGate::default(),
+        tokens: tokens::TokenStore::new(token.clone()),
         frames,
         monitor,
         fps: args.fps,
@@ -290,12 +351,53 @@ async fn main() -> Result<()> {
             axum::routing::delete(workspaces_delete_handler),
         )
         .route("/ws", get(ws_handler))
-        .layer(CorsLayer::permissive())
+        .route("/auth/tokens", get(auth_tokens_list_handler))
+        .route("/auth/tokens", post(auth_tokens_create_handler))
+        .route(
+            "/auth/tokens/{id}",
+            axum::routing::delete(auth_tokens_revoke_handler),
+        )
+        // Only the Tauri-wrapped web UI and the Vite dev server are
+        // cross-origin clients; native apps don't use CORS at all.
+        .layer(axum::middleware::from_fn(security_headers))
+        .layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            auth::gate,
+        ))
+        .layer(
+            CorsLayer::new()
+                .allow_origin(tower_http::cors::AllowOrigin::predicate(|origin, _| {
+                    matches!(
+                        origin.to_str(),
+                        Ok("tauri://localhost"
+                            | "http://tauri.localhost"
+                            | "https://tauri.localhost"
+                            | "http://localhost:5173"
+                            | "http://127.0.0.1:5173")
+                    )
+                }))
+                .allow_methods([
+                    axum::http::Method::GET,
+                    axum::http::Method::POST,
+                    axum::http::Method::DELETE,
+                    axum::http::Method::OPTIONS,
+                ])
+                .allow_headers([
+                    axum::http::header::CONTENT_TYPE,
+                    axum::http::HeaderName::from_static("x-opendeck-token"),
+                ]),
+        )
         .with_state(state.clone());
 
     let addr: SocketAddr = format!("{}:{}", args.bind, args.port)
         .parse()
         .context("invalid bind address")?;
+    if !addr.ip().is_loopback() {
+        warn!(
+            "listening on {addr} — the pairing API is reachable by any device \
+             that can route to this host; keep the token secret"
+        );
+    }
     let tls_port = args.tls_port.unwrap_or_else(|| args.port.saturating_add(1));
 
     // Print pairing info prominently — this is what the user types into
@@ -305,25 +407,30 @@ async fn main() -> Result<()> {
         println!();
         println!("=== OpenDeck server is running ===");
         println!("  Pairing token : {token}");
-        println!("  WebSocket URL : ws://<this-pc>:{}", args.port);
-        println!("  Path          : /ws?token=<token>");
         println!(
             "  Monitor       : {}x{} @ {}fps",
             monitor.width, monitor.height, args.fps
         );
         println!("  Actions       : GET /actions, POST /actions/run");
         println!("===============================");
+        if args.tls_only {
+            println!("  Plain WS       : disabled (--tls-only)");
+        } else {
+            println!("  WebSocket URL : ws://<this-pc>:{}", args.port);
+            println!("  Path          : /ws?token=<token>");
+        }
         println!("  HTTPS (wake lock) : https://<this-pc>:{tls_port}");
         println!("  WSS URL          : wss://<this-pc>:{tls_port}/ws?token=<token>");
+        println!(
+            "  TLS cert SHA-256 : {}",
+            tls_fingerprint(&tls_files.cert_der)
+        );
         if let Some(ip) = lan_ip() {
             // The QR opens the secure web UI so iOS wake lock works.
             let url = format!("https://{ip}:{tls_port}/?host={ip}&port={tls_port}&token={token}",);
             println!();
             println!("  Web UI (scan QR on your phone): {url}");
-            println!(
-                "  CA cert for iPhone   : http://{ip}:{}/opendeck-cert.cer",
-                args.port
-            );
+            println!("  CA cert for iPhone   : https://{ip}:{tls_port}/opendeck-cert.cer",);
             println!("  (Safari → install profile, then Settings → General →");
             println!("   About → Certificate Trust Settings → enable full trust)");
             if let Ok(code) = qrcode::QrCode::new(url.as_bytes()) {
@@ -368,14 +475,19 @@ async fn main() -> Result<()> {
         });
     }
 
-    let listener = tokio::net::TcpListener::bind(addr).await?;
-    let mut server = tokio::spawn(async move {
-        axum::serve(
-            listener,
-            app.into_make_service_with_connect_info::<SocketAddr>(),
-        )
-        .await
-    });
+    let mut server = if args.tls_only {
+        // No plaintext listener — everything goes through the TLS port.
+        tokio::spawn(std::future::pending::<std::io::Result<()>>())
+    } else {
+        let listener = tokio::net::TcpListener::bind(addr).await?;
+        tokio::spawn(async move {
+            axum::serve(
+                listener,
+                app.into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .await
+        })
+    };
 
     if args.tui {
         let shutdown = Arc::new(AtomicBool::new(false));
@@ -530,7 +642,96 @@ async fn cert_handler(State(state): State<Arc<AppState>>) -> Response {
 
 async fn devices_handler(State(state): State<Arc<AppState>>) -> Json<Vec<DeviceInfo>> {
     let devices = state.devices.lock().unwrap();
-    Json(devices.values().map(Device::info).collect::<Vec<_>>())
+    Json(
+        devices
+            .values()
+            .map(|d| {
+                let name = state
+                    .tokens
+                    .name_of(d.token_id)
+                    .unwrap_or_else(|| "revoked".into());
+                d.info(&name)
+            })
+            .collect::<Vec<_>>(),
+    )
+}
+
+#[derive(Deserialize)]
+struct CreateTokenRequest {
+    name: String,
+    /// "full" or "view"; defaults to "full".
+    #[serde(default)]
+    scope: Option<String>,
+}
+
+/// Minted once at creation — `GET /auth/tokens` never returns secrets.
+#[derive(serde::Serialize)]
+struct CreatedToken {
+    id: u64,
+    name: String,
+    scope: tokens::Scope,
+    token: String,
+}
+
+async fn auth_tokens_list_handler(
+    State(state): State<Arc<AppState>>,
+) -> Json<Vec<tokens::TokenInfo>> {
+    Json(state.tokens.list())
+}
+
+async fn auth_tokens_create_handler(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<CreateTokenRequest>,
+) -> Response {
+    let name = req.name.trim();
+    if name.is_empty() || name.len() > 64 {
+        return (StatusCode::BAD_REQUEST, "name must be 1-64 chars").into_response();
+    }
+    let scope = match req.scope.as_deref() {
+        None | Some("full") => tokens::Scope::Full,
+        Some("view") => tokens::Scope::View,
+        Some(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                "scope must be \"full\" or \"view\"",
+            )
+                .into_response();
+        }
+    };
+    let (id, secret) = state.tokens.create(name.to_string(), scope);
+    Json(CreatedToken {
+        id,
+        name: name.to_string(),
+        scope,
+        token: secret,
+    })
+    .into_response()
+}
+
+async fn auth_tokens_revoke_handler(
+    AxumPath(id): AxumPath<u64>,
+    State(state): State<Arc<AppState>>,
+) -> Response {
+    if state.tokens.revoke(id).is_none() {
+        return (StatusCode::BAD_REQUEST, "cannot revoke this token").into_response();
+    }
+    // Kick every device still holding the revoked credential.
+    let kicks: Vec<oneshot::Sender<()>> = {
+        let mut devices = state.devices.lock().unwrap();
+        let stale: Vec<u64> = devices
+            .iter()
+            .filter(|(_, d)| d.token_id == id)
+            .map(|(did, _)| *did)
+            .collect();
+        stale
+            .into_iter()
+            .filter_map(|did| devices.remove(&did).map(|d| d.kick))
+            .collect()
+    };
+    for kick in kicks {
+        let _ = kick.send(());
+    }
+    (StatusCode::OK, "revoked").into_response()
 }
 
 async fn disconnect_handler(
@@ -558,14 +759,9 @@ async fn actions_list_handler(
 
 async fn actions_run_handler(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
     Json(req): Json<RunActionRequest>,
 ) -> Response {
-    // Actions can run arbitrary commands — require the pairing token.
-    let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+    // Auth is enforced by the `auth::gate` middleware on every API path.
     match state.actions.run(&req.name, &state.input_tx) {
         Ok(()) => (StatusCode::OK, format!("ran '{}'", req.name)).into_response(),
         Err(e) => (StatusCode::BAD_REQUEST, format!("{e:#}")).into_response(),
@@ -621,16 +817,8 @@ async fn ports_find_handler(Query(params): Query<HashMap<String, String>>) -> Re
 }
 
 /// `GET /ports/scan?host=&ports=22,80,443|8000-8100&timeout=2` — open-port
-/// scan (omni `port scan`). Token required: bulk probing of arbitrary hosts
-/// is a reconnaissance surface.
-async fn ports_scan_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-) -> Response {
-    let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+/// scan (omni `port scan`).
+async fn ports_scan_handler(Query(params): Query<HashMap<String, String>>) -> Response {
     let host = param(&params, "host");
     let ports = param(&params, "ports");
     let timeout = param_u64(&params, "timeout", 2).clamp(1, 10);
@@ -702,16 +890,8 @@ async fn net_whois_handler(Query(params): Query<HashMap<String, String>>) -> Res
 }
 
 /// `GET /net/http?url=&method=GET&data=&header=k:v,k2:v2` — fetch a URL
-/// through the host (omni `net http`). Token required: an open proxy on the
-/// LAN is an SSRF surface.
-async fn net_http_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-) -> Response {
-    let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+/// through the host (omni `net http`).
+async fn net_http_handler(Query(params): Query<HashMap<String, String>>) -> Response {
     let url = param(&params, "url");
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         return (StatusCode::BAD_REQUEST, "url must be http(s)").into_response();
@@ -756,16 +936,8 @@ async fn net_status_handler() -> Json<Vec<netinfo::ServiceStatus>> {
     Json(statuses)
 }
 
-/// `GET /system/env?prefix=&sort=` — environment variables. Token required:
-/// env vars routinely contain credentials.
-async fn system_env_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-) -> Response {
-    let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+/// `GET /system/env?prefix=&sort=` — environment variables.
+async fn system_env_handler(Query(params): Query<HashMap<String, String>>) -> Response {
     let prefix = param(&params, "prefix");
     let sort = param(&params, "sort") == "true" || param(&params, "sort") == "1";
     let entries = tokio::task::spawn_blocking(move || hostinfo::env_vars(&prefix, sort))
@@ -799,17 +971,7 @@ async fn system_disk_handler(
     Json(entries)
 }
 
-/// Kill is destructive — require the pairing token (same pattern as
-/// `/actions/run`).
-async fn ports_kill_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-    Json(req): Json<KillRequest>,
-) -> Response {
-    let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+async fn ports_kill_handler(Json(req): Json<KillRequest>) -> Response {
     match tokio::task::spawn_blocking(move || hostinfo::kill_process(req.pid, req.force)).await {
         Ok(Ok(())) => (StatusCode::OK, "terminated").into_response(),
         Ok(Err(e)) => (StatusCode::BAD_REQUEST, e).into_response(),
@@ -818,17 +980,8 @@ async fn ports_kill_handler(
 }
 
 /// Open a URL in the host's default browser. The OS opener commands reuse a
-/// running browser instance when one exists. Token required — arbitrary URL
-/// launching is a remote-execution surface.
-async fn open_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-    Json(req): Json<OpenUrlRequest>,
-) -> Response {
-    let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+/// running browser instance when one exists.
+async fn open_handler(Json(req): Json<OpenUrlRequest>) -> Response {
     let url = req.url.trim().to_string();
     let valid = url.starts_with("https://") || url.starts_with("http://");
     if !valid || url.len() > 2048 {
@@ -868,18 +1021,7 @@ fn open_url(url: String) -> std::result::Result<(), String> {
         .map_err(|e| format!("failed to open browser: {e}"))
 }
 
-/// Clipboard contents are sensitive — token required on all three verbs.
-fn clipboard_token_ok(state: &AppState, params: &HashMap<String, String>) -> bool {
-    params.get("token").map(String::as_str) == Some(state.token.as_str())
-}
-
-async fn clipboard_get_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-) -> Response {
-    if !clipboard_token_ok(&state, &params) {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+async fn clipboard_get_handler(State(state): State<Arc<AppState>>) -> Response {
     let items = state
         .clipboard
         .lock()
@@ -890,12 +1032,8 @@ async fn clipboard_get_handler(
 
 async fn clipboard_write_handler(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
     Json(req): Json<clipboard::ClipboardWrite>,
 ) -> Response {
-    if !clipboard_token_ok(&state, &params) {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
     let write_text = req.content.clone();
     let record_text = req.content.clone();
     match tokio::task::spawn_blocking(move || clipboard::write_clipboard_text_pub(&write_text))
@@ -912,13 +1050,7 @@ async fn clipboard_write_handler(
     }
 }
 
-async fn clipboard_clear_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-) -> Response {
-    if !clipboard_token_ok(&state, &params) {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+async fn clipboard_clear_handler(State(state): State<Arc<AppState>>) -> Response {
     if let Ok(mut guard) = state.clipboard.lock() {
         guard.clear();
     }
@@ -935,17 +1067,7 @@ async fn controls_list_handler() -> Json<ControlsResponse> {
     })
 }
 
-/// Controls mutate host state — token required (same pattern as
-/// `/ports/kill` and `/clipboard`).
-async fn controls_act_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-    Json(req): Json<ControlActRequest>,
-) -> Response {
-    let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+async fn controls_act_handler(Json(req): Json<ControlActRequest>) -> Response {
     let (id, action, value) = (req.id, req.action, req.value);
     match tokio::task::spawn_blocking(move || controls::act(&id, &action, value)).await {
         Ok(Ok(())) => (StatusCode::OK, "ok").into_response(),
@@ -961,20 +1083,13 @@ struct ControlsResponse {
 }
 
 // ---- Workspaces (window layout save/restore) ----
-// Window titles are sensitive — token required on every verb.
 
 #[derive(serde::Deserialize)]
 struct WorkspaceCaptureRequest {
     name: Option<String>,
 }
 
-async fn workspaces_list_handler(
-    State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
-) -> Response {
-    if !clipboard_token_ok(&state, &params) {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
+async fn workspaces_list_handler(State(state): State<Arc<AppState>>) -> Response {
     let store = state.workspaces.clone();
     let workspaces =
         tokio::task::spawn_blocking(move || store.lock().map(|s| s.list()).unwrap_or_default())
@@ -993,12 +1108,8 @@ async fn workspaces_list_handler(
 
 async fn workspaces_capture_handler(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
     Json(req): Json<WorkspaceCaptureRequest>,
 ) -> Response {
-    if !clipboard_token_ok(&state, &params) {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
     let store = state.workspaces.clone();
     let name = req.name.unwrap_or_default();
     match tokio::task::spawn_blocking(move || {
@@ -1015,12 +1126,8 @@ async fn workspaces_capture_handler(
 
 async fn workspaces_restore_handler(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
     AxumPath(id): AxumPath<String>,
 ) -> Response {
-    if !clipboard_token_ok(&state, &params) {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
     let store = state.workspaces.clone();
     match tokio::task::spawn_blocking(move || {
         let guard = store.lock().map_err(|e| e.to_string())?;
@@ -1036,12 +1143,8 @@ async fn workspaces_restore_handler(
 
 async fn workspaces_delete_handler(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<HashMap<String, String>>,
     AxumPath(id): AxumPath<String>,
 ) -> Response {
-    if !clipboard_token_ok(&state, &params) {
-        return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
     let removed = tokio::task::spawn_blocking(move || {
         state
             .workspaces
@@ -1065,11 +1168,15 @@ async fn ws_handler(
     State(state): State<Arc<AppState>>,
 ) -> Response {
     let provided = params.get("token").cloned().unwrap_or_default();
-    if provided != state.token {
+    // The auth middleware already gates /ws; keep this as defense in depth.
+    // find() compares in constant time.
+    let Some(auth) = state.tokens.find(&provided) else {
         warn!("rejected WS client: bad token");
         return (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response();
-    }
-    ws.on_upgrade(move |socket| handle_socket(socket, state, addr))
+    };
+    ws.max_message_size(MAX_WS_MESSAGE)
+        .max_frame_size(MAX_WS_MESSAGE)
+        .on_upgrade(move |socket| handle_socket(socket, state, addr, auth))
 }
 
 /// Messages the sender half can push to the client.
@@ -1084,10 +1191,16 @@ fn now_unix() -> u64 {
         .unwrap_or(0)
 }
 
-async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr) {
+async fn handle_socket(
+    socket: WebSocket,
+    state: Arc<AppState>,
+    addr: SocketAddr,
+    auth: tokens::AuthToken,
+) {
     state.clients.fetch_add(1, Ordering::Relaxed);
     let _guard = ClientGuard(state.clients.clone());
 
+    let view_only = auth.scope == tokens::Scope::View;
     let id = state.next_id.fetch_add(1, Ordering::Relaxed);
     let (kick_tx, mut kick_rx) = oneshot::channel::<()>();
     {
@@ -1099,6 +1212,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
                 name: String::new(),
                 addr,
                 connected_at: now_unix(),
+                token_id: auth.id,
                 kick: kick_tx,
             },
         );
@@ -1116,6 +1230,10 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
     // Sender task: hello → frames + any JSON replies (pong, errors).
     let sender_state = state.clone();
     let sender = tokio::spawn(async move {
+        // Protocol-level pings keep NAT mappings alive and let the receiver
+        // side detect dead clients; standard WS stacks auto-pong.
+        let mut ping = tokio::time::interval(WS_PING_INTERVAL);
+        ping.tick().await; // first tick is immediate; skip it
         // Wait briefly for the first frame so `hello` carries real stream dims.
         let first = tokio::time::timeout(Duration::from_secs(3), frames_rx.recv()).await;
         let (sw, sh) = match &first {
@@ -1125,6 +1243,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
         let hello = ServerMessage::Hello {
             version: 1,
             name: "open-deck-server".into(),
+            scope: auth.scope.as_str().into(),
             desktop_width: sender_state.monitor.width,
             desktop_height: sender_state.monitor.height,
             stream_width: sw,
@@ -1148,6 +1267,9 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
         loop {
             tokio::select! {
                 biased;
+                _ = ping.tick() => {
+                    if sink.send(Message::Ping(Vec::new().into())).await.is_err() { break; }
+                }
                 out = out_rx.recv() => {
                     match out {
                         Some(Outbound::Json(text)) => {
@@ -1187,7 +1309,14 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
                 info!(id, "device disconnected by admin");
                 break;
             }
-            msg = stream.next() => {
+            msg = tokio::time::timeout(WS_IDLE_TIMEOUT, stream.next()) => {
+                let msg = match msg {
+                    Ok(m) => m,
+                    Err(_) => {
+                        info!(id, "ws idle timeout");
+                        break;
+                    }
+                };
                 match msg {
                     Some(Ok(Message::Text(text))) => {
                         match serde_json::from_str::<ClientMessage>(&text) {
@@ -1202,6 +1331,17 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
                                 }
                             }
                             Ok(m) => {
+                                if view_only && m.requires_full_scope() {
+                                    if let Ok(text) = serde_json::to_string(
+                                        &ServerMessage::Error {
+                                            message: "view-only token: input is disabled"
+                                                .into(),
+                                        },
+                                    ) {
+                                        let _ = out_tx.send(Outbound::Json(text));
+                                    }
+                                    continue;
+                                }
                                 if let ClientMessage::Hello { name: Some(n), .. } = &m {
                                     let mut devices = state.devices.lock().unwrap();
                                     if let Some(d) = devices.get_mut(&id) {
@@ -1250,6 +1390,17 @@ impl Drop for DeviceGuard {
     fn drop(&mut self) {
         self.devices.lock().unwrap().remove(&self.id);
     }
+}
+
+/// SHA-256 fingerprint of the TLS cert, colon-separated hex — clients that
+/// pin the cert (native wss) can compare against this.
+fn tls_fingerprint(cert_der: &[u8]) -> String {
+    use sha2::Digest;
+    sha2::Sha256::digest(cert_der)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<Vec<_>>()
+        .join(":")
 }
 
 /// Best-effort LAN IPv4 via the UDP-connect trick (no packets are sent).

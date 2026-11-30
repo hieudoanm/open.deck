@@ -276,12 +276,17 @@ public sealed partial class MainWindow : Window
 
     // ---------- Polling: /status, /devices, /actions ----------
 
+    /// API URL with the pairing token attached — every endpoint requires it.
+    private string ApiUrl(string path) =>
+        $"http://127.0.0.1:{Port}/{path}" +
+        (_token is { Length: > 0 } t ? $"?token={Uri.EscapeDataString(t)}" : "");
+
     private async void PollStatus()
     {
         if (_server is null) return;
         try
         {
-            var statusJson = await _http.GetStringAsync($"http://127.0.0.1:{Port}/status");
+            var statusJson = await _http.GetStringAsync(ApiUrl("status"));
             using var doc = JsonDocument.Parse(statusJson);
             var root = doc.RootElement;
             ClientsText.Text = root.GetProperty("clients").GetInt32().ToString();
@@ -315,7 +320,7 @@ public sealed partial class MainWindow : Window
                     diskPct ?? 0);
             }
 
-            var devicesJson = await _http.GetStringAsync($"http://127.0.0.1:{Port}/devices");
+            var devicesJson = await _http.GetStringAsync(ApiUrl("devices"));
             var list = JsonSerializer.Deserialize<List<DeviceItem>>(devicesJson,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
             _devices.Clear();
@@ -327,7 +332,7 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            var actionsJson = await _http.GetStringAsync($"http://127.0.0.1:{Port}/actions");
+            var actionsJson = await _http.GetStringAsync(ApiUrl("actions"));
             var list = JsonSerializer.Deserialize<List<ActionItem>>(actionsJson,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
             if (_actions.Count != list.Count ||
@@ -362,7 +367,7 @@ public sealed partial class MainWindow : Window
     {
         if (sender is FrameworkElement { Tag: long id } && _token is not null)
         {
-            try { await _http.PostAsync($"http://127.0.0.1:{Port}/devices/{id}/disconnect", null); }
+            try { await _http.PostAsync(ApiUrl($"devices/{id}/disconnect"), null); }
             catch { }
         }
     }
@@ -394,7 +399,9 @@ public sealed partial class MainWindow : Window
 
     private void ShowQr(string token)
     {
-        var payload = $"opendeck://connect?host={LanIp()}&port={Port}&token={token}";
+        // tls_port = server TLS port (defaults to --port + 1) so current
+        // phone apps can pair over wss/https.
+        var payload = $"opendeck://connect?host={LanIp()}&port={Port}&tls_port={Port + 1}&token={token}";
         using var gen = new QRCodeGenerator();
         using var data = gen.CreateQrCode(payload, QRCodeGenerator.ECCLevel.M);
         using var qr = new PngByteQRCode(data);

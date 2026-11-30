@@ -57,6 +57,84 @@ jobs:
         working-directory: server
         run: cargo test
 
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Audit dependencies
+        working-directory: server
+        run: cargo audit
+
+  server-build:
+    name: Server - Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    if: github.event_name != 'pull_request'
+    needs:
+      - server-quality
+      - web-build
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - macos-15-intel
+          - windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: server
+
+      - name: Download web build
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: server-web
+          path: server/web
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+            /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config clang libclang-dev \
+            libpipewire-0.3-dev libspa-0.2-dev libdrm-dev libgbm-dev \
+            libegl-dev libwayland-dev libxkbcommon-dev libxcb1-dev \
+            libxcb-randr0-dev libx11-dev libxrandr-dev
+
+      - name: Build release binary
+        working-directory: server
+        run: cargo build --release
+
+      # Rename to server-open-deck-<target-triple> so artifacts don't collide.
+      - name: Rename binary for release
+        shell: bash
+        working-directory: server
+        run: |
+          case "${{ matrix.os }}" in
+            ubuntu-latest) mv target/release/open-deck-server server-open-deck-x86_64-unknown-linux-gnu ;;
+            macos-latest) mv target/release/open-deck-server server-open-deck-aarch64-apple-darwin ;;
+            macos-15-intel) mv target/release/open-deck-server server-open-deck-x86_64-apple-darwin ;;
+            windows-latest) mv target/release/open-deck-server.exe server-open-deck-x86_64-pc-windows-msvc.exe ;;
+          esac
+
+      - name: Upload server binary
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: server-open-deck-${{ matrix.os }}
+          path: server/server-open-deck-*
+          if-no-files-found: error
+          retention-days: 7
+
   # Lint/format/typecheck the web UI before the expensive Tauri mobile builds.
   web-quality:
     name: Web - Quality
@@ -131,73 +209,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  server-build:
-    name: Server - Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    if: github.event_name != 'pull_request'
-    needs: [server-quality, web-build]
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-          - macos-15-intel
-          - windows-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: server
-
-      - name: Download web build
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: server-web
-          path: server/web
-
-      - name: Install Linux dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
-            /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update
-          sudo apt-get install -y pkg-config clang libclang-dev \
-            libpipewire-0.3-dev libspa-0.2-dev libdrm-dev libgbm-dev \
-            libegl-dev libwayland-dev libxkbcommon-dev libxcb1-dev \
-            libxcb-randr0-dev libx11-dev libxrandr-dev
-
-      - name: Build release binary
-        working-directory: server
-        run: cargo build --release
-
-      # Rename to server-open-deck-<target-triple> so artifacts don't collide.
-      - name: Rename binary for release
-        shell: bash
-        working-directory: server
-        run: |
-          case "${{ matrix.os }}" in
-            ubuntu-latest) mv target/release/open-deck-server server-open-deck-x86_64-unknown-linux-gnu ;;
-            macos-latest) mv target/release/open-deck-server server-open-deck-aarch64-apple-darwin ;;
-            macos-15-intel) mv target/release/open-deck-server server-open-deck-x86_64-apple-darwin ;;
-            windows-latest) mv target/release/open-deck-server.exe server-open-deck-x86_64-pc-windows-msvc.exe ;;
-          esac
-
-      - name: Upload server binary
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: server-open-deck-${{ matrix.os }}
-          path: server/server-open-deck-*
-          if-no-files-found: error
-          retention-days: 7
-
   # Merge the per-OS server binaries into a single `server-open-deck` artifact.
   server-artifacts:
     name: Server - Artifact
@@ -255,7 +266,8 @@ jobs:
 
   desktop-web-build:
     name: Desktop Web - Build (${{ matrix.artifact }})
-    needs: [desktop-web-quality]
+    needs:
+      - desktop-web-quality
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -302,7 +314,7 @@ jobs:
           retention-days: 7
 
   desktop-native-linux:
-    name: Desktop Native - Linux
+    name: Desktop - Native - Linux
     runs-on: ubuntu-latest
 
     steps:
@@ -340,7 +352,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  mobile-android:
+  mobile-native-android:
     name: Mobile - Native - Android
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -370,17 +382,17 @@ jobs:
 
       - name: Prepare APK artifact
         shell: bash
-        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile-android-open-deck.apk
+        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile-native-android-open-deck.apk
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: mobile-android-open-deck
-          path: mobile-android-open-deck.apk
+          name: mobile-native-android-open-deck
+          path: mobile-native-android-open-deck.apk
           if-no-files-found: error
           retention-days: 7
 
-  mobile-ios:
+  mobile-native-ios:
     name: Mobile - Native - iOS
     runs-on: macos-latest
     timeout-minutes: 30
@@ -405,19 +417,20 @@ jobs:
         working-directory: mobile/ios
         run: |
           cd build/Build/Products/Debug-iphonesimulator
-          zip -qry "$GITHUB_WORKSPACE/mobile/ios/mobile-ios-open-deck.app.zip" OpenDeck.app
+          zip -qry "$GITHUB_WORKSPACE/mobile/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
 
       - name: Upload iOS app
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: mobile-ios-open-deck
-          path: mobile/ios/mobile-ios-open-deck.app.zip
+          name: mobile-native-ios-open-deck
+          path: mobile/ios/mobile-native-ios-open-deck.app.zip
           if-no-files-found: error
           retention-days: 7
 
   mobile-web-android:
     name: Mobile - Web - Android
-    needs: [web-quality]
+    needs:
+      - web-quality
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -493,7 +506,8 @@ jobs:
 
   mobile-web-ios:
     name: Mobile - Web - iOS
-    needs: [web-quality]
+    needs:
+      - web-quality
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -544,7 +558,7 @@ jobs:
           retention-days: 7
 
   desktop-native-macos:
-    name: Desktop Native - macOS
+    name: Desktop - Native - macOS
     runs-on: macos-latest
     timeout-minutes: 30
 
@@ -583,7 +597,7 @@ jobs:
           retention-days: 7
 
   desktop-native-windows:
-    name: Desktop Native - Windows
+    name: Desktop - Native - Windows
     runs-on: windows-latest
     timeout-minutes: 30
 
@@ -713,8 +727,8 @@ jobs:
       - desktop-native-linux
       - desktop-native-macos
       - desktop-native-windows
-      - mobile-android
-      - mobile-ios
+      - mobile-native-android
+      - mobile-native-ios
       - mobile-web-android
       - mobile-web-ios
     if: github.ref == 'refs/heads/master'
@@ -753,13 +767,13 @@ jobs:
       - name: Download Android APK
         uses: actions/download-artifact@v8.0.2
         with:
-          name: mobile-android-open-deck
+          name: mobile-native-android-open-deck
           path: dist
 
       - name: Download iOS app
         uses: actions/download-artifact@v8.0.2
         with:
-          name: mobile-ios-open-deck
+          name: mobile-native-ios-open-deck
           path: dist
 
       - name: Download Android Web APK

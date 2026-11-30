@@ -50,7 +50,7 @@ struct ControlsView: View {
     private func poll() async {
         while !Task.isCancelled {
             if model.connected,
-               let api = HostAPI(host: model.host, port: model.port, token: model.token) {
+               let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure) {
                 do {
                     data = try await api.controls()
                     error = nil
@@ -63,7 +63,7 @@ struct ControlsView: View {
     }
 
     private func act(_ control: ControlInfo, action: String, value: Int? = nil) {
-        guard let api = HostAPI(host: model.host, port: model.port, token: model.token) else { return }
+        guard let api = HostAPI(host: model.host, port: model.port, token: model.token, secure: model.secure) else { return }
         Task {
             try? await api.controlAct(id: control.id, action: action, value: value)
         }

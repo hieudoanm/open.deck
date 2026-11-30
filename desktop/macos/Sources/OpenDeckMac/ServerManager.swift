@@ -104,10 +104,12 @@ final class ServerManager: ObservableObject {
     var lanIP: String? { Self.lanIPv4() }
 
     /// QR payload shared with the Windows/Linux companions:
-    /// `opendeck://connect?host=<LAN-IP>&port=<port>&token=<token>`.
+    /// `opendeck://connect?host=<LAN-IP>&port=<port>&tls_port=<port+1>&token=<token>`.
+    /// `tls_port` lets current phone apps offer wss/https (the server's TLS
+    /// port defaults to --port + 1).
     var connectURLString: String? {
         guard let token, let ip = lanIP else { return nil }
-        return "opendeck://connect?host=\(ip)&port=\(port)&token=\(token)"
+        return "opendeck://connect?host=\(ip)&port=\(port)&tls_port=\(port + 1)&token=\(token)"
     }
 
     /// WebSocket URL for manual entry on the phone.
@@ -266,27 +268,26 @@ final class ServerManager: ObservableObject {
         statusTimer = nil
     }
 
-    private func pollStatus() async {
-        guard let url = URL(string: "http://127.0.0.1:\(port)/status") else { return }
-        do {
-            let (data, _) = try await session.data(from: url)
-            if let status = try? JSONDecoder().decode(ServerStatus.self, from: data) {
-                clients = status.clients
-                hostStats = status.stats
-            } else {
-                hostStats = nil
-            }
-        } catch {
-            // Server not up yet or shutting down — ignore.
-            return
-        }
+    /// API URL with the pairing token attached — every endpoint requires it.
+    private func apiURL(_ path: String) -> URL? {
+        var components = URLComponents(string: "http://127.0.0.1:\(port)/\(path)")
+        components?.queryItems = token.map { [URLQueryItem(name: "token", value: $0)] }
+        return components?.url
+    }
 
-        if let url = URL(string: "http://127.0.0.1:\(port)/devices"),
+    private func pollStatus() async {
+        guard let statusURL = apiURL("status"),
+              let (data, _) = try? await session.data(from: statusURL),
+              let status = try? JSONDecoder().decode(ServerStatus.self, from: data) else { return }
+        clients = status.clients
+        hostStats = status.stats
+
+        if let url = apiURL("devices"),
            let (data, _) = try? await session.data(from: url),
            let list = try? JSONDecoder().decode([DeviceInfo].self, from: data) {
             devices = list
         }
-        if let url = URL(string: "http://127.0.0.1:\(port)/actions"),
+        if let url = apiURL("actions"),
            let (data, _) = try? await session.data(from: url),
            let list = try? JSONDecoder().decode([ActionInfo].self, from: data) {
             actions = list
