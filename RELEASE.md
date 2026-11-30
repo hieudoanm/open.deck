@@ -13,49 +13,49 @@ All files are attached to this release. Grab the ones you need:
 
 The companion process that captures the screen and brokers client
 connections. Embed-free single binaries; the web UI is compiled in.
+Source: [`server/`](https://github.com/hieudoanm/open.deck/tree/master/server).
 
-| Platform            | Asset                                                                                                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux x86_64        | [server-open-deck-x86_64-unknown-linux-gnu](https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-unknown-linux-gnu)     |
-| macOS Apple Silicon | [server-open-deck-aarch64-apple-darwin](https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-aarch64-apple-darwin)             |
-| macOS Intel         | [server-open-deck-x86_64-apple-darwin](https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-apple-darwin)               |
-| Windows x86_64      | [server-open-deck-x86_64-pc-windows-msvc.exe](https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-pc-windows-msvc.exe) |
+| Platform            | Asset                                |
+| ------------------- | ------------------------------------ |
+| Linux x86_64        | [linux][dl-server-linux]             |
+| macOS Apple Silicon | [apple-silicon][dl-server-macos-arm] |
+| macOS Intel         | [intel][dl-server-macos-intel]       |
+| Windows x86_64      | [windows][dl-server-windows]         |
 
 #### Native desktop companions
 
 Standalone GUI front-ends that find (or spawn) the server for you —
 pairing QR, status, and remote control without a phone.
 
-| Platform | Asset                                                                                                                                        | Notes                                     |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Linux    | [desktop-native-linux-open-deck](https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-linux-open-deck)             | GTK4/libadwaita binary (`chmod +x` first) |
-| macOS    | [desktop-native-macos-open-deck.dmg](https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-macos-open-deck.dmg)     | Drag `OpenDeckMac.app` to Applications    |
-| Windows  | [desktop-native-windows-open-deck.exe](https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-windows-open-deck.exe) | WinUI 3, x64                              |
+| Platform          | Asset                       | Notes                    |
+| ----------------- | --------------------------- | ------------------------ |
+| Linux (GTK4)      | [binary][dl-desktop-linux]  | `chmod +x` first         |
+| macOS (SwiftUI)   | [dmg][dl-desktop-macos-dmg] | drag app to Applications |
+| Windows (WinUI 3) | [exe][dl-desktop-windows]   | x64                      |
 
 #### Mobile — native clients
 
-| Platform | Asset                                                                                                                                      | Notes                                                           |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Android  | [mobile-native-android-open-deck.apk](https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-native-android-open-deck.apk) | Debug build — enable "install unknown apps" to sideload         |
-| iOS      | [mobile-native-ios-open-deck.app.zip](https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-native-ios-open-deck.app.zip) | Unsigned simulator build — open in Xcode and run on a simulator |
+| Platform | Asset                    | Notes                                     |
+| -------- | ------------------------ | ----------------------------------------- |
+| Android  | [apk][dl-mobile-android] | debug build; allow "install unknown apps" |
+| iOS      | [app.zip][dl-mobile-ios] | unsigned simulator build; run via Xcode   |
 
 #### Mobile — Tauri web clients
 
 Same UI as `mobile/web`, wrapped as installable apps.
 
-| Platform | Asset                                                                                                                                            | Notes                                                 |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Android  | [mobile-web-android-open-deck.apk](https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-web-android-open-deck.apk)             | Tauri shell around the web dashboard                  |
-| iOS      | [mobile-web-ios-open-deck.xcarchive.zip](https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-web-ios-open-deck.xcarchive.zip) | Unsigned xcarchive — open in Xcode to sign and deploy |
+| Platform | Asset                              | Notes                                  |
+| -------- | ---------------------------------- | -------------------------------------- |
+| Android  | [apk][dl-mobile-web-android]       | Tauri shell around the web dashboard   |
+| iOS      | [xcarchive.zip][dl-mobile-web-ios] | unsigned; open in Xcode to sign/deploy |
 
 #### Desktop web console
 
-`desktop/web` — the browser port of the desktop companions — is built per
-platform in CI but shipped as workflow artifacts rather than release assets
-(it's a static `dist/` you can host anywhere). Latest builds:
-[CI artifacts](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml)
-(`desktop-web-linux`, `desktop-web-windows`, `desktop-web-macos-silicon`,
-`desktop-web-macos-intel`).
+[`desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/desktop/web)
+— the browser port of the desktop companions — is built per platform in CI
+but shipped as workflow artifacts rather than release assets (it's a static
+`dist/` you can host anywhere): `desktop-web-{linux,windows,macos-silicon,
+macos-intel}` on the [latest CI run](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml).
 
 ### Quick start
 
@@ -65,7 +65,9 @@ open-deck-server --port 47821
 
 Useful flags: `--bind`, `--fps`, `--quality`, `--max-width`,
 `--token`/`OPENSDECK_TOKEN`, `--tui`, `--tls-port`. TLS is always on for the
-web UI; the self-signed cert is served at `/opendeck-cert.cer`.
+web UI; the self-signed cert is served at `/opendeck-cert.cer`. Full flag
+reference:
+[`server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md).
 
 The server prints a random 24-character pairing token (or use
 `--token`/`OPENSDECK_TOKEN`) plus the WebSocket URL:
@@ -79,17 +81,22 @@ link the desktop apps and server UI show.
 
 ### What's inside
 
-- **Server** (`server/`) — Rust + Axum: screen capture (xcap → JPEG),
-  WebSocket fan-out, input injection (enigo), clipboard history, host
-  controls (wifi/sound/brightness/keyboard layout), ports/apps/process
-  management, workspaces (save/restore window layouts), TLS, optional TUI.
+- **Server** (`server/`) — Rust + Axum: screen capture, WebSocket fan-out,
+  input injection, clipboard history, host controls, ports/apps/process
+  management, workspaces, TLS, optional TUI.
+  [`README`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md) ·
+  [`AGENTS.md`](https://github.com/hieudoanm/open.deck/blob/master/server/AGENTS.md)
 - **Web dashboard** (`mobile/web/`, embedded in the server binary) — React +
   Vite: stream view, system stats, clock suite, world clock, calculator,
   converter, bookmarks, DNS/IP tools, NFC (Android), workspaces.
+  [`mobile/web`](https://github.com/hieudoanm/open.deck/tree/master/mobile/web)
 - **Desktop web console** (`desktop/web/`) — same surface as a desktop web app.
-- **Native companions** — `desktop/linux` (GTK4), `desktop/macos` (SwiftUI),
-  `desktop/windows` (WinUI 3), `mobile/ios` (SwiftUI), `mobile/android`
-  (Kotlin/Compose).
+- **Native companions** — one app per platform, each with its own README:
+  [`desktop/linux`](https://github.com/hieudoanm/open.deck/tree/master/desktop/linux) ·
+  [`desktop/macos`](https://github.com/hieudoanm/open.deck/tree/master/desktop/macos) ·
+  [`desktop/windows`](https://github.com/hieudoanm/open.deck/tree/master/desktop/windows) ·
+  [`mobile/ios`](https://github.com/hieudoanm/open.deck/tree/master/mobile/ios) ·
+  [`mobile/android`](https://github.com/hieudoanm/open.deck/tree/master/mobile/android)
 - **Tauri wrappers** — `mobile/web/src-tauri` produces the installable
   Android/iOS builds above.
 
@@ -97,5 +104,20 @@ link the desktop apps and server UI show.
 
 - [README](https://github.com/hieudoanm/open.deck#readme)
 - [Protocol spec](https://github.com/hieudoanm/open.deck/blob/master/docs/PROTOCOL.md)
+- [Server docs](https://github.com/hieudoanm/open.deck/tree/master/server)
 - [Contributing](https://github.com/hieudoanm/open.deck/blob/master/CONTRIBUTING.md)
 - [Landing site & docs](https://hieudoanm.github.io/open.deck/docs/)
+
+### Download links
+
+[dl-server-linux]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-unknown-linux-gnu
+[dl-server-macos-arm]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-aarch64-apple-darwin
+[dl-server-macos-intel]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-apple-darwin
+[dl-server-windows]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-pc-windows-msvc.exe
+[dl-desktop-linux]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-linux-open-deck
+[dl-desktop-macos-dmg]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-macos-open-deck.dmg
+[dl-desktop-windows]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-windows-open-deck.exe
+[dl-mobile-android]: https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-native-android-open-deck.apk
+[dl-mobile-ios]: https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-native-ios-open-deck.app.zip
+[dl-mobile-web-android]: https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-web-android-open-deck.apk
+[dl-mobile-web-ios]: https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-web-ios-open-deck.xcarchive.zip
