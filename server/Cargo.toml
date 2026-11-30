@@ -20,7 +20,7 @@ tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
 clap = { version = "=4.6.10", features = ["derive", "env"] }
 anyhow = "=1.0.105"
 rand = "=0.10.4"
-sysinfo = "=0.40.4"
+sysinfo = "=0.40.5"
 qrcode = "=0.15.0"
 include_dir = "=0.7.4"
 ratatui = "=0.30.2"
