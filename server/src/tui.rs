@@ -3,26 +3,26 @@
 use std::collections::VecDeque;
 use std::io::{self, Write};
 use std::net::SocketAddr;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use crossterm::{execute, terminal};
+use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
-use ratatui::Terminal;
 use tokio::sync::{broadcast, mpsc};
 use tracing_subscriber::fmt::MakeWriter;
 
 use crate::actions::ActionInfo;
 use crate::capture::{CaptureStats, MonitorInfo};
 use crate::protocol::ServerMessage;
-use crate::{now_unix, AppState};
+use crate::{AppState, now_unix};
 
 const LOG_LIMIT: usize = 200;
 

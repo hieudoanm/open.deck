@@ -322,7 +322,7 @@ pub fn restore(store: &WorkspaceStore, id: &str) -> Result<RestoreResult, String
 #[cfg(target_os = "macos")]
 mod platform {
     use super::*;
-    use serde_json::{json, Value};
+    use serde_json::{Value, json};
 
     struct MacBackend;
 

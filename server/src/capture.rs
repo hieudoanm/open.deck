@@ -1,8 +1,8 @@
 //! Screen capture loop: grabs the primary monitor with xcap, downscales and
 //! JPEG-encodes it, and broadcasts frames to all connected WebSocket clients.
 
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result};

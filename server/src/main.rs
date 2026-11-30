@@ -23,14 +23,14 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result};
 use axum::{
+    Json, Router,
     extract::{
-        ws::{Message, WebSocket, WebSocketUpgrade},
         ConnectInfo, Path as AxumPath, Query, State,
+        ws::{Message, WebSocket, WebSocketUpgrade},
     },
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::{get, post},
-    Json, Router,
 };
 use clap::Parser;
 use futures_util::{SinkExt, StreamExt};
@@ -41,7 +41,7 @@ use tower_http::cors::CorsLayer;
 use tracing::{error, info, warn};
 
 use actions::ActionEngine;
-use capture::{spawn_capture, CaptureConfig, CaptureStats, MonitorInfo};
+use capture::{CaptureConfig, CaptureStats, MonitorInfo, spawn_capture};
 use protocol::{ClientMessage, Frame, ServerMessage};
 
 #[derive(Parser)]
