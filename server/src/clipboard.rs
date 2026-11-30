@@ -54,11 +54,11 @@ impl ClipboardState {
 
     fn push(&mut self, content: String) {
         let is_url = content.starts_with("http://") || content.starts_with("https://");
-        if let Some(front) = self.items.front_mut() {
-            if front.content == content {
-                front.copied_count += 1;
-                return;
-            }
+        if let Some(front) = self.items.front_mut()
+            && front.content == content
+        {
+            front.copied_count += 1;
+            return;
         }
         let entry = ClipboardEntry {
             id: self.next_id,
@@ -97,10 +97,10 @@ pub fn spawn_poller(state: SharedClipboard) {
             let text = tokio::task::spawn_blocking(read_clipboard_text)
                 .await
                 .unwrap_or_default();
-            if let Ok(mut guard) = state.lock() {
-                if let Some(t) = text {
-                    guard.record(t);
-                }
+            if let Ok(mut guard) = state.lock()
+                && let Some(t) = text
+            {
+                guard.record(t);
             }
         }
     });

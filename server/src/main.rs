@@ -1132,19 +1132,18 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
             fps: sender_state.fps,
             max_fps: sender_state.fps,
         };
-        if let Ok(text) = serde_json::to_string(&hello) {
-            if sink.send(Message::Text(text.into())).await.is_err() {
-                return;
-            }
+        if let Ok(text) = serde_json::to_string(&hello)
+            && sink.send(Message::Text(text.into())).await.is_err()
+        {
+            return;
         }
-        if let Ok(Ok(f)) = first {
-            if sink
+        if let Ok(Ok(f)) = first
+            && sink
                 .send(Message::Binary(f.jpeg.to_vec().into()))
                 .await
                 .is_err()
-            {
-                return;
-            }
+        {
+            return;
         }
         loop {
             tokio::select! {
@@ -1169,9 +1168,8 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr
                 stats = stats_rx.recv() => {
                     match stats {
                         Ok(m) => {
-                            if let Ok(text) = serde_json::to_string(&m) {
-                                if sink.send(Message::Text(text.into())).await.is_err() { break; }
-                            }
+                            if let Ok(text) = serde_json::to_string(&m)
+                                && sink.send(Message::Text(text.into())).await.is_err() { break; }
                         }
                         Err(broadcast::error::RecvError::Lagged(_)) => continue,
                         Err(broadcast::error::RecvError::Closed) => {}

@@ -164,12 +164,11 @@ fn parse_key(s: &str) -> Option<Key> {
         "volumedown" => Key::VolumeDown,
         "volumemute" => Key::VolumeMute,
         _ => {
-            if let Some(rest) = lower.strip_prefix('f') {
-                if let Ok(n) = rest.parse::<u32>() {
-                    if (1..=12).contains(&n) {
-                        return Some(f_key(n));
-                    }
-                }
+            if let Some(rest) = lower.strip_prefix('f')
+                && let Ok(n) = rest.parse::<u32>()
+                && (1..=12).contains(&n)
+            {
+                return Some(f_key(n));
             }
             let mut chars = s.chars();
             match (chars.next(), chars.next()) {

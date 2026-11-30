@@ -297,10 +297,10 @@ pub fn dns_lookup(domain: &str, record_type: &str) -> Result<DnsResult> {
                 }
             }
             "cname" => {
-                if let Ok(names) = lookup_names(domain, TYPE_CNAME) {
-                    if let Some(first) = names.first() {
-                        result.cname = first.trim_end_matches('.').to_string();
-                    }
+                if let Ok(names) = lookup_names(domain, TYPE_CNAME)
+                    && let Some(first) = names.first()
+                {
+                    result.cname = first.trim_end_matches('.').to_string();
                 }
             }
             "mx" => {
@@ -338,10 +338,10 @@ fn nameservers() -> Vec<IpAddr> {
     let mut out = Vec::new();
     if let Ok(conf) = std::fs::read_to_string("/etc/resolv.conf") {
         for line in conf.lines() {
-            if let Some(ns) = line.strip_prefix("nameserver") {
-                if let Ok(ip) = ns.trim().parse::<IpAddr>() {
-                    out.push(ip);
-                }
+            if let Some(ns) = line.strip_prefix("nameserver")
+                && let Ok(ip) = ns.trim().parse::<IpAddr>()
+            {
+                out.push(ip);
             }
         }
     }
@@ -950,10 +950,10 @@ pub fn build_port_list(spec: &str) -> Vec<u16> {
     for part in spec.split(',') {
         let part = part.trim();
         if let Some((start, end)) = part.split_once('-') {
-            if let (Ok(start), Ok(end)) = (start.trim().parse::<u16>(), end.trim().parse::<u16>()) {
-                if start <= end {
-                    ports.extend(start..=end);
-                }
+            if let (Ok(start), Ok(end)) = (start.trim().parse::<u16>(), end.trim().parse::<u16>())
+                && start <= end
+            {
+                ports.extend(start..=end);
             }
         } else if let Ok(p) = part.parse::<u16>() {
             ports.push(p);

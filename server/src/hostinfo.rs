@@ -223,10 +223,10 @@ fn fill_process_names(ports: &mut [PortEntry]) {
     };
     sys.refresh_processes(ProcessesToUpdate::All, true);
     for p in ports.iter_mut() {
-        if p.process.is_empty() {
-            if let Some(proc) = sys.process(Pid::from_u32(p.pid)) {
-                p.process = proc.name().to_string_lossy().into_owned();
-            }
+        if p.process.is_empty()
+            && let Some(proc) = sys.process(Pid::from_u32(p.pid))
+        {
+            p.process = proc.name().to_string_lossy().into_owned();
         }
     }
 }
