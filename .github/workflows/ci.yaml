@@ -821,10 +821,25 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist-tauri
-          find tauri -type f \
+          # linuxdeploy-*.AppImage files are bundler tools downloaded into
+          # the bundle dir — never ship them as release assets.
+          find tauri -type f ! -name 'linuxdeploy*' \
             \( -name '*.dmg' -o -name '*.msi' -o -name '*.exe' \
                -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) \
-            -exec cp {} dist-tauri/ \;
+            | while read -r f; do
+              base="$(basename "$f")"
+              case "$base" in
+                *aarch64.dmg)     out="desktop-web-macos-arm64-open-deck.dmg" ;;
+                *_x64.dmg)        out="desktop-web-macos-x64-open-deck.dmg" ;;
+                *_x64_en-US.msi)  out="desktop-web-windows-x64-open-deck.msi" ;;
+                *_x64-setup.exe)  out="desktop-web-windows-x64-open-deck-setup.exe" ;;
+                *_amd64.deb)      out="desktop-web-linux-x64-open-deck.deb" ;;
+                *_amd64.AppImage) out="desktop-web-linux-x64-open-deck.AppImage" ;;
+                *_amd64.rpm)      out="desktop-web-linux-x64-open-deck.rpm" ;;
+                *)                out="$base" ;;
+              esac
+              cp "$f" "dist-tauri/$out"
+            done
           ls -la dist-tauri
 
       - name: Delete existing latest release

@@ -43,9 +43,16 @@ Same UI as `mobile/web`, wrapped as installable apps.
 | Android  | [apk][dl-mobile-web-android]       | Tauri shell around the web dashboard   |
 | iOS      | [xcarchive.zip][dl-mobile-web-ios] | unsigned; open in Xcode to sign/deploy |
 
-#### Desktop web console
+#### Desktop web console — Tauri builds
 
-[`desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/desktop/web) — the browser port of the desktop companions — is built per platform in CI but shipped as workflow artifacts rather than release assets (it's a static `dist/` you can host anywhere): `desktop-web-{linux,windows,macos-silicon,macos-intel}` on the [latest CI run](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml).
+[`desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/desktop/web) — the browser port of the desktop companions, wrapped as installable desktop apps via Tauri. Unsigned builds; the `.app`/`.msi` may need a right-click → Open on first launch.
+
+| Platform            | Asset                                                                                                         | Notes                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| macOS Apple Silicon | [dmg][dl-desktop-web-mac-arm]                                                                                 | drag app to Applications   |
+| macOS Intel         | [dmg][dl-desktop-web-mac-x64]                                                                                 |                            |
+| Windows x86_64      | [msi][dl-desktop-web-win-msi] / [setup.exe][dl-desktop-web-win-exe]                                           |                            |
+| Linux x86_64        | [AppImage][dl-desktop-web-linux-appimage] / [deb][dl-desktop-web-linux-deb] / [rpm][dl-desktop-web-linux-rpm] | AppImage: `chmod +x` first |
 
 ### Quick start
 
@@ -81,7 +88,7 @@ Pair any client with the LAN address and token — or paste the QR/`opendeck://`
 - **Web dashboard** (`mobile/web/`, embedded in the server binary) — React + Vite: stream view, system stats, clock suite, world clock, calculator, converter, bookmarks, DNS/IP tools, NFC (Android), workspaces. [`mobile/web`](https://github.com/hieudoanm/open.deck/tree/master/mobile/web)
 - **Desktop web console** (`desktop/web/`) — same surface as a desktop web app.
 - **Native companions** — one app per platform, each with its own README: [`desktop/linux`](https://github.com/hieudoanm/open.deck/tree/master/desktop/linux) · [`desktop/macos`](https://github.com/hieudoanm/open.deck/tree/master/desktop/macos) · [`desktop/windows`](https://github.com/hieudoanm/open.deck/tree/master/desktop/windows) · [`mobile/ios`](https://github.com/hieudoanm/open.deck/tree/master/mobile/ios) · [`mobile/android`](https://github.com/hieudoanm/open.deck/tree/master/mobile/android)
-- **Tauri wrappers** — `mobile/web/src-tauri` produces the installable Android/iOS builds above.
+- **Tauri wrappers** — `mobile/web/src-tauri` produces the installable Android/iOS builds above; `desktop/web/src-tauri` produces the desktop bundles above.
 
 ### Documentation
 
@@ -104,3 +111,10 @@ Pair any client with the LAN address and token — or paste the QR/`opendeck://`
 [dl-mobile-ios]: https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-native-ios-open-deck.app.zip
 [dl-mobile-web-android]: https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-web-android-open-deck.apk
 [dl-mobile-web-ios]: https://github.com/hieudoanm/open.deck/releases/latest/download/mobile-web-ios-open-deck.xcarchive.zip
+[dl-desktop-web-mac-arm]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-macos-arm64-open-deck.dmg
+[dl-desktop-web-mac-x64]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-macos-x64-open-deck.dmg
+[dl-desktop-web-win-msi]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-windows-x64-open-deck.msi
+[dl-desktop-web-win-exe]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-windows-x64-open-deck-setup.exe
+[dl-desktop-web-linux-appimage]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-x64-open-deck.AppImage
+[dl-desktop-web-linux-deb]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-x64-open-deck.deb
+[dl-desktop-web-linux-rpm]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-x64-open-deck.rpm

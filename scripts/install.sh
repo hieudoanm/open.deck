@@ -6,9 +6,10 @@
 #   1. the `open-deck-server` binary into ~/.local/bin
 #
 # With --android, also downloads the debug APK for sideloading.
+# With --desktop-web, downloads the Tauri desktop console bundle.
 #
 # Usage:
-#   ./scripts/install.sh [--server-only | --android]
+#   ./scripts/install.sh [--server-only | --android | --desktop-web]
 set -euo pipefail
 
 REPO="hieudoanm/open.deck"
@@ -16,14 +17,16 @@ BASE_URL="https://github.com/${REPO}/releases/latest/download"
 
 MODE="all"
 case "${1:-}" in
-    --server-only) MODE="server" ;;
-    --android)     MODE="android" ;;
+    --server-only)  MODE="server" ;;
+    --android)      MODE="android" ;;
+    --desktop-web)  MODE="desktop-web" ;;
     "" ) ;;
-    *) echo "usage: $0 [--server-only | --android]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--server-only | --android | --desktop-web]" >&2; exit 2 ;;
 esac
 
-want_server() { [ "$MODE" = "all" ] || [ "$MODE" = "server" ]; }
-want_android() { [ "$MODE" = "all" ] || [ "$MODE" = "android" ]; }
+want_server()     { [ "$MODE" = "all" ] || [ "$MODE" = "server" ]; }
+want_android()    { [ "$MODE" = "all" ] || [ "$MODE" = "android" ]; }
+want_desktop_web(){ [ "$MODE" = "all" ] || [ "$MODE" = "desktop-web" ]; }
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -83,7 +86,45 @@ install_android() {
     echo "Sideload it onto your phone (adb install ${dest}, or copy + tap to install)."
 }
 
+# ---------- desktop web (Tauri) ----------
+install_desktop_web() {
+    local os arch asset dest
+    os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+    arch="$(uname -m)"
+    case "$arch" in
+        arm64|aarch64) arch="aarch64" ;;
+        x86_64|amd64)  arch="x86_64" ;;
+    esac
+    case "$os/$arch" in
+        darwin/arm64|darwin/aarch64) asset="desktop-web-macos-arm64-open-deck.dmg" ;;
+        darwin/x86_64)               asset="desktop-web-macos-x64-open-deck.dmg" ;;
+        linux/x86_64)                asset="desktop-web-linux-x64-open-deck.AppImage" ;;
+        linux/aarch64)               asset="desktop-web-linux-x64-open-deck.AppImage" ;;
+        mingw*|msys*|cygwin*|windows*)
+            echo "Windows: download desktop-web-windows-x64-open-deck-setup.exe manually" >&2
+            echo "  ${BASE_URL}/desktop-web-windows-x64-open-deck-setup.exe" >&2
+            return 1 ;;
+        *)
+            echo "unsupported platform: $os/$arch" >&2
+            return 1 ;;
+    esac
+
+    dest="$HOME/Downloads/$asset"
+    echo "Downloading ${asset}..."
+    if ! curl -fsSL "${BASE_URL}/${asset}" -o "$dest"; then
+        echo "error: could not download ${BASE_URL}/${asset}" >&2
+        echo "hint: build locally: cd desktop/web && pnpm tauri:build" >&2
+        return 1
+    fi
+    echo "Saved to ${dest}"
+    case "$asset" in
+        *.AppImage) echo "Run it: chmod +x ${dest} && ${dest}" ;;
+        *.dmg)      echo "Open the dmg and drag OpenDeck Desktop to Applications." ;;
+    esac
+}
+
 rc=0
-want_server  && install_server  || true
-want_android && install_android || true
+want_server      && install_server       || true
+want_android     && install_android      || true
+want_desktop_web && install_desktop_web  || true
 exit $rc
