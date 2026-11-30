@@ -1,6 +1,6 @@
 [package]
 name = "opendeck-desktop-web"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2024"
 description = "OpenDeck desktop web console packaged with Tauri"
 license = "MIT"

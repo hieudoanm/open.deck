@@ -19,7 +19,7 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
 
 ## Structure
 
-- `project.yml` — xcodegen spec: bundle id `com.opendeck.app`, sources =
+- `project.yml` — xcodegen spec: bundle id `io.github.hieudoanm.open.deck.app`, sources =
   `OpenDeck/`, Info.plist properties, Swift 5.10, all orientations.
 - `OpenDeck/OpenDeckApp.swift` — `@main`; hosts `DeckPagerView`; backgrounding
   disconnects the session (Android `onStop` parity).

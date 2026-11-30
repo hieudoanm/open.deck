@@ -63,7 +63,7 @@ pnpm lint:check   # eslint
 ## Tauri desktop shell
 
 `src-tauri/` wraps the Vite build in a Tauri v2 desktop app
-(`com.opendeck.desktop`, window 1280×800 min 960×600) — the same
+(`io.github.hieudoanm.open.deck`, window 1280×800 min 960×600) — the same
 `tauri =2.13.0` / `tauri-build =2.8.0` pins as `mobile/web`. It targets
 desktop platforms only (no `gen/apple`/`gen/android`); run
 `pnpm tauri:dev`/`pnpm tauri:build` from this directory. `Cargo.lock` is

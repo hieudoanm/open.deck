@@ -12,7 +12,7 @@ glib = "=0.22.11"
 qrcode = "=0.15.0"
 
 [package.metadata.bundle]
-appid = "dev.opendeck.linux"
+appid = "io.github.hieudoanm.open.deck.linux"
 name = "OpenDeck"
 icon = []
 categories = ["Utility"]

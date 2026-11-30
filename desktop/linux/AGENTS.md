@@ -47,5 +47,5 @@ All code is in `src/main.rs`:
   for `/status` instead of an HTTP client.
 - The QR payload `opendeck://connect?host=…&port=…&token=…` is a contract with
   the desktop/mobile apps — keep it identical across platforms.
-- Keep `Cargo.toml` `[package.metadata.bundle]` (`dev.opendeck.linux`) in sync
+- Keep `Cargo.toml` `[package.metadata.bundle]` (`io.github.hieudoanm.open.deck.linux`) in sync
   if the app id changes.

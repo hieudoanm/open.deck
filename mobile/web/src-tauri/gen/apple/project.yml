@@ -1,6 +1,6 @@
 name: opendeck-web
 options:
-  bundleIdPrefix: com.opendeck.web
+  bundleIdPrefix: io.github.hieudoanm.open.deck
   deploymentTarget:
     iOS: 15.0
 fileGroups: [../../src]
@@ -11,7 +11,7 @@ settingGroups:
   app:
     base:
       PRODUCT_NAME: OpenDeck
-      PRODUCT_BUNDLE_IDENTIFIER: com.opendeck.web
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.hieudoanm.open.deck
 targetTemplates:
   app:
     type: application

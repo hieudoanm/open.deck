@@ -2074,7 +2074,7 @@ fn reload_packages(tx: &std::sync::mpsc::Sender<AppsMsg>, mgr: PkgMgr) {
 
 fn main() -> glib::ExitCode {
     let app = adw::Application::builder()
-        .application_id("dev.opendeck.linux")
+        .application_id("io.github.hieudoanm.open.deck.linux")
         .build();
     app.connect_activate(|app| {
         build_ui(app);

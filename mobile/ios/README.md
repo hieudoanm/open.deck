@@ -27,7 +27,7 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   -configuration Debug CODE_SIGNING_ALLOWED=NO build
 ```
 
-Bundle id: `com.opendeck.app`, deployment target iOS 16.0, all orientations.
+Bundle id: `io.github.hieudoanm.open.deck.app`, deployment target iOS 16.0, all orientations.
 
 ## Usage
 

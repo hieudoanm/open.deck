@@ -1,6 +1,6 @@
 name: OpenDeck
 options:
-  bundleIdPrefix: com.opendeck
+  bundleIdPrefix: io.github.hieudoanm.open.deck
   deploymentTarget: '16.0'
 targets:
   OpenDeck:
@@ -24,12 +24,12 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NFCReaderUsageDescription: OpenDeck uses NFC to read and write tags.
         CFBundleURLTypes:
-          - CFBundleURLName: com.opendeck.app
+          - CFBundleURLName: io.github.hieudoanm.open.deck.app
             CFBundleURLSchemes:
               - opendeck
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.opendeck.app
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.hieudoanm.open.deck.app
         CODE_SIGN_ENTITLEMENTS: OpenDeck/OpenDeck.entitlements
         SWIFT_VERSION: '5.10'
         TARGETED_DEVICE_FAMILY: '1,2'
@@ -43,7 +43,7 @@ targets:
       - target: OpenDeck
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.opendeck.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.hieudoanm.open.deck.app.tests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: '$(BUILT_PRODUCTS_DIR)/OpenDeck.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OpenDeck'
         BUNDLE_LOADER: '$(TEST_HOST)'

@@ -19,7 +19,7 @@ cd mobile/android
 ./gradlew lint testDebugUnitTest
 ```
 
-Application id: `com.opendeck.app`, minSdk 26, targetSdk 35.
+Application id: `io.github.hieudoanm.open.deck.app`, minSdk 26, targetSdk 35.
 
 ## Usage
 

@@ -1,6 +1,6 @@
 name: OpenDeckMac
 options:
-  bundleIdPrefix: dev.opendeck
+  bundleIdPrefix: io.github.hieudoanm.open.deck
   deploymentTarget: '14.0'
 targets:
   OpenDeckMac:
@@ -17,7 +17,7 @@ targets:
         LSMinimumSystemVersion: '14.0'
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.opendeck.macos
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.hieudoanm.open.deck.macos
         SWIFT_VERSION: '5.10'
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_HARDENED_RUNTIME: YES

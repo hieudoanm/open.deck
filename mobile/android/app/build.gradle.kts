@@ -4,12 +4,12 @@ plugins {
 }
 
 android {
-    namespace = "com.opendeck.app"
+    namespace = "io.github.hieudoanm.open.deck.app"
     compileSdk = 37
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "com.opendeck.app"
+        applicationId = "io.github.hieudoanm.open.deck.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

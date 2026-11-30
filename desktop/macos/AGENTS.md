@@ -30,7 +30,7 @@ ObservableObject` launches the binary with CLI flags, scrapes the
   - `QRCodeView.swift` — CoreImage `CIQRCodeGenerator` → `NSImage`.
   - `Models.swift` — `ServerStatus` Decodable for `/status`.
 - `project.yml` + `OpenDeckMac/` — xcodegen variant (bundle id
-  `dev.opendeck.macos`, sources `OpenDeckMac/`). Both trees share the same
+  `io.github.hieudoanm.open.deck.macos`, sources `OpenDeckMac/`). Both trees share the same
   sources; the QR payload is `opendeck://connect?host=…&port=…&token=…`
   (LAN IP via `getifaddrs`, en0 preferred).
 - `OpenDeckMac.xcodeproj/` — generated; never hand-edit.
