@@ -149,10 +149,10 @@ fn read_clipboard_text() -> Option<String> {
         vec!["xclip", "-selection", "clipboard", "-o"],
         vec!["wl-paste", "-n"],
     ] {
-        if let Ok(out) = std::process::Command::new(cmd[0]).args(&cmd[1..]).output() {
-            if out.status.success() {
-                return Some(String::from_utf8_lossy(&out.stdout).into_owned());
-            }
+        if let Ok(out) = std::process::Command::new(cmd[0]).args(&cmd[1..]).output()
+            && out.status.success()
+        {
+            return Some(String::from_utf8_lossy(&out.stdout).into_owned());
         }
     }
     None

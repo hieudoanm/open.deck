@@ -515,31 +515,29 @@ fn kbd_next() -> Result<(), String> {
 #[cfg(target_os = "linux")]
 fn brightness_control() -> ControlInfo {
     // brightnessctl: "device,percent" per line; use the first device.
-    if let Ok(out) = sh("brightnessctl", &["-m"]) {
-        if let Some(line) = out.lines().next() {
-            if let Some((_, pct)) = line.rsplit_once(',') {
-                if let Ok(v) = pct.trim().parse::<i64>() {
-                    return ControlInfo {
-                        id: "brightness".into(),
-                        label: "Brightness".into(),
-                        kind: "level".into(),
-                        supported: true,
-                        on: None,
-                        value: Some(v.clamp(0, 100)),
-                        detail: None,
-                    };
-                }
-            }
-        }
+    if let Ok(out) = sh("brightnessctl", &["-m"])
+        && let Some(line) = out.lines().next()
+        && let Some((_, pct)) = line.rsplit_once(',')
+        && let Ok(v) = pct.trim().parse::<i64>()
+    {
+        return ControlInfo {
+            id: "brightness".into(),
+            label: "Brightness".into(),
+            kind: "level".into(),
+            supported: true,
+            on: None,
+            value: Some(v.clamp(0, 100)),
+            detail: None,
+        };
     }
     // xrandr fallback: brightest "Brightness:" value across outputs.
     if let Ok(out) = sh("xrandr", &["--verbose", "--current"]) {
         let mut best: Option<f64> = None;
         for line in out.lines() {
-            if let Some(rest) = line.trim().strip_prefix("Brightness:") {
-                if let Ok(v) = rest.trim().parse::<f64>() {
-                    best = Some(best.map_or(v, |b| b.max(v)));
-                }
+            if let Some(rest) = line.trim().strip_prefix("Brightness:")
+                && let Ok(v) = rest.trim().parse::<f64>()
+            {
+                best = Some(best.map_or(v, |b| b.max(v)));
             }
         }
         if let Some(v) = best {
