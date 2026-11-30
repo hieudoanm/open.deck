@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@plugin "daisyui";
+@plugin "daisyui/theme" {
+  name: "opendeck";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #0b0d10;
+  --color-base-200: #14181f;
+  --color-base-300: #1c222b;
+  --color-base-content: #eef1f5;
+  --color-primary: #4f8cff;
+  --color-primary-content: #ffffff;
+  --color-secondary: #1c222b;
+  --color-accent: #4f8cff;
+  --color-neutral: #2a313c;
+  --color-info: #4f8cff;
+  --color-success: #34c77b;
+  --color-error: #ff5d5d;
+  --color-warning: #f5a524;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+}
+
+@theme {
+  --color-muted: #8a93a3;
+}
