@@ -18,7 +18,7 @@ events — all over a single WebSocket on your local network.
 
 | Component          | What it is                                                                              |
 | ------------------ | --------------------------------------------------------------------------------------- |
-| `open-deck-server` | Rust server (`server/`) — screen capture + WS stream + input injection                  |
+| `open-deck-server` | Rust server (`crates/open-deck-server/`) — screen capture + WS stream + input injection |
 | Android app        | Kotlin app (`packages/apps/mobile/android`) — the phone client                          |
 | iOS app            | SwiftUI app (`packages/apps/mobile/ios`) — the phone client                             |
 | macOS app          | SwiftUI companion (`packages/apps/desktop/macos`) — runs the server, shows a pairing QR |
@@ -28,14 +28,14 @@ events — all over a single WebSocket on your local network.
 
 ## Interfaces
 
-| Interface   | What it is                                                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| Phone app   | Live desktop view + touch/keyboard input                                                                         |
-| Desktop app | Companion app with QR pairing                                                                                    |
-| Web console | Browser or Tauri build of `packages/apps/desktop/web` — remote desktop + server admin over the same API          |
-| Server CLI  | `open-deck-server` with `--port`, `--fps`, `--quality`, …                                                        |
-| Protocol    | Documented WebSocket + JSON ([PROTOCOL.md](https://github.com/hieudoanm/open.deck/blob/master/server/README.md)) |
-| REST API    | Token-gated JSON endpoints — [reference](api-reference/endpoints.md)                                             |
+| Interface   | What it is                                                                                                                        |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Phone app   | Live desktop view + touch/keyboard input                                                                                          |
+| Desktop app | Companion app with QR pairing                                                                                                     |
+| Web console | Browser or Tauri build of `packages/apps/desktop/web` — remote desktop + server admin over the same API                           |
+| Server CLI  | `open-deck-server` with `--port`, `--fps`, `--quality`, …                                                                         |
+| Protocol    | Documented WebSocket + JSON ([PROTOCOL.md](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md)) |
+| REST API    | Token-gated JSON endpoints — [reference](api-reference/endpoints.md)                                                              |
 
 ## Platforms
 

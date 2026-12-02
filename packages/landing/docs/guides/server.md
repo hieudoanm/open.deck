@@ -1,8 +1,8 @@
 # Server
 
-`open-deck-server` is the Rust binary in `server/`. It captures your primary
-monitor, streams JPEG frames to connected phones, and injects the input it
-receives back into your session.
+`open-deck-server` is the Rust binary in `crates/open-deck-server/`. It captures
+your primary monitor, streams JPEG frames to connected phones, and injects the
+input it receives back into your session.
 
 ## Flags
 

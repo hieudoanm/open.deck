@@ -5,8 +5,8 @@
 - **Video frames** — JPEG binary WebSocket frames; fps/quality set by
   server flags.
 - **Control messages** — JSON text frames: input events (touch, mouse,
-  keyboard, text) and session/control ops; schema in `server/README.md`
-  and `server/src/protocol.rs`.
+  keyboard, text) and session/control ops; schema in `crates/open-deck-server/README.md`
+  and `crates/open-deck-core/src/protocol.rs`.
 - **Pairing links** — may carry `tls_port=` to select secure transport.
 - **Server config** — CLI flags: `--fps`, `--quality`, `--token`,
   `--tls-only`, bind address/port.

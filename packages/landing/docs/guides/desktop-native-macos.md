@@ -8,8 +8,8 @@ Requires macOS 14+.
 
 - macOS 14 or later
 - Swift 5.10 toolchain (Xcode or Command Line Tools)
-- The `open-deck-server` binary — built from `server/` in this repo, on `PATH`,
-  next to the app, or pointed to with `OPENSDECK_SERVER`
+- The `open-deck-server` binary — built from `crates/open-deck-server/` in this
+  repo, on `PATH`, next to the app, or pointed to with `OPENSDECK_SERVER`
 
 ## Build & run
 
@@ -47,11 +47,11 @@ The window has four areas:
 
 ### First run
 
-1. Build the server once (`cd server && cargo build --release`) or set
-   `OPENSDECK_SERVER=/path/to/open-deck-server`.
+1. Build the server once (`cargo build --release -p open-deck-server` from repo
+   root) or set `OPENSDECK_SERVER=/path/to/open-deck-server`.
 2. Launch the app. `ServerLocator` searches `$OPENSDECK_SERVER` → the app bundle
    directory → `PATH` → walks up 6 directories looking for
-   `server/target/{release,debug}/open-deck-server`.
+   `target/{release,debug}/open-deck-server`.
 3. Press **Start** (or the equivalent control). `ServerManager` spawns the
    binary with `--port/--fps/--quality/--max-width/--token`, scrapes the
    `Pairing token`/`Monitor`/`WebSocket URL` banner lines, and starts polling
@@ -71,7 +71,7 @@ The window has four areas:
 ## Troubleshooting
 
 - _"Server binary not found"_ — check `OPENSDECK_SERVER`, or build
-  `open-deck-server` into `server/target/release/` inside the repo.
+  `open-deck-server` into `target/release/` inside the repo.
 - _Phone can't connect_ — both devices must share a subnet; the QR embeds the
   Mac's LAN IP (`en0` preferred), which can be wrong behind VPNs or with
   multiple interfaces — type the address manually then.

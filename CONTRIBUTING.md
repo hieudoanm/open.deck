@@ -12,16 +12,16 @@ explicit design discussion.
 
 ## Repository layout
 
-- `server/` — Rust companion server (`open-deck-server`): screen capture,
+- `crates/open-deck-server/` — Rust companion server (`open-deck-server`): screen capture,
   JPEG-over-WebSocket streaming, and input injection.
-- `mobile/android/` — Kotlin + Jetpack Compose Android client.
-- `mobile/ios/` — SwiftUI iOS client.
-- `desktop/linux/` — GTK4/libadwaita companion that manages the server and
+- `packages/apps/mobile/android/` — Kotlin + Jetpack Compose Android client.
+- `packages/apps/mobile/ios/` — SwiftUI iOS client.
+- `packages/apps/desktop/linux/` — GTK4/libadwaita companion that manages the server and
   shows QR pairing.
-- `desktop/macos/` — SwiftUI companion for macOS.
-- `desktop/windows/` — WinUI 3 companion for Windows.
+- `packages/apps/desktop/macos/` — SwiftUI companion for macOS.
+- `packages/apps/desktop/windows/` — WinUI 3 companion for Windows.
 - `packages/landing/` — Next.js static site for the project docs and downloads.
-- `server/README.md` — normative wire protocol.
+- `crates/open-deck-server/README.md` — normative wire protocol.
 
 ## Setup
 
@@ -33,23 +33,22 @@ pnpm install
 
 Component prerequisites:
 
-- Rust stable for `server/` and `desktop/linux/`.
-- JDK 17+ and the Android SDK for `mobile/android/`.
-- Xcode 16+ for `mobile/ios/` and `desktop/macos/`.
-- .NET 8 SDK on Windows for `desktop/windows/`.
-- GTK4/libadwaita development packages for `desktop/linux/` on Linux.
+- Rust stable for `crates/open-deck-server/` and `packages/apps/desktop/linux/`.
+- JDK 17+ and the Android SDK for `packages/apps/mobile/android/`.
+- Xcode 16+ for `packages/apps/mobile/ios/` and `packages/apps/desktop/macos/`.
+- .NET 8 SDK on Windows for `packages/apps/desktop/windows/`.
+- GTK4/libadwaita development packages for `packages/apps/desktop/linux/` on Linux.
 
 ## Checks
 
 Run the checks for every component you touch:
 
 ```bash
-# Rust server
-cd server
+# Rust workspace (crates/)
 cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
-cargo test
-cargo build --release
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build --release -p open-deck-server
 
 # Landing site
 pnpm --filter @opendeck/landing typecheck
@@ -57,35 +56,35 @@ pnpm --filter @opendeck/landing lint
 pnpm --filter @opendeck/landing build
 
 # Android
-cd mobile/android
+cd packages/apps/mobile/android
 ./gradlew lint testDebugUnitTest assembleDebug
 
 # iOS
-cd mobile/ios
+cd packages/apps/mobile/ios
 xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   -destination 'generic/platform=iOS Simulator' \
   -configuration Debug CODE_SIGNING_ALLOWED=NO build
 
 # macOS companion
-cd desktop/macos
+cd packages/apps/desktop/macos
 xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac \
   -configuration Debug CODE_SIGNING_ALLOWED=NO build
 
 # Linux companion (Linux only)
-cd desktop/linux
+cd packages/apps/desktop/linux
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo check
 
 # Windows companion (Windows only)
-cd desktop/windows
+cd packages/apps/desktop/windows
 dotnet build OpenDeckWinUI/OpenDeckWinUI.csproj -c Release
 ```
 
 ## Conventions
 
-- Keep the wire protocol stable: update `server/README.md` and
-  `server/src/protocol.rs` together, and keep clients compatible.
+- Keep the wire protocol stable: update `crates/open-deck-server/README.md` and
+  `crates/open-deck-core/src/protocol.rs` together, and keep clients compatible.
 - Screen frames are JPEG binary WebSocket frames; control messages are JSON
   text frames. `mouse_move` coordinates are absolute desktop pixels.
 - Treat pairing tokens like passwords. Never log, commit, screenshot, or embed

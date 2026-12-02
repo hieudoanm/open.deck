@@ -3,11 +3,11 @@
 #   make dev      run open-deck-server locally (debug build)
 #   make dev-rel  run open-deck-server locally (release build)
 #   make dev-web  server + web dashboard dev servers together
-#   make build    cargo build --release in server/
-#   make test     cargo test in server/
-#   make lint     cargo fmt --check + clippy in server/
+#   make build    cargo build --release -p open-deck-server
+#   make test     cargo test --workspace
+#   make lint     cargo fmt --check + clippy --workspace
 #
-#   make web      build the web UI (mobile/web) and copy dist/ into server/web
+#   make web      build the web UI (packages/apps/mobile/web) and copy dist/ into crates/open-deck-server/web
 #
 # Server flags: --port (default 47821), --fps, --quality, --max-width,
 # --bind, --token, --actions, --tls-port (HTTPS, default port+1 — always on,
@@ -19,27 +19,27 @@ PORT ?= 47821
 .PHONY: dev dev-rel dev-web build test lint web
 
 dev: ## Start the companion server locally (debug)
-	cd server && cargo run -- --port $(PORT)
+	cargo run -p open-deck-server -- --port $(PORT)
 
 dev-rel: ## Start the companion server locally (release)
-	cd server && cargo run --release -- --port $(PORT)
+	cargo run --release -p open-deck-server -- --port $(PORT)
 
 dev-web: ## Server + web dashboard together (fixed dev token)
-	(cd server && cargo run -- --port $(PORT) --token dev) & \
+	(cargo run -p open-deck-server -- --port $(PORT) --token dev) & \
 	trap 'kill %1' INT TERM EXIT; \
 	VITE_TOKEN=dev pnpm --filter @opendeck/web dev
 
 build: ## Release-build the server
-	cd server && cargo build --release
+	cargo build --release -p open-deck-server
 
-test: ## Run server tests
-	cd server && cargo test
+test: ## Run workspace tests (open-deck-core + open-deck-server)
+	cargo test --workspace
 
-lint: ## Format check + clippy for the server
-	cd server && cargo fmt --all -- --check
-	cd server && cargo clippy --all-targets -- -D warnings
+lint: ## Format check + clippy for the workspace
+	cargo fmt --all -- --check
+	cargo clippy --workspace --all-targets -- -D warnings
 
-web: ## Build mobile/web (Vite) and copy dist/ into server/web
+web: ## Build packages/apps/mobile/web (Vite) and copy dist/ into crates/open-deck-server/web
 	pnpm install
 	pnpm --filter @opendeck/web build
-	rm -rf server/web && cp -r mobile/web/dist server/web
+	rm -rf crates/open-deck-server/web && cp -r packages/apps/mobile/web/dist crates/open-deck-server/web

@@ -8,7 +8,7 @@ All files are attached to this release. Grab the ones you need:
 
 #### Server — `open-deck-server`
 
-The companion process that captures the screen and brokers client connections. Embed-free single binaries; the web UI is compiled in. Source: [`server/`](https://github.com/hieudoanm/open.deck/tree/master/server).
+The companion process that captures the screen and brokers client connections. Embed-free single binaries; the web UI is compiled in. Source: [`crates/open-deck-server/`](https://github.com/hieudoanm/open.deck/tree/master/crates/open-deck-server).
 
 | Platform            | Asset                                |
 | ------------------- | ------------------------------------ |
@@ -36,7 +36,7 @@ Standalone GUI front-ends that find (or spawn) the server for you — pairing QR
 
 #### Mobile — Tauri web clients
 
-Same UI as `mobile/web`, wrapped as installable apps.
+Same UI as `packages/apps/mobile/web`, wrapped as installable apps.
 
 | Platform | Asset                              | Notes                                  |
 | -------- | ---------------------------------- | -------------------------------------- |
@@ -45,7 +45,7 @@ Same UI as `mobile/web`, wrapped as installable apps.
 
 #### Desktop web console — Tauri builds
 
-[`desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/desktop/web) — the browser port of the desktop companions, wrapped as installable desktop apps via Tauri. Unsigned builds; the `.app`/`.msi` may need a right-click → Open on first launch.
+[`packages/apps/desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/web) — the browser port of the desktop companions, wrapped as installable desktop apps via Tauri. Unsigned builds; the `.app`/`.msi` may need a right-click → Open on first launch.
 
 | Platform            | Asset                                                                                                         | Notes                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------- |
@@ -72,7 +72,7 @@ Useful flags — each on its own line:
 - `--tui` — interactive terminal UI instead of the startup banner.
 - `--tls-only` — disable the plaintext `ws://` listener (clients use `wss://`).
 
-TLS is always on for the web UI; the self-signed cert is served at `/opendeck-cert.cer`. Full flag reference: [`server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md).
+TLS is always on for the web UI; the self-signed cert is served at `/opendeck-cert.cer`. Full flag reference: [`crates/open-deck-server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md).
 
 The server prints a pairing token plus the WebSocket URL:
 
@@ -84,17 +84,17 @@ Pair any client with the LAN address and token — or paste the QR/`opendeck://`
 
 ### What's inside
 
-- **Server** (`server/`) — Rust + Axum: screen capture, WebSocket fan-out, input injection, clipboard history, host controls, ports/apps/process management, workspaces, TLS, optional TUI. [`README`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md) · [`AGENTS.md`](https://github.com/hieudoanm/open.deck/blob/master/server/AGENTS.md)
-- **Web dashboard** (`mobile/web/`, embedded in the server binary) — React + Vite: stream view, system stats, clock suite, world clock, calculator, converter, bookmarks, DNS/IP tools, NFC (Android), workspaces. [`mobile/web`](https://github.com/hieudoanm/open.deck/tree/master/mobile/web)
-- **Desktop web console** (`desktop/web/`) — same surface as a desktop web app.
-- **Native companions** — one app per platform, each with its own README: [`desktop/linux`](https://github.com/hieudoanm/open.deck/tree/master/desktop/linux) · [`desktop/macos`](https://github.com/hieudoanm/open.deck/tree/master/desktop/macos) · [`desktop/windows`](https://github.com/hieudoanm/open.deck/tree/master/desktop/windows) · [`mobile/ios`](https://github.com/hieudoanm/open.deck/tree/master/mobile/ios) · [`mobile/android`](https://github.com/hieudoanm/open.deck/tree/master/mobile/android)
-- **Tauri wrappers** — `mobile/web/src-tauri` produces the installable Android/iOS builds above; `desktop/web/src-tauri` produces the desktop bundles above.
+- **Server** (`crates/open-deck-server/`) — Rust + Axum: screen capture, WebSocket fan-out, input injection, clipboard history, host controls, ports/apps/process management, workspaces, TLS, optional TUI. [`README`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md) · [`AGENTS.md`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/AGENTS.md)
+- **Web dashboard** (`packages/apps/mobile/web/`, embedded in the server binary) — React + Vite: stream view, system stats, clock suite, world clock, calculator, converter, bookmarks, DNS/IP tools, NFC (Android), workspaces. [`packages/apps/mobile/web`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/web)
+- **Desktop web console** (`packages/apps/desktop/web/`) — same surface as a desktop web app.
+- **Native companions** — one app per platform, each with its own README: [`packages/apps/desktop/linux`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/linux) · [`packages/apps/desktop/macos`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/macos) · [`packages/apps/desktop/windows`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/windows) · [`packages/apps/mobile/ios`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/ios) · [`packages/apps/mobile/android`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/android)
+- **Tauri wrappers** — `packages/apps/mobile/web/src-tauri` produces the installable Android/iOS builds above; `packages/apps/desktop/web/src-tauri` produces the desktop bundles above.
 
 ### Documentation
 
 - [README](https://github.com/hieudoanm/open.deck#readme)
-- [Protocol spec](https://github.com/hieudoanm/open.deck/blob/master/server/README.md#protocol)
-- [Server docs](https://github.com/hieudoanm/open.deck/tree/master/server)
+- [Protocol spec](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md#protocol)
+- [Server docs](https://github.com/hieudoanm/open.deck/tree/master/crates/open-deck-server)
 - [Contributing](https://github.com/hieudoanm/open.deck/blob/master/CONTRIBUTING.md)
 - [Landing site & docs](https://hieudoanm.github.io/open.deck/docs/)
 

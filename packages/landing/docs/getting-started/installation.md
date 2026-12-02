@@ -16,7 +16,7 @@ cargo build --release
 ./target/release/open-deck-server --help
 ```
 
-The binary lands at `server/target/release/open-deck-server`.
+The binary lands at `target/release/open-deck-server`.
 
 ## Build the phone app
 

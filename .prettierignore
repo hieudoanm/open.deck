@@ -14,5 +14,5 @@ build/
 **/build/
 *.tsbuildinfo
 .tracers/
-desktop/**/.build/
+packages/apps/desktop/**/.build/
 server/web/

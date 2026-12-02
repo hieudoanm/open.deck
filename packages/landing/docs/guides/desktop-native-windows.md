@@ -9,7 +9,7 @@ code, and reports status. .NET 8, unpackaged (`WindowsPackageType=None`).
 - Windows 10 1809+ (targets `net8.0-windows10.0.19041.0`, min 17763)
 - .NET 8 SDK
 - `open-deck-server.exe` — next to the app, on `PATH`, or in the repo's
-  `server/target/release/` layout
+  `target/release/` layout
 
 ## Build
 
@@ -44,9 +44,9 @@ x64 and ARM64.
 
 ### First run
 
-1. Build the server (`cd server && cargo build --release`) or place
-   `open-deck-server.exe` where `FindServerBinary()` looks: the app's own
-   directory → the repo's `server/target/release/` layout → `PATH`.
+1. Build the server (`cargo build --release -p open-deck-server` from repo root)
+   or place `open-deck-server.exe` where `FindServerBinary()` looks: the app's
+   own directory → the repo's `target/release/` layout → `PATH`.
 2. Optionally set a custom token and port.
 3. Click **Start**. The app redirects the server's stdout, parses the
    `Pairing token` banner line, and shows token + QR.

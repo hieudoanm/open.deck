@@ -198,10 +198,7 @@ const Home: FC = () => (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="mockup-code">
             <pre data-prefix="$">
-              <code>cd server</code>
-            </pre>
-            <pre data-prefix="$">
-              <code>cargo build --release</code>
+              <code>cargo build --release -p open-deck-server</code>
             </pre>
             <pre data-prefix="$">
               <code>./target/release/open-deck-server</code>

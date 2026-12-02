@@ -6,7 +6,7 @@ Delivery roadmap
 > This document is the product-strategy source. The normative implementation set
 > is [`00`–`12`](#normative-documents). Where this document and the numbered
 > documents disagree on implementation detail, the numbered documents govern.
-> The wire protocol spec lives in `server/README.md`.
+> The wire protocol spec lives in `crates/open-deck-server/README.md`.
 
 ## Normative documents
 
@@ -19,7 +19,7 @@ Delivery roadmap
 | 04  | [`04-architecture.md`](04-architecture.md)               | Server/client boundaries, protocol, app surfaces   |
 | 05  | [`05-data-model.md`](05-data-model.md)                   | Protocol messages, pairing, frame/control channels |
 | 06  | [`06-api-specification.md`](06-api-specification.md)     | WebSocket protocol, CLI flags, app surfaces        |
-| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Mobile/desktop/web UX, landing site                |
+| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Mobile/packages/apps/desktop/web UX, landing site  |
 | 08  | [`08-tech-stack.md`](08-tech-stack.md)                   | Allowed technologies and dependency policy         |
 | 09  | [`09-testing-strategy.md`](09-testing-strategy.md)       | Test layers, fixtures, acceptance criteria         |
 | 10  | [`10-implementation-plan.md`](10-implementation-plan.md) | Phased delivery plan                               |
@@ -68,24 +68,24 @@ See [`01-requirements.md`](01-requirements.md).
 
 ## 6. Application surface
 
-| Surface                             | Purpose                                  |
-| ----------------------------------- | ---------------------------------------- |
-| `server/`                           | Rust companion server + embedded web UI  |
-| `mobile/web/`                       | React+Vite client (Tauri-wrapped mobile) |
-| `mobile/{ios,android}`              | Native mobile apps                       |
-| `desktop/{macos,linux,windows,web}` | Native + web companions                  |
-| `packages/landing`                  | Next.js site → GitHub Pages              |
-| `assets/`                           | Branding/demo sources                    |
+| Surface                                           | Purpose                                  |
+| ------------------------------------------------- | ---------------------------------------- |
+| `crates/open-deck-server/`                        | Rust companion server + embedded web UI  |
+| `packages/apps/mobile/web/`                       | React+Vite client (Tauri-wrapped mobile) |
+| `packages/apps/mobile/{ios,android}`              | Native mobile apps                       |
+| `packages/apps/desktop/{macos,linux,windows,web}` | Native + web companions                  |
+| `packages/landing`                                | Next.js site → GitHub Pages              |
+| `assets/`                                         | Branding/demo sources                    |
 
 ## 7. Technical architecture
 
-See [`04-architecture.md`](04-architecture.md) and `server/README.md`
+See [`04-architecture.md`](04-architecture.md) and `crates/open-deck-server/README.md`
 (protocol spec).
 
 ## 8. Current implementation status
 
 Server, web client, mobile apps, desktop companions, and landing all
-present; wire protocol versioned in `server/src/protocol.rs`.
+present; wire protocol versioned in `crates/open-deck-core/src/protocol.rs`.
 
 ## 9. Non-functional requirements
 

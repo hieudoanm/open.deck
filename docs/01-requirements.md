@@ -11,7 +11,7 @@
 - **FR-4** Clients connect via `ws://<host>:<port>/ws?token=<token>`;
   pairing links may carry `tls_port=` for wss/https secure mode;
   `--tls-only` disables plaintext.
-- **FR-5** Web client (`mobile/web`) wrapped by Tauri for iOS/Android;
+- **FR-5** Web client (`packages/apps/mobile/web`) wrapped by Tauri for iOS/Android;
   native iOS (SwiftUI) and Android (Kotlin/Compose) apps.
 - **FR-6** Desktop companions: macOS SwiftUI, Linux GTK4, Windows WinUI 3,
   web/Tauri console — manage server lifecycle.
@@ -25,5 +25,5 @@
 - **NFR-2** Low-latency streaming target over LAN.
 - **NFR-3** Server: `cargo fmt`/`clippy -D warnings`/`test` clean; web UI:
   `pnpm build` clean.
-- **NFR-4** Wire protocol is specified in `server/README.md`;
-  `server/src/protocol.rs` mirrors it — update both together.
+- **NFR-4** Wire protocol is specified in `crates/open-deck-server/README.md`;
+  `crates/open-deck-core/src/protocol.rs` mirrors it — update both together.

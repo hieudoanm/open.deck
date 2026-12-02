@@ -3,9 +3,9 @@
 ## Build & verify
 
 ```bash
-cd server && cargo build
-cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && cargo test
-cd mobile/web && pnpm install && pnpm build   # then: make web (copies dist → server/web)
+cargo build --workspace
+cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
+cd packages/apps/mobile/web && pnpm install && pnpm build   # then: make web (copies dist → crates/open-deck-server/web)
 pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build
 ```
 
@@ -24,7 +24,7 @@ companions). Clients connect `ws://<host>:<port>/ws?token=<token>`.
 
 ## Debugging
 
-- Protocol issues: compare `server/README.md` with `protocol.rs`.
+- Protocol issues: compare `crates/open-deck-server/README.md` with `protocol.rs`.
 - Client won't connect: verify token, host/port, and `tls_port=` links
   for secure mode.
 - Input not registering: check `enigo` permissions on the host OS.

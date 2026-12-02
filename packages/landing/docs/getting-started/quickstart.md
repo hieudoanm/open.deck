@@ -5,8 +5,7 @@ Get a phone showing your desktop and accepting input in three steps.
 ## 1. Start the server
 
 ```sh
-cd server
-cargo run --release -- --port 47821
+cargo run --release -p open-deck-server -- --port 47821   # from repo root
 ```
 
 On startup the server prints a pairing token and the address to give your phone:

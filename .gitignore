@@ -30,12 +30,12 @@ test-results/
 *.jks
 
 # Desktop / .NET / Swift build outputs
-desktop/**/build/
-desktop/**/dist/
-desktop/**/target/
-desktop/**/.next/
-desktop/**/out/
-desktop/**/.build/
+packages/apps/desktop/**/build/
+packages/apps/desktop/**/dist/
+packages/apps/desktop/**/target/
+packages/apps/desktop/**/.next/
+packages/apps/desktop/**/out/
+packages/apps/desktop/**/.build/
 bin/
 obj/
 *.user

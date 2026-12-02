@@ -57,7 +57,7 @@ install_server() {
     echo "Downloading ${asset}..."
     if ! curl -fsSL "${BASE_URL}/${asset}" -o "$TMP_DIR/open-deck-server"; then
         echo "error: could not download ${BASE_URL}/${asset}" >&2
-        echo "hint: no prebuilt release yet — build locally: cd server && cargo build --release" >&2
+        echo "hint: no prebuilt release yet — build locally: cargo build --release -p open-deck-server (from repo root)" >&2
         return 1
     fi
 
@@ -79,7 +79,7 @@ install_android() {
     mkdir -p "$HOME/Downloads"
     if ! curl -fsSL "${BASE_URL}/mobile-android-open-deck.apk" -o "$dest"; then
         echo "error: could not download ${BASE_URL}/mobile-android-open-deck.apk" >&2
-        echo "hint: build locally: cd mobile/android && ./gradlew assembleDebug" >&2
+        echo "hint: build locally: cd packages/apps/mobile/android && ./gradlew assembleDebug" >&2
         return 1
     fi
     echo "APK saved to ${dest}"
@@ -113,7 +113,7 @@ install_desktop_web() {
     echo "Downloading ${asset}..."
     if ! curl -fsSL "${BASE_URL}/${asset}" -o "$dest"; then
         echo "error: could not download ${BASE_URL}/${asset}" >&2
-        echo "hint: build locally: cd desktop/web && pnpm tauri:build" >&2
+        echo "hint: build locally: cd packages/apps/desktop/web && pnpm tauri:build" >&2
         return 1
     fi
     echo "Saved to ${dest}"

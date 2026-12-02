@@ -4,7 +4,7 @@ Delivered phases:
 
 1. **Server** — Axum WS endpoint, xcap capture, enigo input, token auth,
    embedded web UI.
-2. **Web client** — React+Vite remote UI (`mobile/web`).
+2. **Web client** — React+Vite remote UI (`packages/apps/mobile/web`).
 3. **Mobile** — Tauri-wrapped web UI + native iOS/Android apps.
 4. **Desktop companions** — macOS/Linux/Windows/web lifecycle managers.
 5. **Site** — landing → GitHub Pages.

@@ -8,7 +8,7 @@ via `tls_port=`).
 - **Video:** JPEG binary frames, server→client.
 - **Control:** JSON text frames both directions — input events
   (touch/mouse/keyboard/text) client→server; session/control ops.
-- **Spec:** `server/README.md` is normative; `server/src/protocol.rs`
+- **Spec:** `crates/open-deck-server/README.md` is normative; `crates/open-deck-core/src/protocol.rs`
   mirrors it — update both together.
 
 ## Server CLI
@@ -18,6 +18,6 @@ via `tls_port=`).
 
 ## Client surfaces
 
-- `mobile/web` — Vite React app (also Tauri-wrapped).
-- Native apps: `mobile/ios` (SwiftUI), `mobile/android` (Kotlin/Compose).
-- Desktop companions: `desktop/{macos,linux,windows,web}`.
+- `packages/apps/mobile/web` — Vite React app (also Tauri-wrapped).
+- Native apps: `packages/apps/mobile/ios` (SwiftUI), `packages/apps/mobile/android` (Kotlin/Compose).
+- Desktop companions: `packages/apps/desktop/{macos,linux,windows,web}`.

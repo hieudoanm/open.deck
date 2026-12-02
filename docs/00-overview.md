@@ -8,8 +8,8 @@ Product vision and scope for `open.deck`.
   back.
 - **Why it exists:** repurpose spare phones as secondary displays without
   cloud services, accounts, or subscriptions.
-- **Surfaces:** `server/` (Rust + embedded web), `mobile/web` (React+Vite,
-  Tauri-wrapped for iOS/Android), `mobile/{ios,android}` native apps,
-  `desktop/{macos,linux,windows,web}` companions, `packages/landing`.
+- **Surfaces:** `crates/open-deck-server/` (Rust + embedded web), `packages/apps/mobile/web` (React+Vite,
+  Tauri-wrapped for iOS/Android), `packages/apps/mobile/{ios,android}` native apps,
+  `packages/apps/desktop/{macos,linux,windows,web}` companions, `packages/landing`.
 - **Scope boundary:** local-first — no cloud relay, telemetry, accounts,
   or remote API; pairing tokens are the only auth.

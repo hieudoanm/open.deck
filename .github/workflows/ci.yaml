@@ -33,7 +33,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: server
+          workspaces: .
 
       - name: Install Linux dependencies
         run: |
@@ -46,16 +46,13 @@ jobs:
             libxcb-randr0-dev libx11-dev libxrandr-dev
 
       - name: Rust fmt
-        working-directory: server
         run: cargo fmt --all -- --check
 
       - name: Rust clippy
-        working-directory: server
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Run Rust tests
-        working-directory: server
-        run: cargo test
+        run: cargo test --workspace
 
       - name: Install cargo-audit
         uses: taiki-e/install-action@v2.90.12
@@ -63,7 +60,6 @@ jobs:
           tool: cargo-audit
 
       - name: Audit dependencies
-        working-directory: server
         run: cargo audit
 
   server-build:
@@ -92,13 +88,13 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: server
+          workspaces: .
 
       - name: Download web build
         uses: actions/download-artifact@v8.0.2
         with:
           name: server-web
-          path: server/web
+          path: crates/open-deck-server/web
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
@@ -112,13 +108,11 @@ jobs:
             libxcb-randr0-dev libx11-dev libxrandr-dev
 
       - name: Build release binary
-        working-directory: server
-        run: cargo build --release
+        run: cargo build --release -p open-deck-server
 
       # Rename to server-open-deck-<target-triple> so artifacts don't collide.
       - name: Rename binary for release
         shell: bash
-        working-directory: server
         run: |
           case "${{ matrix.os }}" in
             ubuntu-latest) mv target/release/open-deck-server server-open-deck-x86_64-unknown-linux-gnu ;;
@@ -131,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: server-open-deck-${{ matrix.os }}
-          path: server/server-open-deck-*
+          path: server-open-deck-*
           if-no-files-found: error
           retention-days: 7
 
@@ -168,8 +162,8 @@ jobs:
       - name: Build web UI
         run: pnpm --filter @opendeck/web build
 
-  # Build the web dashboard (mobile/web) and stage it as server/web so the
-  # server binaries embed the latest UI via include_dir.
+  # Build the web dashboard (packages/apps/mobile/web) and stage it as
+  # crates/open-deck-server/web so the server binaries embed the latest UI via include_dir.
   web-build:
     name: Web - Build
     runs-on: ubuntu-latest
@@ -198,14 +192,14 @@ jobs:
 
       - name: Stage build output for the server
         run: |
-          rm -rf server/web
-          cp -r mobile/web/dist server/web
+          rm -rf crates/open-deck-server/web
+          cp -r packages/apps/mobile/web/dist crates/open-deck-server/web
 
       - name: Upload web build
         uses: actions/upload-artifact@v7.0.2
         with:
           name: server-web
-          path: server/web
+          path: crates/open-deck-server/web
           if-no-files-found: error
           retention-days: 7
 
@@ -308,7 +302,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: desktop/web/src-tauri
+          workspaces: packages/apps/desktop/web/src-tauri
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
@@ -323,14 +317,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri bundle
-        working-directory: desktop/web
+        working-directory: packages/apps/desktop/web
         run: pnpm exec tauri build
 
       - name: Upload Tauri bundle
         uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: desktop/web/src-tauri/target/release/bundle
+          path: packages/apps/desktop/web/src-tauri/target/release/bundle
           if-no-files-found: error
           retention-days: 7
 
@@ -355,21 +349,21 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: desktop/linux
+          workspaces: packages/apps/desktop/linux
 
       - name: Build Linux companion
-        working-directory: desktop/linux
+        working-directory: packages/apps/desktop/linux
         run: cargo build --release
 
       - name: Rename binary for release
-        working-directory: desktop/linux
+        working-directory: packages/apps/desktop/linux
         run: cp target/release/opendeck-linux desktop-native-linux-open-deck
 
       - name: Upload Linux companion
         uses: actions/upload-artifact@v7.0.2
         with:
           name: desktop-native-linux-open-deck
-          path: desktop/linux/desktop-native-linux-open-deck
+          path: packages/apps/desktop/linux/desktop-native-linux-open-deck
           if-no-files-found: error
           retention-days: 7
 
@@ -394,16 +388,16 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile/android/**/*.gradle*', 'mobile/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/apps/mobile/android/**/*.gradle*', 'packages/apps/mobile/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: ${{ runner.os }}-gradle-
 
       - name: Build debug APK
-        working-directory: mobile/android
+        working-directory: packages/apps/mobile/android
         run: ./gradlew assembleDebug --no-daemon --console=plain
 
       - name: Prepare APK artifact
         shell: bash
-        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile-native-android-open-deck.apk
+        run: cp packages/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile-native-android-open-deck.apk
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7.0.2
@@ -426,25 +420,25 @@ jobs:
         run: brew install xcodegen
 
       - name: Build iOS app
-        working-directory: mobile/ios
+        working-directory: packages/apps/mobile/ios
         run: |
           xcodegen generate
           xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug build CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath "$GITHUB_WORKSPACE/mobile/ios/build"
+            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/mobile/ios/build"
 
       - name: Package iOS app
-        working-directory: mobile/ios
+        working-directory: packages/apps/mobile/ios
         run: |
           cd build/Build/Products/Debug-iphonesimulator
-          zip -qry "$GITHUB_WORKSPACE/mobile/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
+          zip -qry "$GITHUB_WORKSPACE/packages/apps/mobile/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
 
       - name: Upload iOS app
         uses: actions/upload-artifact@v7.0.2
         with:
           name: mobile-native-ios-open-deck
-          path: mobile/ios/mobile-native-ios-open-deck.app.zip
+          path: packages/apps/mobile/ios/mobile-native-ios-open-deck.app.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -495,25 +489,25 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: mobile/web/src-tauri
+          workspaces: packages/apps/mobile/web/src-tauri
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Init Android project
-        working-directory: mobile/web
+        working-directory: packages/apps/mobile/web
         run: |
           pnpm exec tauri android init --ci
           pnpm tauri:android:orient
 
       - name: Build debug APK
-        working-directory: mobile/web
+        working-directory: packages/apps/mobile/web
         run: pnpm exec tauri android build --ci --debug --apk --target aarch64
 
       - name: Stage APK
         shell: bash
         run: |
-          APK="$(find mobile/web/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+          APK="$(find packages/apps/mobile/web/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
           test -n "$APK"
           cp "$APK" mobile-web-android-open-deck.apk
 
@@ -556,18 +550,18 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: mobile/web/src-tauri
+          workspaces: packages/apps/mobile/web/src-tauri
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build iOS archive
-        working-directory: mobile/web
+        working-directory: packages/apps/mobile/web
         run: pnpm exec tauri ios build --ci --debug --no-sign --archive-only
 
       - name: Package iOS archive
         run: |
-          cd mobile/web/src-tauri/gen/apple/build
+          cd packages/apps/mobile/web/src-tauri/gen/apple/build
           zip -qry "$GITHUB_WORKSPACE/mobile-web-ios-open-deck.xcarchive.zip" opendeck-web_iOS.xcarchive
 
       - name: Upload iOS archive
@@ -591,29 +585,29 @@ jobs:
         run: brew install xcodegen
 
       - name: Build macOS companion
-        working-directory: desktop/macos
+        working-directory: packages/apps/desktop/macos
         run: |
           xcodegen generate
           xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac \
             -configuration Debug build CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath "$GITHUB_WORKSPACE/desktop/macos/build"
+            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/desktop/macos/build"
 
       - name: Package macOS companion
-        working-directory: desktop/macos
+        working-directory: packages/apps/desktop/macos
         run: |
           APP="build/Build/Products/Debug/OpenDeckMac.app"
           STAGE="$(mktemp -d)"
           cp -R "$APP" "$STAGE/"
           ln -s /Applications "$STAGE/Applications"
           hdiutil create -volname OpenDeck -srcfolder "$STAGE" -ov -format UDZO \
-            "$GITHUB_WORKSPACE/desktop/macos/desktop-native-macos-open-deck.dmg"
+            "$GITHUB_WORKSPACE/packages/apps/desktop/macos/desktop-native-macos-open-deck.dmg"
           rm -rf "$STAGE"
 
       - name: Upload macOS companion
         uses: actions/upload-artifact@v7.0.2
         with:
           name: desktop-native-macos-open-deck
-          path: desktop/macos/desktop-native-macos-open-deck.dmg
+          path: packages/apps/desktop/macos/desktop-native-macos-open-deck.dmg
           if-no-files-found: error
           retention-days: 7
 
@@ -635,7 +629,7 @@ jobs:
           dotnet-version: 11.0.100
 
       - name: Restore NuGet packages
-        run: dotnet restore desktop/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
+        run: dotnet restore packages/apps/desktop/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
 
       - name: Build WinUI 3 app
         shell: pwsh
@@ -653,12 +647,12 @@ jobs:
           $msbuild = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $msbuild) { throw "Visual Studio MSBuild.exe not found" }
           Write-Host "Using $msbuild"
-          & $msbuild "desktop\windows\OpenDeckWinUI\OpenDeckWinUI.csproj" /p:Configuration=Release /p:Platform=x64 /v:m /nologo
+          & $msbuild "packages\apps\desktop\windows\OpenDeckWinUI\OpenDeckWinUI.csproj" /p:Configuration=Release /p:Platform=x64 /v:m /nologo
 
       - name: Rename executable for release
         shell: bash
         run: |
-          EXE="$(find desktop/windows/OpenDeckWinUI/bin -name OpenDeckWinUI.exe | head -n 1)"
+          EXE="$(find packages/apps/desktop/windows/OpenDeckWinUI/bin -name OpenDeckWinUI.exe | head -n 1)"
           cp "$EXE" desktop-native-windows-open-deck.exe
 
       - name: Upload Windows companion

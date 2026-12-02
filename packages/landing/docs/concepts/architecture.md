@@ -15,7 +15,7 @@ OpenDeck is two processes talking over one WebSocket:
       └─────────────────────────────────────────────────────────────┘
 ```
 
-## Server side (`server/`)
+## Server side (`crates/open-deck-server/`)
 
 A single Rust binary, `open-deck-server`, built on axum + tokio:
 

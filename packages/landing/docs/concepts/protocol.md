@@ -16,7 +16,7 @@ context — see [TLS](../guides/tls.md). The token also works as the
 - **Control:** JSON text frames in both directions.
 
 The full normative description lives in the repository:
-[`server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/server/README.md).
+[`crates/open-deck-server/README.md`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md).
 
 ## Server → client
 

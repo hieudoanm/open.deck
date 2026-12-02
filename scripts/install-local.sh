@@ -33,9 +33,9 @@ install_server() {
     fi
 
     echo "Building open-deck-server (release)..."
-    cargo build --release --manifest-path "$REPO_ROOT/server/Cargo.toml"
+    cargo build --release --manifest-path "$REPO_ROOT/crates/open-deck-server/Cargo.toml"
 
-    local bin="$REPO_ROOT/server/target/release/open-deck-server"
+    local bin="$REPO_ROOT/target/release/open-deck-server"
     if [[ ! -x "$bin" ]]; then
         echo "error: build finished but $bin is missing" >&2
         exit 1
@@ -60,7 +60,7 @@ install_server() {
 
 # ---------- android ----------
 install_android() {
-    local gradlew="$REPO_ROOT/mobile/android/gradlew"
+    local gradlew="$REPO_ROOT/packages/apps/mobile/android/gradlew"
     if [[ ! -x "$gradlew" ]]; then
         echo "error: $gradlew not found or not executable" >&2
         exit 1
@@ -71,9 +71,9 @@ install_android() {
     fi
 
     echo "Building OpenDeck Android APK (debug)..."
-    (cd "$REPO_ROOT/mobile/android" && ./gradlew assembleDebug)
+    (cd "$REPO_ROOT/packages/apps/mobile/android" && ./gradlew assembleDebug)
 
-    local apk="$REPO_ROOT/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+    local apk="$REPO_ROOT/packages/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
     if [[ ! -f "$apk" ]]; then
         echo "error: build finished but $apk is missing" >&2
         exit 1

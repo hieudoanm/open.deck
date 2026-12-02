@@ -55,25 +55,24 @@ render a QR code for quick phone setup.
 
 ## Repository layout
 
-| Path                | Component                                           | Stack                                     |
-| ------------------- | --------------------------------------------------- | ----------------------------------------- |
-| `server/`           | Companion server (screen capture + input injection) | Rust, Axum, WebSocket, xcap, enigo        |
-| `mobile/web/`       | Web client (Vite) wrapped by Tauri for iOS/Android  | TypeScript, Vite, Tauri                   |
-| `mobile/android/`   | Android client (native)                             | Kotlin, Jetpack Compose, OkHttp WebSocket |
-| `mobile/ios/`       | iOS client (native)                                 | Swift, SwiftUI, URLSessionWebSocketTask   |
-| `desktop/linux/`    | Linux companion (server manager + QR)               | Rust, GTK4, libadwaita                    |
-| `desktop/macos/`    | macOS companion (server manager + QR)               | Swift, SwiftUI                            |
-| `desktop/windows/`  | Windows companion (server manager + QR)             | C#, WinUI 3 (Fluent)                      |
-| `packages/landing/` | Project site, docs, and downloads                   | Next.js static export                     |
-| `server/README.md`  | Wire protocol specification                         | —                                         |
+| Path                                | Component                                           | Stack                                     |
+| ----------------------------------- | --------------------------------------------------- | ----------------------------------------- |
+| `crates/open-deck-server/`          | Companion server (screen capture + input injection) | Rust, Axum, WebSocket, xcap, enigo        |
+| `packages/apps/mobile/web/`         | Web client (Vite) wrapped by Tauri for iOS/Android  | TypeScript, Vite, Tauri                   |
+| `packages/apps/mobile/android/`     | Android client (native)                             | Kotlin, Jetpack Compose, OkHttp WebSocket |
+| `packages/apps/mobile/ios/`         | iOS client (native)                                 | Swift, SwiftUI, URLSessionWebSocketTask   |
+| `packages/apps/desktop/linux/`      | Linux companion (server manager + QR)               | Rust, GTK4, libadwaita                    |
+| `packages/apps/desktop/macos/`      | macOS companion (server manager + QR)               | Swift, SwiftUI                            |
+| `packages/apps/desktop/windows/`    | Windows companion (server manager + QR)             | C#, WinUI 3 (Fluent)                      |
+| `packages/landing/`                 | Project site, docs, and downloads                   | Next.js static export                     |
+| `crates/open-deck-server/README.md` | Wire protocol specification                         | —                                         |
 
 ## Quick start
 
 ### 1. Run the server on your PC
 
 ```bash
-cd server
-cargo build --release
+cargo build --release -p open-deck-server   # from repo root
 ./target/release/open-deck-server            # prints a pairing token
 ./target/release/open-deck-server --port 47821 --fps 20 --quality 80
 ./target/release/open-deck-server --token MYTOKEN   # or OPENSDECK_TOKEN env
@@ -91,29 +90,29 @@ Note: the server needs OS permissions to work fully:
 
 ### 2. Connect a phone
 
-- **Android**: open `mobile/android` in Android Studio, run on your old phone
+- **Android**: open `packages/apps/mobile/android` in Android Studio, run on your old phone
   (same Wi-Fi). Enter the PC's LAN IP, port (`47821`), and pairing token.
-- **iOS**: `cd mobile/ios && xcodegen generate`, open `OpenDeck.xcodeproj`,
+- **iOS**: `cd packages/apps/mobile/ios && xcodegen generate`, open `OpenDeck.xcodeproj`,
   run on device/simulator. Same connection fields.
-- **Web/Tauri**: `cd mobile/web && pnpm install && pnpm tauri:android:dev` or
+- **Web/Tauri**: `cd packages/apps/mobile/web && pnpm install && pnpm tauri:android:dev` or
   `pnpm tauri:ios:dev` builds the Vite web client into a Tauri shell;
   `pnpm build` produces the web bundle that `make web` embeds into the
-  server binary (`server/web/`).
+  server binary (`crates/open-deck-server/web/`).
 
 ### 3. Desktop companions (optional)
 
 Each desktop app manages the server lifecycle for you:
 
-- **Linux**: `cd desktop/linux && cargo build --release` (needs GTK4 +
+- **Linux**: `cd packages/apps/desktop/linux && cargo build --release` (needs GTK4 +
   libadwaita dev packages). Expects `open-deck-server` on `PATH`.
-- **macOS**: `cd desktop/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
+- **macOS**: `cd packages/apps/desktop/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
   Put the `open-deck-server` binary in the app bundle Resources or on `PATH`.
-- **Windows**: open `desktop/windows/OpenDeckWinUI.sln` in Visual Studio 2022
+- **Windows**: open `packages/apps/desktop/windows/OpenDeckWinUI.sln` in Visual Studio 2022
   (Windows 11 SDK required). Place `open-deck-server.exe` next to the exe or on `PATH`.
 
 ## Protocol
 
-See [`server/README.md`](server/README.md). Summary: one WebSocket per client;
+See [`crates/open-deck-server/README.md`](crates/open-deck-server/README.md). Summary: one WebSocket per client;
 server → client binary JPEG frames + JSON hello/pong; client → server JSON
 mouse/keyboard/text messages.
 
@@ -123,12 +122,12 @@ The project site and hosted docs live at
 ## Development
 
 ```bash
-# server
-cd server && cargo build && cargo test
+# server (Cargo workspace: crates/open-deck-core + crates/open-deck-server)
+cargo build -p open-deck-server && cargo test --workspace
 
 # web client + embedded server bundle (from repo root)
-make web   # mobile/web vite build -> server/web/ (embedded via include_dir)
-# edit mobile/web/src, never the built files in server/web/
+make web   # packages/apps/mobile/web vite build -> crates/open-deck-server/web/ (embedded via include_dir)
+# edit packages/apps/mobile/web/src, never the built files in crates/open-deck-server/web/
 
 # landing site
 pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build
@@ -136,8 +135,8 @@ pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing b
 
 Clients connect to `ws://<host>:<port>/ws?token=<token>`; pairing links may
 carry `tls_port=` for `wss://` secure mode, and `--tls-only` disables plaintext
-entirely. The wire protocol is specified in [`server/README.md`](server/README.md)
-and mirrored by `server/src/protocol.rs` — update both together.
+entirely. The wire protocol is specified in [`crates/open-deck-server/README.md`](crates/open-deck-server/README.md)
+and mirrored by `crates/open-deck-core/src/protocol.rs` — update both together.
 
 ## Contributing
 

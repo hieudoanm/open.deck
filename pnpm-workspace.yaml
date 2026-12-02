@@ -1,6 +1,4 @@
 packages:
-  - 'mobile/**'
-  - 'desktop/web'
   - 'packages/**'
   - '!packages/**/out/**'
   - '!packages/**/.next/**'

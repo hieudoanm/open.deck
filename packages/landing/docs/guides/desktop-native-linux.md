@@ -44,11 +44,11 @@ The window is a single adwaita page with three sections:
 
 ### First run
 
-1. Build `open-deck-server` once (`cd server && cargo build --release`) or point
-   the app at an existing binary (see below).
+1. Build `open-deck-server` once (`cargo build --release -p open-deck-server`
+   from repo root) or point the app at an existing binary (see below).
 2. Launch `opendeck-linux`. It searches for `open-deck-server` in this order:
    `$OPENSDECK_SERVER` → the app's own directory → `PATH` → the repo's
-   `server/target/{release,debug}/` layout (walks up 6 directories).
+   `target/{release,debug}/` layout (walks up 6 directories).
 3. Click **Start server**. The app scrapes the `Pairing token` and `Monitor`
    lines from the server's stdout and shows them in the Pairing section.
 4. Scan the QR code with the phone app (camera scan, or write the same URI to an
@@ -65,7 +65,7 @@ The window is a single adwaita page with three sections:
 ## Troubleshooting
 
 - _Server won't start / "binary not found"_ — set `OPENSDECK_SERVER` to the
-  absolute path of `open-deck-server`, or build it under `server/target/`.
+  absolute path of `open-deck-server`, or build it under `target/`.
 - _QR doesn't pair_ — the phone must be on the same LAN; the QR embeds the PC's
   primary IPv4 (UDP-connect trick), so a VPN or multiple interfaces can pick the
   wrong address. Enter the host manually in that case.
