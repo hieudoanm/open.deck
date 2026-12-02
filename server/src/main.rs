@@ -2,19 +2,20 @@
 //! and injects their input back into the OS.
 
 mod actions;
-mod auth;
 mod capture;
 mod clipboard;
 mod controls;
 mod hostinfo;
 mod input;
 mod netinfo;
-mod protocol;
 mod stats;
 mod tls;
-mod tokens;
 mod tui;
 mod workspaces;
+
+// The wire protocol, token store, and pure auth helpers live in the library
+// target so integration tests can exercise them; the binary re-uses them.
+pub(crate) use open_deck_server::{auth, protocol, tokens};
 
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
@@ -30,7 +31,7 @@ use axum::{
         ConnectInfo, Path as AxumPath, Query, Request, State,
         ws::{Message, WebSocket, WebSocketUpgrade},
     },
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
@@ -59,9 +60,64 @@ async fn security_headers(req: Request, next: axum::middleware::Next) -> Respons
     res
 }
 
+/// Auth middleware: rejects unauthenticated API requests before they reach
+/// a handler. CORS preflights (`OPTIONS`) pass through untouched.
+///
+/// `view`-scoped tokens may only reach the WebSocket stream and
+/// `GET /status`; every other API path gets 403.
+async fn auth_gate(
+    State(state): State<Arc<AppState>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    Query(params): Query<HashMap<String, String>>,
+    headers: HeaderMap,
+    req: Request,
+    next: axum::middleware::Next,
+) -> Response {
+    if req.method() == axum::http::Method::OPTIONS || !auth::is_protected_path(req.uri().path()) {
+        return next.run(req).await;
+    }
+    let ip = addr.ip();
+    if state.auth.is_throttled(ip) {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            "too many failed auth attempts, retry later",
+        )
+            .into_response();
+    }
+    let provided = params
+        .get("token")
+        .cloned()
+        .or_else(|| {
+            headers
+                .get("x-opendeck-token")
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string)
+        })
+        .unwrap_or_default();
+    match state.tokens.find(&provided) {
+        Some(auth) => {
+            state.auth.clear(ip);
+            if auth.scope == tokens::Scope::View
+                && !auth::view_allowed(req.method(), req.uri().path())
+            {
+                return (
+                    StatusCode::FORBIDDEN,
+                    "view-only token: this endpoint requires full access",
+                )
+                    .into_response();
+            }
+            next.run(req).await
+        }
+        None => {
+            state.auth.record_failure(ip);
+            (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response()
+        }
+    }
+}
+
 use actions::ActionEngine;
 use capture::{CaptureConfig, CaptureStats, MonitorInfo, spawn_capture};
-use protocol::{ClientMessage, Frame, ServerMessage};
+use open_deck_server::protocol::{ClientMessage, Frame, ServerMessage};
 
 /// Client → server WS messages are small JSON control frames; cap both the
 /// assembled message and individual frames so a token holder can't exhaust
@@ -362,7 +418,7 @@ async fn main() -> Result<()> {
         .layer(axum::middleware::from_fn(security_headers))
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
-            auth::gate,
+            auth_gate,
         ))
         .layer(
             CorsLayer::new()

@@ -10,18 +10,11 @@
 //! slides forward.
 
 use std::collections::HashMap;
-use std::net::{IpAddr, SocketAddr};
+use std::net::IpAddr;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use axum::{
-    extract::{ConnectInfo, Query, Request, State},
-    http::{HeaderMap, Method, StatusCode},
-    middleware::Next,
-    response::{IntoResponse, Response},
-};
-
-use crate::AppState;
+use axum::http::Method;
 
 /// Consecutive failures allowed per IP inside `WINDOW` before throttling.
 const MAX_FAILURES: u32 = 10;
@@ -93,64 +86,9 @@ impl AuthGate {
     }
 }
 
-/// Auth middleware: rejects unauthenticated API requests before they reach
-/// a handler. CORS preflights (`OPTIONS`) pass through untouched.
-///
-/// `view`-scoped tokens may only reach the WebSocket stream and
-/// `GET /status`; every other API path gets 403.
-pub async fn gate(
-    State(state): State<std::sync::Arc<AppState>>,
-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    Query(params): Query<HashMap<String, String>>,
-    headers: HeaderMap,
-    req: Request,
-    next: Next,
-) -> Response {
-    if req.method() == Method::OPTIONS || !is_protected_path(req.uri().path()) {
-        return next.run(req).await;
-    }
-    let ip = addr.ip();
-    if state.auth.is_throttled(ip) {
-        return (
-            StatusCode::TOO_MANY_REQUESTS,
-            "too many failed auth attempts, retry later",
-        )
-            .into_response();
-    }
-    let provided = params
-        .get("token")
-        .cloned()
-        .or_else(|| {
-            headers
-                .get("x-opendeck-token")
-                .and_then(|v| v.to_str().ok())
-                .map(str::to_string)
-        })
-        .unwrap_or_default();
-    match state.tokens.find(&provided) {
-        Some(auth) => {
-            state.auth.clear(ip);
-            if auth.scope == crate::tokens::Scope::View
-                && !view_allowed(req.method(), req.uri().path())
-            {
-                return (
-                    StatusCode::FORBIDDEN,
-                    "view-only token: this endpoint requires full access",
-                )
-                    .into_response();
-            }
-            next.run(req).await
-        }
-        None => {
-            state.auth.record_failure(ip);
-            (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response()
-        }
-    }
-}
-
 /// Endpoints a `view`-scoped token may reach: the screen stream itself and
 /// the lightweight status poll. Everything else needs `full`.
-fn view_allowed(method: &Method, path: &str) -> bool {
+pub fn view_allowed(method: &Method, path: &str) -> bool {
     method == Method::GET && matches!(path, "/ws" | "/status")
 }
 
