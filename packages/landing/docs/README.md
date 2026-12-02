@@ -16,15 +16,15 @@ events — all over a single WebSocket on your local network.
 
 ## Components
 
-| Component          | What it is                                                                |
-| ------------------ | ------------------------------------------------------------------------- |
-| `open-deck-server` | Rust server (`server/`) — screen capture + WS stream + input injection    |
-| Android app        | Kotlin app (`mobile/android`) — the phone client                          |
-| iOS app            | SwiftUI app (`mobile/ios`) — the phone client                             |
-| macOS app          | SwiftUI companion (`desktop/macos`) — runs the server, shows a pairing QR |
-| Linux app          | GTK4/libadwaita companion (`desktop/linux`)                               |
-| Windows app        | WinUI companion (`desktop/windows`)                                       |
-| Desktop web        | Browser/Tauri console (`desktop/web`) — stream, pairing QR, server admin  |
+| Component          | What it is                                                                              |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `open-deck-server` | Rust server (`server/`) — screen capture + WS stream + input injection                  |
+| Android app        | Kotlin app (`packages/apps/mobile/android`) — the phone client                          |
+| iOS app            | SwiftUI app (`packages/apps/mobile/ios`) — the phone client                             |
+| macOS app          | SwiftUI companion (`packages/apps/desktop/macos`) — runs the server, shows a pairing QR |
+| Linux app          | GTK4/libadwaita companion (`packages/apps/desktop/linux`)                               |
+| Windows app        | WinUI companion (`packages/apps/desktop/windows`)                                       |
+| Desktop web        | Browser/Tauri console (`packages/apps/desktop/web`) — stream, pairing QR, server admin  |
 
 ## Interfaces
 
@@ -32,7 +32,7 @@ events — all over a single WebSocket on your local network.
 | ----------- | ---------------------------------------------------------------------------------------------------------------- |
 | Phone app   | Live desktop view + touch/keyboard input                                                                         |
 | Desktop app | Companion app with QR pairing                                                                                    |
-| Web console | Browser or Tauri build of `desktop/web` — remote desktop + server admin over the same API                        |
+| Web console | Browser or Tauri build of `packages/apps/desktop/web` — remote desktop + server admin over the same API          |
 | Server CLI  | `open-deck-server` with `--port`, `--fps`, `--quality`, …                                                        |
 | Protocol    | Documented WebSocket + JSON ([PROTOCOL.md](https://github.com/hieudoanm/open.deck/blob/master/server/README.md)) |
 | REST API    | Token-gated JSON endpoints — [reference](api-reference/endpoints.md)                                             |

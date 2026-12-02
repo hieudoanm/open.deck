@@ -1,7 +1,7 @@
 # Mobile app — iOS
 
-The iOS client (`mobile/ios`, SwiftUI, deployment target iOS 16) shows the live
-desktop stream and turns touches and keys into input events for
+The iOS client (`packages/apps/mobile/ios`, SwiftUI, deployment target iOS 16)
+shows the live desktop stream and turns touches and keys into input events for
 `open-deck-server`.
 
 ## Requirements
@@ -16,7 +16,7 @@ desktop stream and turns touches and keys into input events for
 The Xcode project is generated — `project.yml` is the source of truth:
 
 ```sh
-cd mobile/ios
+cd packages/apps/mobile/ios
 xcodegen generate
 xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   -destination 'generic/platform=iOS Simulator' \

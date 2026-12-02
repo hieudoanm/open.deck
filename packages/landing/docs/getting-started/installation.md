@@ -23,14 +23,14 @@ The binary lands at `server/target/release/open-deck-server`.
 **Android**
 
 ```sh
-cd mobile/android
+cd packages/apps/mobile/android
 ./gradlew installDebug
 ```
 
 **iOS**
 
 ```sh
-cd mobile/ios
+cd packages/apps/mobile/ios
 xcodegen generate
 open OpenDeck.xcodeproj
 ```
@@ -42,40 +42,41 @@ Then build and run the `OpenDeck` scheme on a device or simulator.
 **macOS**
 
 ```sh
-cd desktop/macos
+cd packages/apps/desktop/macos
 swift run OpenDeckMac
 ```
 
 **Linux** (GTK4 + libadwaita dev packages required)
 
 ```sh
-cd desktop/linux
+cd packages/apps/desktop/linux
 cargo build --release
 ```
 
 **Windows**
 
 ```sh
-cd desktop/windows
+cd packages/apps/desktop/windows
 dotnet build OpenDeckWinUI.sln -c Release
 ```
 
 ## Build the web consoles
 
-**Mobile web** (`mobile/web` — the dashboard embedded in the server binary, also
-wrapped for Android/iOS via Tauri)
+**Mobile web** (`packages/apps/mobile/web` — the dashboard embedded in the
+server binary, also wrapped for Android/iOS via Tauri)
 
 ```sh
-cd mobile/web
+cd packages/apps/mobile/web
 pnpm install
 pnpm dev      # vite dev server
 pnpm build    # tsc -b && vite build -> dist/
 ```
 
-**Desktop web console** (`desktop/web` — browser or Tauri desktop app)
+**Desktop web console** (`packages/apps/desktop/web` — browser or Tauri desktop
+app)
 
 ```sh
-cd desktop/web
+cd packages/apps/desktop/web
 pnpm install
 pnpm dev        # vite dev server on :5174
 pnpm tauri:dev  # native desktop shell

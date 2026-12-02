@@ -50,9 +50,9 @@ means capture found no monitor.
 - **Screen sleeps anyway** — you're on `http://`, not `https://`. iOS only
   exposes Screen Wake Lock in a secure context; use the TLS port and install the
   cert profile (see [TLS](tls.md)).
-- **Blank page at `/`** — the embedded UI is built from `mobile/web`; if you run
-  a server binary without `server/web/` populated, only the API works. Rebuild
-  with `make web` from the repo root.
+- **Blank page at `/`** — the embedded UI is built from
+  `packages/apps/mobile/web`; if you run a server binary without `server/web/`
+  populated, only the API works. Rebuild with `make web` from the repo root.
 - **`wss://` fails after installing the profile** — profile installed but _full
   trust_ not enabled: Settings → General → About → Certificate Trust Settings.
 
@@ -62,11 +62,11 @@ means capture found no monitor.
   locate `open-deck-server` on PATH or in known locations, then parse its stdout
   banner for host/port/token. If you installed the binary somewhere unusual,
   start it manually and use the web console's connect form instead
-  (`desktop/web` can't spawn processes — it's a browser).
+  (`packages/apps/desktop/web` can't spawn processes — it's a browser).
 - **QR opens nothing** — the QR encodes
   `opendeck://connect?host=…&port=…&token=…`, which only the native companions
-  register as a deep link. For phones use the web URL or `mobile/web`'s pairing
-  parser instead.
+  register as a deep link. For phones use the web URL or
+  `packages/apps/mobile/web`'s pairing parser instead.
 
 ## Performance
 
@@ -80,8 +80,9 @@ means capture found no monitor.
 ## Still stuck
 
 - `GET /health` → `ok` confirms the server is up.
-- `GET /status` shows client count, desktop/stream resolution and the latest
-  host stats — the fastest way to tell "server problem" from "client problem".
+- `GET /status` shows client count, packages/apps/desktop/stream resolution and
+  the latest host stats — the fastest way to tell "server problem" from "client
+  problem".
 - The wire protocol is documented in [Protocol](../concepts/protocol.md) and the
   full endpoint reference in [REST endpoints](../api-reference/endpoints.md) —
   useful when building a custom client.

@@ -29,7 +29,7 @@ A single Rust binary, `open-deck-server`, built on axum + tokio:
   a dedicated thread that drives `enigo`, preserving ordering and keeping
   blocking OS calls off the async executor.
 
-## Client side (`mobile/`)
+## Client side (`packages/apps/mobile/`)
 
 - **Android** — Kotlin app (`com.opendeck.app`) with a `DeckClient` WebSocket
   client, a `DeckViewModel`, and a Compose `StreamView` that decodes JPEG frames
@@ -37,7 +37,7 @@ A single Rust binary, `open-deck-server`, built on axum + tokio:
 - **iOS** — SwiftUI app with `DeckClient` (URLSessionWebSocketTask),
   `DeckModel`, `StreamView` and `ConnectView` for pairing.
 
-## Desktop companions (`desktop/`)
+## Desktop companions (`packages/apps/desktop/`)
 
 Native helpers that make running the server pleasant:
 

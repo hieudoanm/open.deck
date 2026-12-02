@@ -1,9 +1,9 @@
 # Desktop web console
 
-`desktop/web` is the browser port of the native desktop companions — a React +
-Vite + Tailwind/daisyUI console that talks to `open-deck-server` over the same
-WebSocket + HTTP API. It can also be wrapped as a native desktop app with Tauri
-(`src-tauri/`).
+`packages/apps/desktop/web` is the browser port of the native desktop companions
+— a React + Vite + Tailwind/daisyUI console that talks to `open-deck-server`
+over the same WebSocket + HTTP API. It can also be wrapped as a native desktop
+app with Tauri (`src-tauri/`).
 
 ## What it does
 
@@ -25,7 +25,7 @@ WebSocket + HTTP API. It can also be wrapped as a native desktop app with Tauri
 ## Run in a browser
 
 ```sh
-cd desktop/web
+cd packages/apps/desktop/web
 pnpm install
 pnpm dev        # http://localhost:5174
 ```
@@ -37,7 +37,7 @@ hosted on any static file server, or served by `open-deck-server` itself.
 ## Run as a desktop app (Tauri)
 
 ```sh
-cd desktop/web
+cd packages/apps/desktop/web
 pnpm tauri:dev    # dev shell with hot reload
 pnpm tauri:build  # release bundles: .dmg/.msi/.exe/.deb/.AppImage/.rpm
 ```

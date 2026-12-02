@@ -1,8 +1,8 @@
 # Mobile web app
 
-`mobile/web` is the browser dashboard for `open-deck-server` — React + Vite +
-Tailwind/daisyUI, installable as a PWA. Its production build is copied into
-`server/web/` and embedded into the server binary, so a single
+`packages/apps/mobile/web` is the browser dashboard for `open-deck-server` —
+React + Vite + Tailwind/daisyUI, installable as a PWA. Its production build is
+copied into `server/web/` and embedded into the server binary, so a single
 `open-deck-server` download serves this UI at `http://<host>:<port>/`. The same
 source is also wrapped as native Android and iOS apps with Tauri (`src-tauri/`).
 
@@ -24,7 +24,7 @@ source is also wrapped as native Android and iOS apps with Tauri (`src-tauri/`).
 ## Run in a browser
 
 ```sh
-cd mobile/web
+cd packages/apps/mobile/web
 pnpm install
 pnpm dev        # vite dev server; auto-connects with ?host=&port=&token= or VITE_* env vars
 pnpm build      # outputs dist/
