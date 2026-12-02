@@ -1,18 +1,18 @@
 # AGENTS.md — assets
 
-## Sources of truth
+## Structure
 
 - `branding/svg/*.svg` are the canonical logo/OG sources. `branding/png/`
   is generated output — never edit PNGs directly.
 
-## After editing an SVG
+## Commands
 
-1. Run `assets/svg-to-png.sh` (requires `rsvg-convert`) to regenerate the
-   sibling `png/` outputs.
-2. If the SVG feeds the landing page (`branding/*`), run
-   `assets/sync-assets.sh` to update `packages/landing/public/`.
+```bash
+./assets/svg-to-png.sh            # regenerate PNGs (requires rsvg-convert)
+./assets/sync-assets.sh           # copy branding into packages/landing/public/
+```
 
-## Content rules
+## Conventions
 
 - `logo.svg` is 512x512; `og.svg` is 1200x630 (GitHub OG standard).
 - Brand colors: primary blue `#2563eb`/`#3b82f6`/`#1d4ed8` (matches landing
@@ -24,3 +24,8 @@
   renderers fail on quoted family names.
 - `og.svg` must stay self-contained (inline `<defs>` gradients, no external
   refs) so `rsvg-convert` and social scrapers can render it.
+
+## Validation
+
+Regenerated PNGs committed alongside the SVG change; landing assets in sync
+after `sync-assets.sh`.

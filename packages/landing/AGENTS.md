@@ -63,6 +63,10 @@ pnpm run format     # prettier --write
 - The pnpm lockfile lives at the workspace root (`pnpm-lock.yaml`); this package
   has no lockfile of its own.
 
+## Validation
+
+`pnpm run lint` + `pnpm run typecheck` + `pnpm run build`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

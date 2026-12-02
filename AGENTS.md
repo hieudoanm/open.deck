@@ -1,6 +1,16 @@
 # Agent notes
 
-## Build / verify commands
+## Structure
+
+- `server/` — Rust server (`open-deck-server`): WS protocol + embedded web
+- `mobile/web/` — React+Vite web UI (also Tauri-wrapped for mobile)
+- `desktop/` — native companions: `macos/` (SwiftUI), `linux/` (GTK4),
+  `windows/` (WinUI), `web/` (browser/Tauri console)
+- `mobile/{ios,android}` — native mobile apps
+- `packages/landing/` — Next.js site → GitHub Pages
+- `assets/` — branding/demo sources
+
+## Commands
 
 - Server: `cd server && cargo build` (verify: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`)
 - Web UI: `cd mobile/web && pnpm install && pnpm build`, then copy `dist/` to `server/web/` (`make web` does both). `server/web/` is Vite build output embedded into the server binary via `include_dir` — edit source in `mobile/web/src`, never the built files.

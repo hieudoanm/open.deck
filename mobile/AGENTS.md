@@ -4,7 +4,7 @@ Phone/tablet clients for OpenDeck — the "Stream Deck" side of the product.
 All of them speak the same WebSocket protocol as `open-deck-server`; the
 normative spec is `server/README.md` (mirrored by `server/src/protocol.rs`).
 
-## Layout
+## Structure
 
 - `android/` — Kotlin + Jetpack Compose + OkHttp WebSocket (`AGENTS.md` inside)
 - `ios/` — SwiftUI + URLSessionWebSocketTask, xcodegen-generated project (`AGENTS.md` inside)

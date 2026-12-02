@@ -7,7 +7,7 @@ console variant that cannot spawn processes and expects a running server.
 The normative wire protocol lives in `server/README.md` (Protocol section),
 mirrored by `server/src/protocol.rs`.
 
-## Subdirectories
+## Structure
 
 | Directory  | Platform          | Stack                                     |
 | ---------- | ----------------- | ----------------------------------------- |
