@@ -31,5 +31,5 @@ rcgen = "=0.14.10"
 dirs = "=7.0.0"
 rustls-pemfile = "=2.2.0"
 ureq = { version = "=3.5.2", features = ["json"] }
-rustls = "=0.23.46"
+rustls = "=0.23.47"
 sha2 = "=0.11.3"
