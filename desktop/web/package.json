@@ -44,5 +44,11 @@
     "typescript-eslint": "8.74.0",
     "vite": "8.4.1"
   },
-  "description": "OpenDeck desktop web console \u2014 server status, pairing, and remote desktop"
+  "description": "OpenDeck desktop web console — server status, pairing, and remote desktop",
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "license": "MIT"
 }
