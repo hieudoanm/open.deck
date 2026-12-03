@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <pattern id="sqgrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#E6E8ED" stroke-opacity=".045"/>
+    </pattern>
+    <linearGradient id="sqbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B1E26"/>
+      <stop offset="1" stop-color="#14161B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1080" height="1080" fill="url(#sqbg)"/>
+  <rect width="1080" height="1080" fill="url(#sqgrid)"/>
+
+  <!-- Header -->
+  <g font-family="Arial, Helvetica, sans-serif" fill="#E6E8ED">
+    <text x="72" y="76" font-size="17" font-weight="700" letter-spacing="3">OPEN.DECK</text>
+    <text x="1008" y="76" text-anchor="end" font-size="12" letter-spacing="2" fill="#7D8492">github.com/hieudoanm/open.deck</text>
+  </g>
+  <path d="M72 100H1008" stroke="#E6E8ED" stroke-opacity=".18"/>
+
+  <!-- Mark in rounded box + title, centered as a group -->
+  <g transform="translate(330 215) scale(1.0)">
+      <rect width="420" height="420" fill="#6FA8F5" rx="72"/>
+      <g transform="translate(115.50 84.00) scale(0.4922)" fill="#E6E8ED">
+        <path d="M16 64C16 28.7 44.7 0 80 0L304 0c35.3 0 64 28.7 64 64l0 384c0 35.3-28.7 64-64 64L80 512c-35.3 0-64-28.7-64-64L16 64zM144 448c0 8.8 7.2 16 16 16l64 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-64 0c-8.8 0-16 7.2-16 16zM304 64L80 64l0 320 224 0 0-320z"/>
+      </g>
+  </g>
+  <text x="540" y="780" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="700" letter-spacing="10" fill="#E6E8ED">OPEN.DECK</text>
+
+  <!-- Footer -->
+  <path d="M72 940H1008" stroke="#E6E8ED" stroke-opacity=".18"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#7D8492" letter-spacing="1.5">
+    <text x="72" y="978">@hieudoanm</text>
+    <text x="1008" y="978" text-anchor="end">hieudoanm.github.io/open.deck/</text>
+  </g>
+</svg>
