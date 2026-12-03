@@ -5,7 +5,7 @@ import Footer from '@/components/molecules/Footer';
 import Navbar from '@/components/molecules/Navbar';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('opendeck-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'opendeck-dark':'opendeck';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('opendeck-theme');if(!t){t='opendeck-dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -84,7 +84,7 @@ const RootLayout: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <html
       lang="en"
-      data-theme="opendeck"
+      data-theme="opendeck-dark"
       suppressHydrationWarning
       className={`h-full scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}>
       <body className="flex min-h-full flex-col">

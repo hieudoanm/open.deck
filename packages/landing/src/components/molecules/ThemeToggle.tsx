@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { PiMoon, PiSun } from 'react-icons/pi';
 
 export const THEME_STORAGE_KEY = 'opendeck-theme';
-export const LIGHT_THEME = 'opendeck';
+export const LIGHT_THEME = 'opendeck-light';
 export const DARK_THEME = 'opendeck-dark';
 
 const toggleTheme = () => {
