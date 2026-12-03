@@ -32,7 +32,13 @@ export const metadata: Metadata = {
   description:
     'OpenDeck streams your desktop to an old phone and turns touches into mouse and keyboard input — an open-source, self-hosted companion for Windows, macOS, Linux, Android and iOS.',
   manifest: `${BASE}/manifest.json`,
-  icons: { icon: `${BASE}/icon.svg` },
+  icons: {
+    icon: [
+      { url: `${BASE}/favicon.ico`, sizes: 'any' },
+      { url: `${BASE}/favicon.svg`, type: 'image/svg+xml' },
+      { url: `${BASE}/icon.svg`, type: 'image/svg+xml' },
+    ],
+  },
   keywords: [
     'stream deck',
     'old phone remote desktop',
