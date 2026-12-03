@@ -36,7 +36,6 @@ export const metadata: Metadata = {
     icon: [
       { url: `${BASE}/favicon.ico`, sizes: 'any' },
       { url: `${BASE}/favicon.svg`, type: 'image/svg+xml' },
-      { url: `${BASE}/icon.svg`, type: 'image/svg+xml' },
     ],
   },
   keywords: [
