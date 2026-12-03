@@ -47,10 +47,10 @@ pnpm run format     # prettier --write
 - `basePath`/`assetPrefix` are `/open.deck` in production builds; `next/link`
   and metadata get it automatically, but raw `<img src>`, `fetch()` and
   hand-written `href`s must include it (see `layout.tsx`, `lib/docs.ts`).
-- Theme is light/dark via `data-theme="opendeck"`/`"opendeck-dark"` on `<html>`;
-  tokens are defined in `src/app/globals.css` (DaisyUI
-  `@plugin 'daisyui/theme'`). The init script in `layout.tsx` must stay in sync
-  with `ThemeToggle`'s storage key and theme names.
+- Themes are `data-theme="opendeck-light"`/`"opendeck-dark"` on `<html>`; tokens
+  are defined in `src/app/globals.css` (DaisyUI `@plugin 'daisyui/theme'`). The
+  init script in `layout.tsx` must stay in sync with `ThemeToggle`'s storage key
+  and theme names.
 - Fonts: Inter via `next/font`; mono stack for terminal/code only.
 - Styling: Tailwind utilities + DaisyUI components; no custom CSS beyond
   `globals.css` theme/prose blocks. Markdown HTML gets utility classes from
