@@ -55,17 +55,18 @@ render a QR code for quick phone setup.
 
 ## Repository layout
 
-| Path                                | Component                                           | Stack                                     |
-| ----------------------------------- | --------------------------------------------------- | ----------------------------------------- |
-| `crates/open-deck-server/`          | Companion server (screen capture + input injection) | Rust, Axum, WebSocket, xcap, enigo        |
-| `packages/apps/mobile/web/`         | Web client (Vite) wrapped by Tauri for iOS/Android  | TypeScript, Vite, Tauri                   |
-| `packages/apps/mobile/android/`     | Android client (native)                             | Kotlin, Jetpack Compose, OkHttp WebSocket |
-| `packages/apps/mobile/ios/`         | iOS client (native)                                 | Swift, SwiftUI, URLSessionWebSocketTask   |
-| `packages/apps/desktop/linux/`      | Linux companion (server manager + QR)               | Rust, GTK4, libadwaita                    |
-| `packages/apps/desktop/macos/`      | macOS companion (server manager + QR)               | Swift, SwiftUI                            |
-| `packages/apps/desktop/windows/`    | Windows companion (server manager + QR)             | C#, WinUI 3 (Fluent)                      |
-| `packages/landing/`                 | Project site, docs, and downloads                   | Next.js static export                     |
-| `crates/open-deck-server/README.md` | Wire protocol specification                         | —                                         |
+| Path                                | Component                                                    | Stack                                     |
+| ----------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
+| `crates/open-deck-server/`          | Companion server (screen capture + input injection)          | Rust, Axum, WebSocket, xcap, enigo        |
+| `packages/apps/mobile/web/`         | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
+| `packages/apps/mobile/android/`     | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
+| `packages/apps/mobile/ios/`         | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
+| `packages/apps/desktop/linux/`      | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
+| `packages/apps/desktop/macos/`      | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
+| `packages/apps/desktop/windows/`    | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
+| `packages/apps/desktop/web/`        | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
+| `packages/landing/`                 | Project site, docs, and downloads                            | Next.js static export                     |
+| `crates/open-deck-server/README.md` | Wire protocol specification                                  | —                                         |
 
 ## Quick start
 
