@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
-import type { FC, ReactNode } from 'react';
-import type { IconType } from 'react-icons';
+import type { FC } from 'react';
+
 import {
   PiAndroidLogo,
   PiAppleLogo,
   PiDesktopTower,
-  PiDownloadSimple,
   PiHardDrives,
   PiLinuxLogo,
   PiTerminal,
   PiWindowsLogo,
 } from 'react-icons/pi';
+import DownloadsTemplate from '@/components/templates/DownloadsTemplate';
+import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 
 export const metadata: Metadata = {
   title: 'Downloads',
@@ -23,19 +24,7 @@ const GITHUB = 'https://github.com/hieudoanm/open.deck';
 const RELEASE_PAGE = `${GITHUB}/releases`;
 const ASSET = `${GITHUB}/releases/latest/download`;
 
-interface Asset {
-  label: string;
-  href: string;
-}
-
-interface Cell {
-  name: string;
-  icon: IconType;
-  desc: string;
-  assets: Asset[];
-}
-
-const DESKTOP: Cell[] = [
+const DESKTOP: DownloadCell[] = [
   {
     name: 'macOS',
     icon: PiAppleLogo,
@@ -68,7 +57,7 @@ const DESKTOP: Cell[] = [
   },
 ];
 
-const DESKTOP_WEB: Cell[] = [
+const DESKTOP_WEB: DownloadCell[] = [
   {
     name: 'macOS (Apple Silicon)',
     icon: PiAppleLogo,
@@ -127,7 +116,7 @@ const DESKTOP_WEB: Cell[] = [
   },
 ];
 
-const SERVER: Cell[] = [
+const SERVER: DownloadCell[] = [
   {
     name: 'macOS (Apple Silicon)',
     icon: PiAppleLogo,
@@ -174,7 +163,7 @@ const SERVER: Cell[] = [
   },
 ];
 
-const MOBILE: Cell[] = [
+const MOBILE: DownloadCell[] = [
   {
     name: 'Android',
     icon: PiAndroidLogo,
@@ -199,7 +188,7 @@ const MOBILE: Cell[] = [
   },
 ];
 
-const MOBILE_WEB: Cell[] = [
+const MOBILE_WEB: DownloadCell[] = [
   {
     name: 'Android (Tauri)',
     icon: PiAndroidLogo,
@@ -223,61 +212,6 @@ const MOBILE_WEB: Cell[] = [
     ],
   },
 ];
-
-function Section({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: IconType;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="mb-12 last:mb-0">
-      <h2 className="text-base-content mb-6 flex items-center gap-2 text-2xl leading-tight">
-        <Icon className="text-primary h-6 w-6" />
-        {title}
-      </h2>
-      {children}
-    </div>
-  );
-}
-
-function CardGrid({ cells, cols }: { cells: Cell[]; cols: string }) {
-  const visible = cells.filter((c) => c.assets.length > 0);
-  if (visible.length === 0) return null;
-  return (
-    <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${cols}`}>
-      {visible.map((c) => (
-        <div
-          key={c.name}
-          className="card border-base-300 bg-base-100 border p-6">
-          <div className="bg-primary/10 text-primary mb-3.5 flex h-11 w-11 items-center justify-center rounded-lg">
-            <c.icon className="h-6 w-6" />
-          </div>
-          <h3 className="text-base-content m-0 text-lg leading-tight">
-            {c.name}
-          </h3>
-          <p className="text-base-content/60 mt-1 truncate text-sm">{c.desc}</p>
-          <div className="mt-4 flex flex-col gap-2">
-            {c.assets.map((a) => (
-              <a
-                key={a.href + a.label}
-                href={a.href}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-primary btn-sm gap-2">
-                <PiDownloadSimple className="h-3.5 w-3.5" />
-                {a.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 const SOURCE_STEPS: { label: string; cmd: string }[] = [
   {
@@ -311,71 +245,54 @@ const SOURCE_STEPS: { label: string; cmd: string }[] = [
 ];
 
 const Downloads: FC = () => (
-  <main>
-    <section className="py-20">
-      <div className="mx-auto w-full max-w-6xl px-5">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <h1 className="text-base-content m-0 text-4xl leading-tight tracking-normal text-balance">
-            Download OpenDeck
-          </h1>
-          <p className="text-base-content/60 mt-3 text-lg">
-            Turn an old phone into a stream deck for your PC — server on
-            Windows, macOS or Linux; app on Android or iOS.
-          </p>
-          <p className="text-base-content/60 mt-3 text-lg">
-            Prebuilt binaries are attached to the{' '}
-            <a href={RELEASE_PAGE} className="text-primary">
-              latest GitHub release
-            </a>
-            .
-          </p>
-        </div>
-
-        <Section icon={PiDesktopTower} title="Desktop companions">
-          <CardGrid cells={DESKTOP} cols="lg:grid-cols-3" />
-        </Section>
-
-        <Section icon={PiDesktopTower} title="Desktop web console">
-          <CardGrid cells={DESKTOP_WEB} cols="lg:grid-cols-4" />
-        </Section>
-
-        <Section icon={PiAndroidLogo} title="Mobile">
-          <CardGrid cells={MOBILE} cols="lg:grid-cols-2" />
-        </Section>
-
-        <Section icon={PiAndroidLogo} title="Mobile web (Tauri)">
-          <CardGrid cells={MOBILE_WEB} cols="lg:grid-cols-2" />
-        </Section>
-
-        <Section icon={PiHardDrives} title="Server">
-          <CardGrid cells={SERVER} cols="lg:grid-cols-4" />
-        </Section>
-
-        <div className="border-base-300 bg-base-200/50 rounded-2xl border p-6">
-          <h2 className="text-base-content m-0 mb-2 flex items-center gap-2 text-lg leading-tight">
-            <PiTerminal className="text-primary h-5 w-5" />
-            Build from source
-          </h2>
-          <p className="text-base-content/60 mb-4 text-sm">
-            Everything is open source — the server is a single Rust binary, the
-            mobile apps are Kotlin/Swift, and the desktop companions are native.
-          </p>
-          <div className="space-y-3">
-            {SOURCE_STEPS.map((s) => (
-              <div key={s.label}>
-                <div className="text-base-content/70 mb-1 text-xs font-semibold tracking-wide uppercase">
-                  {s.label}
+  <DownloadsTemplate
+    title="Download OpenDeck"
+    tagline="Turn an old phone into a stream deck for your PC — server on Windows, macOS or Linux; app on Android or iOS."
+    sections={[
+      {
+        icon: PiDesktopTower,
+        title: 'Desktop companions',
+        cells: DESKTOP,
+        dropdown: true,
+      },
+      {
+        icon: PiDesktopTower,
+        title: 'Desktop web console',
+        cells: DESKTOP_WEB,
+        dropdown: true,
+      },
+      { icon: PiAndroidLogo, title: 'Mobile', cells: MOBILE },
+      { icon: PiAndroidLogo, title: 'Mobile web (Tauri)', cells: MOBILE_WEB },
+      { icon: PiHardDrives, title: 'Server', cells: SERVER, dropdown: true },
+    ]}
+    panels={[
+      {
+        icon: PiTerminal,
+        title: 'Build from source',
+        content: (
+          <>
+            <p className="text-base-content/60 mb-4 text-sm">
+              Everything is open source — the server is a single Rust binary,
+              the mobile apps are Kotlin/Swift, and the desktop companions are
+              native.
+            </p>
+            <div className="space-y-3">
+              {SOURCE_STEPS.map((s) => (
+                <div key={s.label}>
+                  <div className="text-base-content/70 mb-1 text-xs font-semibold tracking-wide uppercase">
+                    {s.label}
+                  </div>
+                  <pre className="bg-base-300 overflow-x-auto rounded-lg p-3 font-mono text-xs">
+                    <code>{s.cmd}</code>
+                  </pre>
                 </div>
-                <pre className="bg-base-300 overflow-x-auto rounded-lg p-3 font-mono text-xs">
-                  <code>{s.cmd}</code>
-                </pre>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+              ))}
+            </div>
+          </>
+        ),
+      },
+    ]}
+  />
 );
 
 export default Downloads;
