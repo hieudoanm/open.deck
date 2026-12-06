@@ -647,7 +647,7 @@ jobs:
           $msbuild = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $msbuild) { throw "Visual Studio MSBuild.exe not found" }
           Write-Host "Using $msbuild"
-          & $msbuild "packages\apps\desktop\windows\OpenDeckWinUI\OpenDeckWinUI.csproj" /p:Configuration=Release /p:Platform=x64 /v:m /nologo
+          & $msbuild "packages\apps\desktop\native\windows\OpenDeckWinUI\OpenDeckWinUI.csproj" /p:Configuration=Release /p:Platform=x64 /v:m /nologo
 
       - name: Rename executable for release
         shell: bash
