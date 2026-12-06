@@ -19,5 +19,5 @@ via `tls_port=`).
 ## Client surfaces
 
 - `packages/apps/mobile/web` — Vite React app (also Tauri-wrapped).
-- Native apps: `packages/apps/mobile/ios` (SwiftUI), `packages/apps/mobile/android` (Kotlin/Compose).
-- Desktop companions: `packages/apps/desktop/{macos,linux,windows,web}`.
+- Native apps: `packages/apps/mobile/native/ios` (SwiftUI), `packages/apps/mobile/native/android` (Kotlin/Compose).
+- Desktop companions: `packages/apps/desktop/{native,web}`.

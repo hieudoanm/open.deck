@@ -4,12 +4,12 @@ Desktop companions for OpenDeck. Each app locates (or bundles) the
 `open-deck-server` binary from `crates/open-deck-server/`, launches it, and shows the pairing
 token — usually as a QR code the phone app scans.
 
-| Directory  | Platform          | Stack                                 |
-| ---------- | ----------------- | ------------------------------------- |
-| `macos/`   | macOS 14+         | SwiftUI (SwiftPM + xcodegen)          |
-| `linux/`   | Linux             | Rust + GTK4/libadwaita                |
-| `windows/` | Windows           | WinUI 3 (.NET 8, unpackaged)          |
-| `web/`     | Browser + desktop | React + Vite, optional Tauri v2 shell |
+| Directory         | Platform          | Stack                                 |
+| ----------------- | ----------------- | ------------------------------------- |
+| `native/macos/`   | macOS 14+         | SwiftUI (SwiftPM + xcodegen)          |
+| `native/linux/`   | Linux             | Rust + GTK4/libadwaita                |
+| `native/windows/` | Windows           | WinUI 3 (.NET 8, unpackaged)          |
+| `web/`            | Browser + desktop | React + Vite, optional Tauri v2 shell |
 
 The actual streaming/input logic lives in `crates/open-deck-server/`; the native apps are
 launchers + pairing UX. `web/` is the browser port of the same console —

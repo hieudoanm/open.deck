@@ -1,8 +1,8 @@
 # OpenDeck Desktop Web
 
 Browser companion console for `open-deck-server` — the web port of the
-native desktop companions (`packages/apps/desktop/linux` GTK4, `packages/apps/desktop/macos` SwiftUI,
-`packages/apps/desktop/windows` WinUI 3). React 19 + Vite + TypeScript + Tailwind CSS v4
+native desktop companions (`packages/apps/desktop/native/linux` GTK4, `packages/apps/desktop/native/macos` SwiftUI,
+`packages/apps/desktop/native/windows` WinUI 3). React 19 + Vite + TypeScript + Tailwind CSS v4
 
 - daisyUI 5, same stack as `packages/apps/mobile/web`.
 

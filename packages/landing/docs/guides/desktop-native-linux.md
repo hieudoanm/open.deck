@@ -17,7 +17,7 @@ reports live connection status.
 ## Build
 
 ```sh
-cd packages/apps/desktop/linux
+cd packages/apps/desktop/native/linux
 cargo build --release
 ```
 

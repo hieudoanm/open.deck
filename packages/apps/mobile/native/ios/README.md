@@ -13,7 +13,7 @@ mouse coordinates.
 ## Build & run
 
 ```bash
-cd packages/apps/mobile/ios
+cd packages/apps/mobile/native/ios
 xcodegen generate
 open OpenDeck.xcodeproj
 ```
@@ -51,7 +51,7 @@ NFC is iPhone-only — iPads and the simulator show an unavailable state.
 
 ## Parity with Android
 
-Feature parity is a goal — keep `packages/apps/mobile/android` and this app in sync.
+Feature parity is a goal — keep `packages/apps/mobile/native/android` and this app in sync.
 Known platform differences:
 
 - NFC scans are user-initiated sessions on iOS (no ambient dispatch);

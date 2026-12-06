@@ -13,7 +13,7 @@ touch and key events back as JSON.
 ## Build & run
 
 ```bash
-cd packages/apps/mobile/android
+cd packages/apps/mobile/native/android
 ./gradlew installDebug        # builds and installs on a connected device
 ./gradlew assembleDebug       # APK at app/build/outputs/apk/debug/
 ./gradlew lint testDebugUnitTest

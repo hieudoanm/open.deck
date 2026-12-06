@@ -6,8 +6,8 @@ normative spec is `crates/open-deck-server/README.md` (mirrored by `crates/open-
 
 ## Structure
 
-- `android/` — Kotlin + Jetpack Compose + OkHttp WebSocket (`AGENTS.md` inside)
-- `ios/` — SwiftUI + URLSessionWebSocketTask, xcodegen-generated project (`AGENTS.md` inside)
+- `native/android/` — Kotlin + Jetpack Compose + OkHttp WebSocket (`AGENTS.md` inside)
+- `native/ios/` — SwiftUI + URLSessionWebSocketTask, xcodegen-generated project (`AGENTS.md` inside)
 - `web/` — React 19 + Vite + Tailwind dashboard, also the Tauri mobile shell
   and the `packages/apps/mobile/web/dist` build embedded into the server binary (`AGENTS.md` inside)
 

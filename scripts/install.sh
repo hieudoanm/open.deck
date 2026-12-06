@@ -79,7 +79,7 @@ install_android() {
     mkdir -p "$HOME/Downloads"
     if ! curl -fsSL "${BASE_URL}/mobile-android-open-deck.apk" -o "$dest"; then
         echo "error: could not download ${BASE_URL}/mobile-android-open-deck.apk" >&2
-        echo "hint: build locally: cd packages/apps/mobile/android && ./gradlew assembleDebug" >&2
+        echo "hint: build locally: cd packages/apps/mobile/native/android && ./gradlew assembleDebug" >&2
         return 1
     fi
     echo "APK saved to ${dest}"

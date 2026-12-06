@@ -55,18 +55,18 @@ render a QR code for quick phone setup.
 
 ## Repository layout
 
-| Path                                | Component                                                    | Stack                                     |
-| ----------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
-| `crates/open-deck-server/`          | Companion server (screen capture + input injection)          | Rust, Axum, WebSocket, xcap, enigo        |
-| `packages/apps/mobile/web/`         | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
-| `packages/apps/mobile/android/`     | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
-| `packages/apps/mobile/ios/`         | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
-| `packages/apps/desktop/linux/`      | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
-| `packages/apps/desktop/macos/`      | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
-| `packages/apps/desktop/windows/`    | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
-| `packages/apps/desktop/web/`        | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
-| `packages/landing/`                 | Project site, docs, and downloads                            | Next.js static export                     |
-| `crates/open-deck-server/README.md` | Wire protocol specification                                  | —                                         |
+| Path                                    | Component                                                    | Stack                                     |
+| --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
+| `crates/open-deck-server/`              | Companion server (screen capture + input injection)          | Rust, Axum, WebSocket, xcap, enigo        |
+| `packages/apps/mobile/web/`             | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
+| `packages/apps/mobile/native/android/`  | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
+| `packages/apps/mobile/native/ios/`      | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
+| `packages/apps/desktop/native/linux/`   | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
+| `packages/apps/desktop/native/macos/`   | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
+| `packages/apps/desktop/native/windows/` | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
+| `packages/apps/desktop/web/`            | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
+| `packages/landing/`                     | Project site, docs, and downloads                            | Next.js static export                     |
+| `crates/open-deck-server/README.md`     | Wire protocol specification                                  | —                                         |
 
 ## Quick start
 
@@ -91,9 +91,9 @@ Note: the server needs OS permissions to work fully:
 
 ### 2. Connect a phone
 
-- **Android**: open `packages/apps/mobile/android` in Android Studio, run on your old phone
+- **Android**: open `packages/apps/mobile/native/android` in Android Studio, run on your old phone
   (same Wi-Fi). Enter the PC's LAN IP, port (`47821`), and pairing token.
-- **iOS**: `cd packages/apps/mobile/ios && xcodegen generate`, open `OpenDeck.xcodeproj`,
+- **iOS**: `cd packages/apps/mobile/native/ios && xcodegen generate`, open `OpenDeck.xcodeproj`,
   run on device/simulator. Same connection fields.
 - **Web/Tauri**: `cd packages/apps/mobile/web && pnpm install && pnpm tauri:android:dev` or
   `pnpm tauri:ios:dev` builds the Vite web client into a Tauri shell;
@@ -104,11 +104,11 @@ Note: the server needs OS permissions to work fully:
 
 Each desktop app manages the server lifecycle for you:
 
-- **Linux**: `cd packages/apps/desktop/linux && cargo build --release` (needs GTK4 +
+- **Linux**: `cd packages/apps/desktop/native/linux && cargo build --release` (needs GTK4 +
   libadwaita dev packages). Expects `open-deck-server` on `PATH`.
-- **macOS**: `cd packages/apps/desktop/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
+- **macOS**: `cd packages/apps/desktop/native/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
   Put the `open-deck-server` binary in the app bundle Resources or on `PATH`.
-- **Windows**: open `packages/apps/desktop/windows/OpenDeckWinUI.sln` in Visual Studio 2022
+- **Windows**: open `packages/apps/desktop/native/windows/OpenDeckWinUI.sln` in Visual Studio 2022
   (Windows 11 SDK required). Place `open-deck-server.exe` next to the exe or on `PATH`.
 
 ## Protocol

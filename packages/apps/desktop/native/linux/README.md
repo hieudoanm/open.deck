@@ -13,7 +13,7 @@ status — including a QR code the phone app can scan to pair.
 ## Build & run
 
 ```bash
-cd packages/apps/desktop/linux
+cd packages/apps/desktop/native/linux
 cargo build --release
 ./target/release/opendeck-linux
 ```

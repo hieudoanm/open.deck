@@ -14,12 +14,12 @@ explicit design discussion.
 
 - `crates/open-deck-server/` — Rust companion server (`open-deck-server`): screen capture,
   JPEG-over-WebSocket streaming, and input injection.
-- `packages/apps/mobile/android/` — Kotlin + Jetpack Compose Android client.
-- `packages/apps/mobile/ios/` — SwiftUI iOS client.
-- `packages/apps/desktop/linux/` — GTK4/libadwaita companion that manages the server and
+- `packages/apps/mobile/native/android/` — Kotlin + Jetpack Compose Android client.
+- `packages/apps/mobile/native/ios/` — SwiftUI iOS client.
+- `packages/apps/desktop/native/linux/` — GTK4/libadwaita companion that manages the server and
   shows QR pairing.
-- `packages/apps/desktop/macos/` — SwiftUI companion for macOS.
-- `packages/apps/desktop/windows/` — WinUI 3 companion for Windows.
+- `packages/apps/desktop/native/macos/` — SwiftUI companion for macOS.
+- `packages/apps/desktop/native/windows/` — WinUI 3 companion for Windows.
 - `packages/landing/` — Next.js static site for the project docs and downloads.
 - `crates/open-deck-server/README.md` — normative wire protocol.
 
@@ -33,11 +33,11 @@ pnpm install
 
 Component prerequisites:
 
-- Rust stable for `crates/open-deck-server/` and `packages/apps/desktop/linux/`.
-- JDK 17+ and the Android SDK for `packages/apps/mobile/android/`.
-- Xcode 16+ for `packages/apps/mobile/ios/` and `packages/apps/desktop/macos/`.
-- .NET 8 SDK on Windows for `packages/apps/desktop/windows/`.
-- GTK4/libadwaita development packages for `packages/apps/desktop/linux/` on Linux.
+- Rust stable for `crates/open-deck-server/` and `packages/apps/desktop/native/linux/`.
+- JDK 17+ and the Android SDK for `packages/apps/mobile/native/android/`.
+- Xcode 16+ for `packages/apps/mobile/native/ios/` and `packages/apps/desktop/native/macos/`.
+- .NET 8 SDK on Windows for `packages/apps/desktop/native/windows/`.
+- GTK4/libadwaita development packages for `packages/apps/desktop/native/linux/` on Linux.
 
 ## Checks
 
@@ -56,28 +56,28 @@ pnpm --filter @opendeck/landing lint
 pnpm --filter @opendeck/landing build
 
 # Android
-cd packages/apps/mobile/android
+cd packages/apps/mobile/native/android
 ./gradlew lint testDebugUnitTest assembleDebug
 
 # iOS
-cd packages/apps/mobile/ios
+cd packages/apps/mobile/native/ios
 xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   -destination 'generic/platform=iOS Simulator' \
   -configuration Debug CODE_SIGNING_ALLOWED=NO build
 
 # macOS companion
-cd packages/apps/desktop/macos
+cd packages/apps/desktop/native/macos
 xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac \
   -configuration Debug CODE_SIGNING_ALLOWED=NO build
 
 # Linux companion (Linux only)
-cd packages/apps/desktop/linux
+cd packages/apps/desktop/native/linux
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo check
 
 # Windows companion (Windows only)
-cd packages/apps/desktop/windows
+cd packages/apps/desktop/native/windows
 dotnet build OpenDeckWinUI/OpenDeckWinUI.csproj -c Release
 ```
 

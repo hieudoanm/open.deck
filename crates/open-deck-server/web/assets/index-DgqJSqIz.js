@@ -14593,7 +14593,7 @@ Error generating stack: ` +
     return t > 0 ? `${t}d ${n}h` : n > 0 ? `${n}h ${r}m` : `${r}m`;
   },
   ae = (e) => String(e).padStart(2, `0`),
-  oe = new Date(`2026-11-30T09:23:24.197Z`),
+  oe = new Date(`2026-12-06T16:52:38.149Z`),
   se = `0.0.1`,
   ce = `${oe.getFullYear()}.${ae(oe.getMonth() + 1)}.${ae(oe.getDate())}.${ae(oe.getHours())}.${ae(oe.getMinutes())}.${ae(oe.getSeconds())}`,
   le = {
@@ -17661,20 +17661,20 @@ var O = {
                 ` `,
                 (0, x.jsx)(`a`, {
                   className: `link link-primary`,
-                  href: `${mr}/blob/main/mobile/ios/README.md`,
+                  href: `${mr}/blob/main/packages/apps/mobile/native/ios/README.md`,
                   target: `_blank`,
                   rel: `noreferrer`,
-                  children: `mobile/ios`
+                  children: `packages/apps/mobile/native/ios`
                 }),
                 ` `,
                 `and`,
                 ` `,
                 (0, x.jsx)(`a`, {
                   className: `link link-primary`,
-                  href: `${mr}/blob/main/mobile/android/README.md`,
+                  href: `${mr}/blob/main/packages/apps/mobile/native/android/README.md`,
                   target: `_blank`,
                   rel: `noreferrer`,
-                  children: `mobile/android`
+                  children: `packages/apps/mobile/native/android`
                 }),
                 `.`
               ]

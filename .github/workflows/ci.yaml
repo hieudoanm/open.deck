@@ -349,21 +349,21 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: packages/apps/desktop/linux
+          workspaces: packages/apps/desktop/native/linux
 
       - name: Build Linux companion
-        working-directory: packages/apps/desktop/linux
+        working-directory: packages/apps/desktop/native/linux
         run: cargo build --release
 
       - name: Rename binary for release
-        working-directory: packages/apps/desktop/linux
+        working-directory: packages/apps/desktop/native/linux
         run: cp target/release/opendeck-linux desktop-native-linux-open-deck
 
       - name: Upload Linux companion
         uses: actions/upload-artifact@v7.0.2
         with:
           name: desktop-native-linux-open-deck
-          path: packages/apps/desktop/linux/desktop-native-linux-open-deck
+          path: packages/apps/desktop/native/linux/desktop-native-linux-open-deck
           if-no-files-found: error
           retention-days: 7
 
@@ -388,16 +388,16 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/apps/mobile/android/**/*.gradle*', 'packages/apps/mobile/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/apps/mobile/native/android/**/*.gradle*', 'packages/apps/mobile/native/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: ${{ runner.os }}-gradle-
 
       - name: Build debug APK
-        working-directory: packages/apps/mobile/android
+        working-directory: packages/apps/mobile/native/android
         run: ./gradlew assembleDebug --no-daemon --console=plain
 
       - name: Prepare APK artifact
         shell: bash
-        run: cp packages/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile-native-android-open-deck.apk
+        run: cp packages/apps/mobile/native/android/app/build/outputs/apk/debug/app-debug.apk mobile-native-android-open-deck.apk
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7.0.2
@@ -420,25 +420,25 @@ jobs:
         run: brew install xcodegen
 
       - name: Build iOS app
-        working-directory: packages/apps/mobile/ios
+        working-directory: packages/apps/mobile/native/ios
         run: |
           xcodegen generate
           xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug build CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/mobile/ios/build"
+            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/mobile/native/ios/build"
 
       - name: Package iOS app
-        working-directory: packages/apps/mobile/ios
+        working-directory: packages/apps/mobile/native/ios
         run: |
           cd build/Build/Products/Debug-iphonesimulator
-          zip -qry "$GITHUB_WORKSPACE/packages/apps/mobile/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
+          zip -qry "$GITHUB_WORKSPACE/packages/apps/mobile/native/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
 
       - name: Upload iOS app
         uses: actions/upload-artifact@v7.0.2
         with:
           name: mobile-native-ios-open-deck
-          path: packages/apps/mobile/ios/mobile-native-ios-open-deck.app.zip
+          path: packages/apps/mobile/native/ios/mobile-native-ios-open-deck.app.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -585,29 +585,29 @@ jobs:
         run: brew install xcodegen
 
       - name: Build macOS companion
-        working-directory: packages/apps/desktop/macos
+        working-directory: packages/apps/desktop/native/macos
         run: |
           xcodegen generate
           xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac \
             -configuration Debug build CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/desktop/macos/build"
+            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/desktop/native/macos/build"
 
       - name: Package macOS companion
-        working-directory: packages/apps/desktop/macos
+        working-directory: packages/apps/desktop/native/macos
         run: |
           APP="build/Build/Products/Debug/OpenDeckMac.app"
           STAGE="$(mktemp -d)"
           cp -R "$APP" "$STAGE/"
           ln -s /Applications "$STAGE/Applications"
           hdiutil create -volname OpenDeck -srcfolder "$STAGE" -ov -format UDZO \
-            "$GITHUB_WORKSPACE/packages/apps/desktop/macos/desktop-native-macos-open-deck.dmg"
+            "$GITHUB_WORKSPACE/packages/apps/desktop/native/macos/desktop-native-macos-open-deck.dmg"
           rm -rf "$STAGE"
 
       - name: Upload macOS companion
         uses: actions/upload-artifact@v7.0.2
         with:
           name: desktop-native-macos-open-deck
-          path: packages/apps/desktop/macos/desktop-native-macos-open-deck.dmg
+          path: packages/apps/desktop/native/macos/desktop-native-macos-open-deck.dmg
           if-no-files-found: error
           retention-days: 7
 
@@ -629,7 +629,7 @@ jobs:
           dotnet-version: 11.0.100
 
       - name: Restore NuGet packages
-        run: dotnet restore packages/apps/desktop/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
+        run: dotnet restore packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
 
       - name: Build WinUI 3 app
         shell: pwsh
@@ -652,7 +652,7 @@ jobs:
       - name: Rename executable for release
         shell: bash
         run: |
-          EXE="$(find packages/apps/desktop/windows/OpenDeckWinUI/bin -name OpenDeckWinUI.exe | head -n 1)"
+          EXE="$(find packages/apps/desktop/native/windows/OpenDeckWinUI/bin -name OpenDeckWinUI.exe | head -n 1)"
           cp "$EXE" desktop-native-windows-open-deck.exe
 
       - name: Upload Windows companion

@@ -13,7 +13,7 @@ port, copy the pairing token, and show a QR code for the phone app.
 ## Build & run
 
 ```powershell
-cd packages/apps/desktop/windows
+cd packages/apps/desktop/native/windows
 dotnet build OpenDeckWinUI.sln -c Release
 .\OpenDeckWinUI\bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\OpenDeckWinUI.exe
 ```

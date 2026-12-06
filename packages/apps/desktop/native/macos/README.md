@@ -16,7 +16,7 @@ pair — no typing IPs and tokens.
 SwiftPM (canonical sources in `Sources/OpenDeckMac/`):
 
 ```bash
-cd packages/apps/desktop/macos
+cd packages/apps/desktop/native/macos
 swift run OpenDeckMac
 ```
 

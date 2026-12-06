@@ -2,7 +2,7 @@
 
 OpenDeck desktop web console: React 19 + Vite + TypeScript + Tailwind CSS
 v4 + daisyUI 5. Browser port of the native desktop companions
-(`packages/apps/desktop/linux`, `packages/apps/desktop/macos`, `packages/apps/desktop/windows`) — server status,
+(`packages/apps/desktop/native/linux`, `packages/apps/desktop/native/macos`, `packages/apps/desktop/native/windows`) — server status,
 pairing QR, launch settings, and the full remote-desktop/admin surface —
 talking to `open-deck-server` over the protocol in `crates/open-deck-server/README.md`.
 

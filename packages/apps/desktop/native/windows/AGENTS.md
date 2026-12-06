@@ -1,4 +1,4 @@
-# AGENTS.md — packages/apps/desktop/windows
+# AGENTS.md — packages/apps/desktop/native/windows
 
 OpenDeck Windows companion: WinUI 3 (Windows App SDK 1.6), .NET 8,
 `net8.0-windows10.0.19041.0`, unpackaged (`WindowsPackageType=None`).
@@ -6,7 +6,7 @@ OpenDeck Windows companion: WinUI 3 (Windows App SDK 1.6), .NET 8,
 ## Commands
 
 ```powershell
-cd packages/apps/desktop/windows
+cd packages/apps/desktop/native/windows
 dotnet build OpenDeckWinUI.sln -c Release
 dotnet build OpenDeckWinUI/OpenDeckWinUI.csproj -c Release
 ```

@@ -1,8 +1,8 @@
 # Mobile app — Android
 
-The Android client (`packages/apps/mobile/android`, Kotlin + Jetpack Compose,
-package `com.opendeck.app`, minSdk 26) shows the live desktop stream and turns
-touches and keys into input events for `open-deck-server`.
+The Android client (`packages/apps/mobile/native/android`, Kotlin + Jetpack
+Compose, package `com.opendeck.app`, minSdk 26) shows the live desktop stream
+and turns touches and keys into input events for `open-deck-server`.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ touches and keys into input events for `open-deck-server`.
 ## Build & install
 
 ```sh
-cd packages/apps/mobile/android
+cd packages/apps/mobile/native/android
 ./gradlew installDebug        # build + install on a connected device
 ./gradlew assembleDebug       # APK at app/build/outputs/apk/debug/
 ./gradlew lint testDebugUnitTest

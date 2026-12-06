@@ -9,12 +9,12 @@ mirrored by `crates/open-deck-core/src/protocol.rs`.
 
 ## Structure
 
-| Directory  | Platform          | Stack                                     |
-| ---------- | ----------------- | ----------------------------------------- |
-| `macos/`   | macOS 14+         | SwiftUI (SwiftPM + xcodegen)              |
-| `linux/`   | Linux             | Rust + GTK4/libadwaita                    |
-| `windows/` | Windows           | WinUI 3 (.NET 8, unpackaged)              |
-| `web/`     | Browser + desktop | React 19 + Vite + Tauri v2 (`src-tauri/`) |
+| Directory         | Platform          | Stack                                     |
+| ----------------- | ----------------- | ----------------------------------------- |
+| `native/macos/`   | macOS 14+         | SwiftUI (SwiftPM + xcodegen)              |
+| `native/linux/`   | Linux             | Rust + GTK4/libadwaita                    |
+| `native/windows/` | Windows           | WinUI 3 (.NET 8, unpackaged)              |
+| `web/`            | Browser + desktop | React 19 + Vite + Tauri v2 (`src-tauri/`) |
 
 The actual streaming/input logic lives in `crates/open-deck-server/`; the native apps are
 launchers + pairing UX. `web/` reuses the `packages/apps/mobile/web` component library and
@@ -24,13 +24,13 @@ talks to any reachable server over the wire protocol
 
 ```bash
 # macOS
-cd packages/apps/desktop/macos && swift build        # or: xcodegen generate && open OpenDeckMac.xcodeproj
+cd packages/apps/desktop/native/macos && swift build        # or: xcodegen generate && open OpenDeckMac.xcodeproj
 
 # Linux (needs GTK4/libadwaita dev packages)
-cd packages/apps/desktop/linux && cargo build --release
+cd packages/apps/desktop/native/linux && cargo build --release
 
 # Windows
-cd packages/apps/desktop/windows && dotnet build OpenDeckWinUI.sln -c Release
+cd packages/apps/desktop/native/windows && dotnet build OpenDeckWinUI.sln -c Release
 
 # Web console + Tauri shell
 cd packages/apps/desktop/web && pnpm install && pnpm dev        # vite dev, port 5174

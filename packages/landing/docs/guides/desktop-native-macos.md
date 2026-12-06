@@ -16,7 +16,7 @@ Requires macOS 14+.
 Canonical sources are the SwiftPM package in `Sources/OpenDeckMac/`:
 
 ```sh
-cd packages/apps/desktop/macos
+cd packages/apps/desktop/native/macos
 swift build
 swift run OpenDeckMac
 ```

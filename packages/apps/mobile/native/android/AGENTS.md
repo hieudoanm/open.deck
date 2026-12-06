@@ -1,4 +1,4 @@
-# AGENTS.md — packages/apps/mobile/android
+# AGENTS.md — packages/apps/mobile/native/android
 
 OpenDeck Android client: Kotlin + Jetpack Compose (Material 3), OkHttp
 WebSocket, coroutines. Single-module Gradle project (`:app`), no version
@@ -7,7 +7,7 @@ catalog — dependency versions live in `app/build.gradle.kts`.
 ## Commands
 
 ```bash
-cd packages/apps/mobile/android
+cd packages/apps/mobile/native/android
 ./gradlew assembleDebug        # debug APK
 ./gradlew installDebug         # build + install on device
 ./gradlew lint testDebugUnitTest

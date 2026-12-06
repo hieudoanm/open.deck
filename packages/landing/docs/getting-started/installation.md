@@ -23,14 +23,14 @@ The binary lands at `target/release/open-deck-server`.
 **Android**
 
 ```sh
-cd packages/apps/mobile/android
+cd packages/apps/mobile/native/android
 ./gradlew installDebug
 ```
 
 **iOS**
 
 ```sh
-cd packages/apps/mobile/ios
+cd packages/apps/mobile/native/ios
 xcodegen generate
 open OpenDeck.xcodeproj
 ```
@@ -42,21 +42,21 @@ Then build and run the `OpenDeck` scheme on a device or simulator.
 **macOS**
 
 ```sh
-cd packages/apps/desktop/macos
+cd packages/apps/desktop/native/macos
 swift run OpenDeckMac
 ```
 
 **Linux** (GTK4 + libadwaita dev packages required)
 
 ```sh
-cd packages/apps/desktop/linux
+cd packages/apps/desktop/native/linux
 cargo build --release
 ```
 
 **Windows**
 
 ```sh
-cd packages/apps/desktop/windows
+cd packages/apps/desktop/native/windows
 dotnet build OpenDeckWinUI.sln -c Release
 ```
 

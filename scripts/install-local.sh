@@ -60,7 +60,7 @@ install_server() {
 
 # ---------- android ----------
 install_android() {
-    local gradlew="$REPO_ROOT/packages/apps/mobile/android/gradlew"
+    local gradlew="$REPO_ROOT/packages/apps/mobile/native/android/gradlew"
     if [[ ! -x "$gradlew" ]]; then
         echo "error: $gradlew not found or not executable" >&2
         exit 1
@@ -71,9 +71,9 @@ install_android() {
     fi
 
     echo "Building OpenDeck Android APK (debug)..."
-    (cd "$REPO_ROOT/packages/apps/mobile/android" && ./gradlew assembleDebug)
+    (cd "$REPO_ROOT/packages/apps/mobile/native/android" && ./gradlew assembleDebug)
 
-    local apk="$REPO_ROOT/packages/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+    local apk="$REPO_ROOT/packages/apps/mobile/native/android/app/build/outputs/apk/debug/app-debug.apk"
     if [[ ! -f "$apk" ]]; then
         echo "error: build finished but $apk is missing" >&2
         exit 1

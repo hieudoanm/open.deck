@@ -68,14 +68,14 @@ See [`01-requirements.md`](01-requirements.md).
 
 ## 6. Application surface
 
-| Surface                                           | Purpose                                  |
-| ------------------------------------------------- | ---------------------------------------- |
-| `crates/open-deck-server/`                        | Rust companion server + embedded web UI  |
-| `packages/apps/mobile/web/`                       | React+Vite client (Tauri-wrapped mobile) |
-| `packages/apps/mobile/{ios,android}`              | Native mobile apps                       |
-| `packages/apps/desktop/{macos,linux,windows,web}` | Native + web companions                  |
-| `packages/landing`                                | Next.js site → GitHub Pages              |
-| `assets/`                                         | Branding/demo sources                    |
+| Surface                                     | Purpose                                  |
+| ------------------------------------------- | ---------------------------------------- |
+| `crates/open-deck-server/`                  | Rust companion server + embedded web UI  |
+| `packages/apps/mobile/web/`                 | React+Vite client (Tauri-wrapped mobile) |
+| `packages/apps/mobile/native/{ios,android}` | Native mobile apps                       |
+| `packages/apps/desktop/{native,web}`        | Native + web companions                  |
+| `packages/landing`                          | Next.js site → GitHub Pages              |
+| `assets/`                                   | Branding/demo sources                    |
 
 ## 7. Technical architecture
 

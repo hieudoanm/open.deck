@@ -13,7 +13,7 @@ conventions.
 └──────────────────────────────┼──────────────────────┘
         ws://host:port/ws?token=… (LAN only)
         ┌──────────┬──────────┬──────────┐
-   packages/apps/mobile/web   packages/apps/mobile/ios  packages/apps/mobile/android  packages/apps/desktop/* (companions)
+   packages/apps/mobile/web   packages/apps/mobile/native/ios  packages/apps/mobile/native/android  packages/apps/desktop/* (companions)
    (React+Vite, Tauri-wrapped for mobile; native SwiftUI/Kotlin)
 ```
 
@@ -33,17 +33,17 @@ protocol.rs` — update together.
 
 ## Components
 
-| Path                            | Role                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| `crates/open-deck-server/`      | Rust Axum server: WS endpoint, xcap capture, enigo input, embedded web UI |
-| `packages/apps/mobile/web/`     | React+Vite client (Tauri-wrapped for mobile)                              |
-| `packages/apps/mobile/ios`      | Native iOS app (SwiftUI, xcodegen)                                        |
-| `packages/apps/mobile/android`  | Native Android app (Kotlin/Compose, gradlew)                              |
-| `packages/apps/desktop/macos`   | macOS companion (SwiftUI)                                                 |
-| `packages/apps/desktop/linux`   | Linux companion (GTK4/libadwaita, cargo)                                  |
-| `packages/apps/desktop/windows` | Windows companion (WinUI 3, dotnet)                                       |
-| `packages/apps/desktop/web`     | Browser/Tauri console                                                     |
-| `packages/landing`              | Next.js site → GitHub Pages                                               |
+| Path                                   | Role                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `crates/open-deck-server/`             | Rust Axum server: WS endpoint, xcap capture, enigo input, embedded web UI |
+| `packages/apps/mobile/web/`            | React+Vite client (Tauri-wrapped for mobile)                              |
+| `packages/apps/mobile/native/ios`      | Native iOS app (SwiftUI, xcodegen)                                        |
+| `packages/apps/mobile/native/android`  | Native Android app (Kotlin/Compose, gradlew)                              |
+| `packages/apps/desktop/native/macos`   | macOS companion (SwiftUI)                                                 |
+| `packages/apps/desktop/native/linux`   | Linux companion (GTK4/libadwaita, cargo)                                  |
+| `packages/apps/desktop/native/windows` | Windows companion (WinUI 3, dotnet)                                       |
+| `packages/apps/desktop/web`            | Browser/Tauri console                                                     |
+| `packages/landing`                     | Next.js site → GitHub Pages                                               |
 
 ## Protocol
 

@@ -1,4 +1,4 @@
-# AGENTS.md — packages/apps/desktop/macos
+# AGENTS.md — packages/apps/desktop/native/macos
 
 OpenDeck macOS companion: SwiftUI app (macOS 14+, Swift 5.10) that manages the
 `open-deck-server` child process. Two parallel source trees exist — keep them
@@ -7,7 +7,7 @@ behaviorally aligned.
 ## Commands
 
 ```bash
-cd packages/apps/desktop/macos
+cd packages/apps/desktop/native/macos
 swift build                 # SwiftPM (Sources/OpenDeckMac)
 swift run OpenDeckMac
 # or

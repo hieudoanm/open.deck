@@ -76,7 +76,10 @@ ${swiftRows}
 ]
 `;
 writeFileSync(
-  join(root, 'packages/apps/mobile/ios/OpenDeck/Bookmarks/BookmarksData.swift'),
+  join(
+    root,
+    'packages/apps/mobile/native/ios/OpenDeck/Bookmarks/BookmarksData.swift'
+  ),
   swift
 );
 
@@ -113,7 +116,7 @@ ${ktRows}
 writeFileSync(
   join(
     root,
-    'packages/apps/mobile/android/app/src/main/java/io/github/hieudoanm/open/deck/app/BookmarksData.kt'
+    'packages/apps/mobile/native/android/app/src/main/java/io/github/hieudoanm/open/deck/app/BookmarksData.kt'
   ),
   kt
 );

@@ -4,11 +4,11 @@ Phone clients for OpenDeck — the "Stream Deck" side of the product. All apps
 speak the same WebSocket protocol as `open-deck-server` (`crates/open-deck-server/README.md`):
 live JPEG desktop frames in, JSON mouse/keyboard messages out.
 
-| Directory  | Platform | Stack                                      |
-| ---------- | -------- | ------------------------------------------ |
-| `android/` | Android  | Kotlin, Jetpack Compose, OkHttp            |
-| `ios/`     | iOS      | SwiftUI, URLSessionWebSocketTask, xcodegen |
-| `web/`     | Any      | React + Vite (also the Tauri mobile shell) |
+| Directory         | Platform | Stack                                      |
+| ----------------- | -------- | ------------------------------------------ |
+| `native/android/` | Android  | Kotlin, Jetpack Compose, OkHttp            |
+| `native/ios/`     | iOS      | SwiftUI, URLSessionWebSocketTask, xcodegen |
+| `web/`            | Any      | React + Vite (also the Tauri mobile shell) |
 
 Pairing comes from the desktop companions' QR / `opendeck://connect` link.
 Links may carry `tls_port=` — when present (or a **Secure connection**

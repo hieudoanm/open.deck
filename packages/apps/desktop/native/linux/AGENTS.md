@@ -1,4 +1,4 @@
-# AGENTS.md — packages/apps/desktop/linux
+# AGENTS.md — packages/apps/desktop/native/linux
 
 OpenDeck Linux companion: Rust + GTK4 (`gtk4` 0.11) + libadwaita
 (`libadwaita` 0.9) + `qrcode` 0.14. Single binary `opendeck-linux`, one source
@@ -7,7 +7,7 @@ file.
 ## Commands
 
 ```bash
-cd packages/apps/desktop/linux
+cd packages/apps/desktop/native/linux
 cargo build --release
 cargo run --release
 cargo fmt --all -- --check

@@ -16,15 +16,15 @@ events — all over a single WebSocket on your local network.
 
 ## Components
 
-| Component          | What it is                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `open-deck-server` | Rust server (`crates/open-deck-server/`) — screen capture + WS stream + input injection |
-| Android app        | Kotlin app (`packages/apps/mobile/android`) — the phone client                          |
-| iOS app            | SwiftUI app (`packages/apps/mobile/ios`) — the phone client                             |
-| macOS app          | SwiftUI companion (`packages/apps/desktop/macos`) — runs the server, shows a pairing QR |
-| Linux app          | GTK4/libadwaita companion (`packages/apps/desktop/linux`)                               |
-| Windows app        | WinUI companion (`packages/apps/desktop/windows`)                                       |
-| Desktop web        | Browser/Tauri console (`packages/apps/desktop/web`) — stream, pairing QR, server admin  |
+| Component          | What it is                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `open-deck-server` | Rust server (`crates/open-deck-server/`) — screen capture + WS stream + input injection        |
+| Android app        | Kotlin app (`packages/apps/mobile/native/android`) — the phone client                          |
+| iOS app            | SwiftUI app (`packages/apps/mobile/native/ios`) — the phone client                             |
+| macOS app          | SwiftUI companion (`packages/apps/desktop/native/macos`) — runs the server, shows a pairing QR |
+| Linux app          | GTK4/libadwaita companion (`packages/apps/desktop/native/linux`)                               |
+| Windows app        | WinUI companion (`packages/apps/desktop/native/windows`)                                       |
+| Desktop web        | Browser/Tauri console (`packages/apps/desktop/web`) — stream, pairing QR, server admin         |
 
 ## Interfaces
 
