@@ -53,3 +53,6 @@ Thumbs.db
 # Tracers
 .tracers-cache/
 .tracers/cache/
+
+# tracers
+.tracers/cache/
