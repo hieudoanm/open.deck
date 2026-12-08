@@ -230,8 +230,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  desktop-web-quality:
-    name: Desktop - Web - Quality
+  desktop-tauri-quality:
+    name: Desktop Tauri - Quality
     runs-on: ubuntu-latest
 
     steps:
@@ -265,10 +265,10 @@ jobs:
   # Build the desktop web console as native Tauri bundles per OS. The
   # beforeBuildCommand in src-tauri/tauri.conf.json runs `pnpm build`
   # (tsc -b && vite build -> dist/) before cargo compiles the shell.
-  desktop-web-tauri:
-    name: Desktop - Web - Tauri (${{ matrix.artifact }})
+  desktop-tauri-build:
+    name: Desktop Tauri - Build (${{ matrix.os }})
     needs:
-      - desktop-web-quality
+      - desktop-tauri-quality
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -276,13 +276,17 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            artifact: desktop-web-tauri-macos-arm64
-          - os: macos-15-intel
-            artifact: desktop-web-tauri-macos-x64
-          - os: windows-latest
-            artifact: desktop-web-tauri-windows-x64
+            artifact: desktop-tauri-macos-arm64
+          - os: macos-26-intel
+            artifact: desktop-tauri-macos-x64
           - os: ubuntu-latest
-            artifact: desktop-web-tauri-linux-x64
+            artifact: desktop-tauri-linux-x64
+          - os: ubuntu-26.04-arm
+            artifact: desktop-tauri-linux-arm64
+          - os: windows-latest
+            artifact: desktop-tauri-windows-x64
+          - os: windows-11-arm
+            artifact: desktop-tauri-windows-arm64
 
     steps:
       - name: Checkout repository
@@ -746,7 +750,7 @@ jobs:
       - desktop-native-linux
       - desktop-native-macos
       - desktop-native-windows
-      - desktop-web-tauri
+      - desktop-tauri-build
       - mobile-native-android
       - mobile-native-ios
       - mobile-web-android
@@ -808,10 +812,10 @@ jobs:
           name: mobile-web-ios-open-deck
           path: dist
 
-      - name: Download Desktop Web Tauri bundles
+      - name: Download Desktop Tauri bundles
         uses: actions/download-artifact@v8.0.2
         with:
-          pattern: desktop-web-tauri-*
+          pattern: desktop-tauri-*
           path: tauri
           merge-multiple: true
 
@@ -827,13 +831,19 @@ jobs:
             | while read -r f; do
               base="$(basename "$f")"
               case "$base" in
-                *aarch64.dmg)     out="desktop-web-macos-arm64-open-deck.dmg" ;;
-                *_x64.dmg)        out="desktop-web-macos-x64-open-deck.dmg" ;;
-                *_x64_en-US.msi)  out="desktop-web-windows-x64-open-deck.msi" ;;
-                *_x64-setup.exe)  out="desktop-web-windows-x64-open-deck-setup.exe" ;;
-                *_amd64.deb)      out="desktop-web-linux-x64-open-deck.deb" ;;
-                *_amd64.AppImage) out="desktop-web-linux-x64-open-deck.AppImage" ;;
-                *_amd64.rpm)      out="desktop-web-linux-x64-open-deck.rpm" ;;
+                *aarch64.dmg)      out="desktop-web-macos-arm64-open-deck.dmg" ;;
+                *_arm64.dmg)       out="desktop-web-macos-arm64-open-deck.dmg" ;;
+                *_x64.dmg)         out="desktop-web-macos-x64-open-deck.dmg" ;;
+                *_arm64_en-US.msi) out="desktop-web-windows-arm64-open-deck.msi" ;;
+                *_x64_en-US.msi)   out="desktop-web-windows-x64-open-deck.msi" ;;
+                *_arm64-setup.exe) out="desktop-web-windows-arm64-open-deck-setup.exe" ;;
+                *_x64-setup.exe)   out="desktop-web-windows-x64-open-deck-setup.exe" ;;
+                *_arm64.deb)       out="desktop-web-linux-arm64-open-deck.deb" ;;
+                *_amd64.deb)       out="desktop-web-linux-x64-open-deck.deb" ;;
+                *_arm64.AppImage)  out="desktop-web-linux-arm64-open-deck.AppImage" ;;
+                *_amd64.AppImage)  out="desktop-web-linux-x64-open-deck.AppImage" ;;
+                *_aarch64.rpm)     out="desktop-web-linux-arm64-open-deck.rpm" ;;
+                *_amd64.rpm)       out="desktop-web-linux-x64-open-deck.rpm" ;;
                 *)                out="$base" ;;
               esac
               cp "$f" "dist-tauri/$out"

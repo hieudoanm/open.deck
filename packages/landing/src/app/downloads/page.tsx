@@ -57,18 +57,7 @@ const DESKTOP: DownloadCell[] = [
   },
 ];
 
-const DESKTOP_WEB: DownloadCell[] = [
-  {
-    name: 'macOS (Apple Silicon)',
-    icon: PiAppleLogo,
-    desc: 'Tauri build of the desktop web console — stream, pairing QR, server admin. Unsigned; right-click → Open on first launch.',
-    assets: [
-      {
-        label: 'Apple Silicon (.dmg)',
-        href: `${ASSET}/desktop-web-macos-arm64-open-deck.dmg`,
-      },
-    ],
-  },
+const DESKTOP_WEB_X64: DownloadCell[] = [
   {
     name: 'macOS (Intel)',
     icon: PiAppleLogo,
@@ -111,6 +100,54 @@ const DESKTOP_WEB: DownloadCell[] = [
       {
         label: 'rpm',
         href: `${ASSET}/desktop-web-linux-x64-open-deck.rpm`,
+      },
+    ],
+  },
+];
+
+const DESKTOP_WEB_ARM: DownloadCell[] = [
+  {
+    name: 'macOS (Apple Silicon)',
+    icon: PiAppleLogo,
+    desc: 'Tauri build of the desktop web console — stream, pairing QR, server admin. Unsigned; right-click → Open on first launch.',
+    assets: [
+      {
+        label: 'Apple Silicon (.dmg)',
+        href: `${ASSET}/desktop-web-macos-arm64-open-deck.dmg`,
+      },
+    ],
+  },
+  {
+    name: 'Windows (ARM64)',
+    icon: PiWindowsLogo,
+    desc: 'Tauri build of the desktop web console for Windows on ARM — MSI or NSIS setup.',
+    assets: [
+      {
+        label: 'ARM64 (.msi)',
+        href: `${ASSET}/desktop-web-windows-arm64-open-deck.msi`,
+      },
+      {
+        label: 'ARM64 (setup.exe)',
+        href: `${ASSET}/desktop-web-windows-arm64-open-deck-setup.exe`,
+      },
+    ],
+  },
+  {
+    name: 'Linux (ARM64)',
+    icon: PiLinuxLogo,
+    desc: 'Tauri build of the desktop web console for ARM64 Linux — AppImage, deb or rpm.',
+    assets: [
+      {
+        label: 'ARM64 AppImage',
+        href: `${ASSET}/desktop-web-linux-arm64-open-deck.AppImage`,
+      },
+      {
+        label: 'ARM64 deb',
+        href: `${ASSET}/desktop-web-linux-arm64-open-deck.deb`,
+      },
+      {
+        label: 'ARM64 rpm',
+        href: `${ASSET}/desktop-web-linux-arm64-open-deck.rpm`,
       },
     ],
   },
@@ -265,8 +302,14 @@ const Downloads: FC = () => (
       },
       {
         icon: PiDesktopTower,
-        title: 'Desktop web console',
-        cells: DESKTOP_WEB,
+        title: 'Desktop (x86_64)',
+        cells: DESKTOP_WEB_X64,
+        dropdown: true,
+      },
+      {
+        icon: PiDesktopTower,
+        title: 'Desktop (ARM)',
+        cells: DESKTOP_WEB_ARM,
         dropdown: true,
       },
       { icon: PiAndroidLogo, title: 'Mobile', cells: MOBILE },

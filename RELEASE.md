@@ -49,12 +49,14 @@ Same UI as `packages/apps/mobile/web`, wrapped as installable apps.
 
 [`packages/apps/desktop/web`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/web) — the browser port of the desktop companions, wrapped as installable desktop apps via Tauri. Unsigned builds; the `.app`/`.msi` may need a right-click → Open on first launch.
 
-| Platform            | Asset                                                                                                         | Notes                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| macOS Apple Silicon | [dmg][dl-desktop-web-mac-arm]                                                                                 | drag app to Applications   |
-| macOS Intel         | [dmg][dl-desktop-web-mac-x64]                                                                                 |                            |
-| Windows x86_64      | [msi][dl-desktop-web-win-msi] / [setup.exe][dl-desktop-web-win-exe]                                           |                            |
-| Linux x86_64        | [AppImage][dl-desktop-web-linux-appimage] / [deb][dl-desktop-web-linux-deb] / [rpm][dl-desktop-web-linux-rpm] | AppImage: `chmod +x` first |
+| Platform            | Asset                                                                                                                     | Notes                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| macOS Apple Silicon | [dmg][dl-desktop-web-mac-arm]                                                                                             | drag app to Applications   |
+| macOS Intel         | [dmg][dl-desktop-web-mac-x64]                                                                                             |                            |
+| Windows x86_64      | [msi][dl-desktop-web-win-msi] / [setup.exe][dl-desktop-web-win-exe]                                                       |                            |
+| Windows ARM64       | [msi][dl-desktop-web-win-arm-msi] / [setup.exe][dl-desktop-web-win-arm-exe]                                               |                            |
+| Linux x86_64        | [AppImage][dl-desktop-web-linux-appimage] / [deb][dl-desktop-web-linux-deb] / [rpm][dl-desktop-web-linux-rpm]             | AppImage: `chmod +x` first |
+| Linux ARM64         | [AppImage][dl-desktop-web-linux-arm-appimage] / [deb][dl-desktop-web-linux-arm-deb] / [rpm][dl-desktop-web-linux-arm-rpm] | AppImage: `chmod +x` first |
 
 ### Quick start
 
@@ -122,3 +124,8 @@ Pair any client with the LAN address and token — or paste the QR/`opendeck://`
 [dl-desktop-web-linux-appimage]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-x64-open-deck.AppImage
 [dl-desktop-web-linux-deb]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-x64-open-deck.deb
 [dl-desktop-web-linux-rpm]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-x64-open-deck.rpm
+[dl-desktop-web-win-arm-msi]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-windows-arm64-open-deck.msi
+[dl-desktop-web-win-arm-exe]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-windows-arm64-open-deck-setup.exe
+[dl-desktop-web-linux-arm-appimage]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-arm64-open-deck.AppImage
+[dl-desktop-web-linux-arm-deb]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-arm64-open-deck.deb
+[dl-desktop-web-linux-arm-rpm]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-web-linux-arm64-open-deck.rpm
