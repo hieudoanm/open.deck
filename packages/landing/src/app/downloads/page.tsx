@@ -142,22 +142,30 @@ const SERVER: DownloadCell[] = [
   {
     name: 'Linux',
     icon: PiLinuxLogo,
-    desc: 'open-deck-server for x86_64 GNU/Linux. Needs PipeWire/portal screen-capture support.',
+    desc: 'open-deck-server for x86_64 and ARM64 GNU/Linux. Needs PipeWire/portal screen-capture support.',
     assets: [
       {
         label: 'x86_64',
         href: `${ASSET}/server-open-deck-x86_64-unknown-linux-gnu`,
+      },
+      {
+        label: 'ARM64',
+        href: `${ASSET}/server-open-deck-aarch64-unknown-linux-gnu`,
       },
     ],
   },
   {
     name: 'Windows',
     icon: PiWindowsLogo,
-    desc: 'open-deck-server for Windows 10/11, x86_64.',
+    desc: 'open-deck-server for Windows 10/11, x86_64 and ARM64.',
     assets: [
       {
         label: '.exe',
         href: `${ASSET}/server-open-deck-x86_64-pc-windows-msvc.exe`,
+      },
+      {
+        label: 'ARM64 (.exe)',
+        href: `${ASSET}/server-open-deck-aarch64-pc-windows-msvc.exe`,
       },
     ],
   },

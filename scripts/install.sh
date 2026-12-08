@@ -46,8 +46,12 @@ install_server() {
         linux/x86_64)   asset="server-open-deck-x86_64-unknown-linux-gnu" ;;
         linux/aarch64)  asset="server-open-deck-aarch64-unknown-linux-gnu" ;;
         mingw*|msys*|cygwin*|windows*)
-            echo "Windows: download server-open-deck-x86_64-pc-windows-msvc.exe manually" >&2
-            echo "  ${BASE_URL}/server-open-deck-x86_64-pc-windows-msvc.exe" >&2
+            case "$arch" in
+                aarch64) asset="server-open-deck-aarch64-pc-windows-msvc.exe" ;;
+                *)       asset="server-open-deck-x86_64-pc-windows-msvc.exe" ;;
+            esac
+            echo "Windows: download ${asset} manually" >&2
+            echo "  ${BASE_URL}/${asset}" >&2
             return 1 ;;
         *)
             echo "unsupported platform: $os/$arch" >&2

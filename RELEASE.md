@@ -13,9 +13,11 @@ The companion process that captures the screen and brokers client connections. E
 | Platform            | Asset                                |
 | ------------------- | ------------------------------------ |
 | Linux x86_64        | [linux][dl-server-linux]             |
+| Linux ARM64         | [linux-arm][dl-server-linux-arm]     |
 | macOS Apple Silicon | [apple-silicon][dl-server-macos-arm] |
 | macOS Intel         | [intel][dl-server-macos-intel]       |
 | Windows x86_64      | [windows][dl-server-windows]         |
+| Windows ARM64       | [windows-arm][dl-server-windows-arm] |
 
 #### Native desktop companions
 
@@ -101,9 +103,11 @@ Pair any client with the LAN address and token — or paste the QR/`opendeck://`
 ### Download links
 
 [dl-server-linux]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-unknown-linux-gnu
+[dl-server-linux-arm]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-aarch64-unknown-linux-gnu
 [dl-server-macos-arm]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-aarch64-apple-darwin
 [dl-server-macos-intel]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-apple-darwin
 [dl-server-windows]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-x86_64-pc-windows-msvc.exe
+[dl-server-windows-arm]: https://github.com/hieudoanm/open.deck/releases/latest/download/server-open-deck-aarch64-pc-windows-msvc.exe
 [dl-desktop-linux]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-linux-open-deck
 [dl-desktop-macos-dmg]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-macos-open-deck.dmg
 [dl-desktop-windows]: https://github.com/hieudoanm/open.deck/releases/latest/download/desktop-native-windows-open-deck.exe
