@@ -6,7 +6,7 @@ description = "OpenDeck wire protocol, pairing-token store, and auth helpers"
 license = "MIT"
 
 [dependencies]
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 rand = "=0.10.4"
 http = "=1.6.0"
 
