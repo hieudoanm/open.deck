@@ -634,7 +634,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 11.0.100
+          dotnet-version: 11.0.101
 
       - name: Restore NuGet packages
         run: dotnet restore packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
