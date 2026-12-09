@@ -21,7 +21,6 @@ export const metadata: Metadata = {
 };
 
 const GITHUB = 'https://github.com/hieudoanm/open.deck';
-const RELEASE_PAGE = `${GITHUB}/releases`;
 const ASSET = `${GITHUB}/releases/latest/download`;
 
 const DESKTOP: DownloadCell[] = [
@@ -233,7 +232,7 @@ const MOBILE: DownloadCell[] = [
   },
 ];
 
-const MOBILE_WEB: DownloadCell[] = [
+const MOBILE_WEB_EXTRA: DownloadCell[] = [
   {
     name: 'Android (Tauri)',
     icon: PiAndroidLogo,
@@ -293,13 +292,8 @@ const Downloads: FC = () => (
   <DownloadsTemplate
     title="Download OpenDeck"
     tagline="Turn an old phone into a stream deck for your PC — server on Windows, macOS or Linux; app on Android or iOS."
+    releaseUrl={`${GITHUB}/releases/latest`}
     sections={[
-      {
-        icon: PiDesktopTower,
-        title: 'Desktop companions',
-        cells: DESKTOP,
-        dropdown: true,
-      },
       {
         icon: PiDesktopTower,
         title: 'Desktop (x86_64)',
@@ -312,8 +306,17 @@ const Downloads: FC = () => (
         cells: DESKTOP_WEB_ARM,
         dropdown: true,
       },
-      { icon: PiAndroidLogo, title: 'Mobile', cells: MOBILE },
-      { icon: PiAndroidLogo, title: 'Mobile web (Tauri)', cells: MOBILE_WEB },
+      {
+        icon: PiDesktopTower,
+        title: 'Desktop (native)',
+        cells: DESKTOP,
+        dropdown: true,
+      },
+      {
+        icon: PiAndroidLogo,
+        title: 'Mobile',
+        cells: [...MOBILE, ...MOBILE_WEB_EXTRA],
+      },
       { icon: PiHardDrives, title: 'Server', cells: SERVER, dropdown: true },
     ]}
     panels={[
