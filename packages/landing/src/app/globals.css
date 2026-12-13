@@ -3,13 +3,13 @@
 
 @plugin 'daisyui' {
   themes:
-    opendeck-dark --default,
-    opendeck-light;
+    opendeck-light --default,
+    opendeck-dark;
 }
 
 @plugin 'daisyui/theme' {
   name: 'opendeck-light';
-  default: false;
+  default: true;
   prefersdark: false;
   color-scheme: 'light';
   --color-base-100: oklch(1 0 0);
@@ -65,7 +65,7 @@
 
 @plugin 'daisyui/theme' {
   name: 'opendeck-dark';
-  default: true;
+  default: false;
   prefersdark: true;
   color-scheme: 'dark';
   --color-base-100: oklch(0.14 0 0);
