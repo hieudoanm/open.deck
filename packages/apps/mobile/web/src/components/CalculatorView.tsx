@@ -63,7 +63,7 @@ const ROWS: GridBtn[][] = [
 ];
 
 const BTN_CLS =
-  "rounded-lg transition-colors active:opacity-70 min-h-9 text-sm";
+  "rounded-full transition-colors active:opacity-70 min-h-9 text-sm";
 
 const btnCls = (v: GridBtn["variant"]) => {
   switch (v) {

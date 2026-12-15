@@ -15,7 +15,7 @@ export const UnitPicker = ({
   return (
     <div className="relative">
       <button
-        className="bg-base-200 text-base-content/70 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm"
+        className="bg-base-200 text-base-content/70 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm"
         onClick={() => setOpen((o) => !o)}
       >
         {current?.label}

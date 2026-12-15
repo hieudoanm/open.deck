@@ -5,23 +5,41 @@
   default: true;
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #0b0d10;
-  --color-base-200: #14181f;
-  --color-base-300: #1c222b;
-  --color-base-content: #eef1f5;
-  --color-primary: #4f8cff;
-  --color-primary-content: #ffffff;
-  --color-secondary: #1c222b;
-  --color-accent: #4f8cff;
-  --color-neutral: #2a313c;
-  --color-info: #4f8cff;
-  --color-success: #34c77b;
-  --color-error: #ff5d5d;
-  --color-warning: #f5a524;
-  --radius-field: 0.625rem;
-  --radius-box: 1rem;
+  --color-base-100: oklch(0.14 0 0);
+  --color-base-200: oklch(0.18 0 0);
+  --color-base-300: oklch(0.24 0 0);
+  --color-base-content: oklch(0.95 0 0);
+  --color-primary: oklch(0.95 0 0);
+  --color-primary-content: oklch(0.12 0 0);
+  --color-secondary: oklch(0.7 0 0);
+  --color-secondary-content: oklch(0.12 0 0);
+  --color-accent: oklch(0.95 0 0);
+  --color-accent-content: oklch(0.12 0 0);
+  --color-neutral: oklch(0.7 0 0);
+  --color-neutral-content: oklch(0.12 0 0);
+  --color-info: oklch(0.7 0 0);
+  --color-info-content: oklch(0.12 0 0);
+  --color-success: oklch(0.7 0 0);
+  --color-success-content: oklch(0.12 0 0);
+  --color-warning: oklch(0.75 0 0);
+  --color-warning-content: oklch(0.12 0 0);
+  --color-error: oklch(0.7 0.15 25);
+  --color-error-content: oklch(0.98 0 0);
+  --radius-selector: 9999px;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
 @theme {
-  --color-muted: #8a93a3;
+  --color-muted: oklch(0.65 0 0);
+}
+
+/* Fully-rounded, flat buttons (ollama.com style) */
+.btn {
+  border-radius: 9999px;
 }

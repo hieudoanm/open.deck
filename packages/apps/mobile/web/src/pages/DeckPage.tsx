@@ -42,9 +42,9 @@ const PAGE_COUNT = 15 + BOOKMARK_PAGES.length;
 const CALC_PAGE = 13;
 
 const NAV_BTN_CLS =
-  "size-8 rounded-full border border-neutral bg-base-300 text-base-content text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-white active:border-primary";
+  "size-8 rounded-full border border-neutral bg-base-300 text-base-content text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-primary-content active:border-primary";
 const ICON_BTN_CLS =
-  "size-8 rounded-full border border-neutral bg-base-300 text-primary text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-white active:border-primary";
+  "size-8 rounded-full border border-neutral bg-base-300 text-primary text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-primary-content active:border-primary";
 const ICON_BTN_DANGER_CLS =
   "size-8 rounded-full border border-error/40 bg-base-300 text-error text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-error active:text-white active:border-error";
 const WAKE_BADGE_CLS =
@@ -60,7 +60,7 @@ const INPUT_TYPES = new Set([
   "run_action",
 ]);
 const VERSION_BTN_CLS =
-  "text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral bg-base-300 text-muted cursor-pointer shrink-0 active:bg-primary active:text-white active:border-primary";
+  "text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral bg-base-300 text-muted cursor-pointer shrink-0 active:bg-primary active:text-primary-content active:border-primary";
 
 export const DeckPage = ({
   host,

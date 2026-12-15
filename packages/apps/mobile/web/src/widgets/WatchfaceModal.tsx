@@ -72,9 +72,9 @@ export const WatchfaceModal = ({ onClose }: { onClose: () => void }) => {
           <button
             key={f}
             className={cx(
-              "cursor-pointer rounded border-0 px-2 py-0.5 text-[10px] uppercase",
+              "cursor-pointer rounded-full border-0 px-2 py-0.5 text-[10px] uppercase",
               face === f
-                ? "bg-primary text-white"
+                ? "bg-primary text-primary-content"
                 : "bg-base-300 text-muted hover:text-base-content",
             )}
             onClick={() => setFace(f)}

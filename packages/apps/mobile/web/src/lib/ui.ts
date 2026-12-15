@@ -70,10 +70,10 @@ export const wtInputLargeCls =
 export const wtActionsCls = "flex flex-wrap gap-2 mt-auto";
 
 export const miniBtnCls =
-  "inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-lg text-xs px-3 py-1 cursor-pointer hover:border-primary";
+  "inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-full text-xs px-3 py-1 cursor-pointer hover:border-primary";
 
 export const miniBtnLargeCls =
-  "inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-lg text-xs px-4 py-2 cursor-pointer hover:border-primary";
+  "inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-full text-xs px-4 py-2 cursor-pointer hover:border-primary";
 
 export const miniBtnDangerCls = "text-error";
 

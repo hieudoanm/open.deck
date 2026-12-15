@@ -109,9 +109,9 @@ export const PomodoroWidget = ({ className }: { className?: string }) => {
               <button
                 key={p.label}
                 className={cx(
-                  "cursor-pointer rounded border-0 px-1.5 py-px text-[10px]",
+                  "cursor-pointer rounded-full border-0 px-1.5 py-px text-[10px]",
                   i === presetIdx
-                    ? "bg-primary text-white"
+                    ? "bg-primary text-primary-content"
                     : "bg-base-300 text-muted hover:text-base-content",
                 )}
                 onClick={() => applyPreset(i)}
@@ -166,7 +166,7 @@ export const PomodoroWidget = ({ className }: { className?: string }) => {
         </button>
         <button
           className={cx(
-            "flex size-11 cursor-pointer items-center justify-center rounded-full border-0 text-white",
+            "text-primary-content flex size-11 cursor-pointer items-center justify-center rounded-full border-0",
             accent ? "bg-primary" : "bg-success",
           )}
           onClick={toggle}

@@ -1284,8 +1284,7 @@ var l = o((e) => {
               (e = e.displayName),
               (e ||=
                 ((e = t.displayName || t.name || ``),
-                e === `` ? `ForwardRef` : `ForwardRef(` + e + `)`)),
-              e
+                e === `` ? `ForwardRef` : `ForwardRef(` + e + `)`))
             );
           case he:
             return (
@@ -1898,11 +1897,8 @@ Error generating stack: ` +
     }
     function A(e) {
       var t = e[zt];
-      return (
-        (t ||= e[zt] =
-          { hoistableStyles: new Map(), hoistableScripts: new Map() }),
-        t
-      );
+      return (t ||= e[zt] =
+        { hoistableStyles: new Map(), hoistableScripts: new Map() });
     }
     function j(e) {
       e[Bt] = !0;
@@ -6522,7 +6518,7 @@ Error generating stack: ` +
               Hc(null, a))
             : (Bo(), (t.child = e.child), (t.flags |= 128), null);
       if ((Lo(t), sm(o))) {
-        if (((r = o.nextSibling && o.nextSibling.dataset), r)) var l = r.dgst;
+        if ((r = o.nextSibling && o.nextSibling.dataset)) var l = r.dgst;
         return (
           (r = l),
           r !== `` &&
@@ -9680,7 +9676,7 @@ Error generating stack: ` +
             break;
           }
           e: {
-            switch (((r = e), (o = a), o)) {
+            switch (((r = e), (o = a))) {
               case 0:
               case 1:
                 throw Error(i(345));
@@ -13711,7 +13707,7 @@ Error generating stack: ` +
       );
     }
     function uh(e) {
-      return e ? ((e = Fi), e) : Fi;
+      return e ? (e = Fi) : Fi;
     }
     function dh(e, t, n, r, i, a) {
       ((i = uh(i)),
@@ -14203,8 +14199,7 @@ Error generating stack: ` +
       return (
         (e = d(t)),
         (e = e === null ? null : p(e)),
-        (e = e === null ? null : e.stateNode),
-        e
+        (e = e === null ? null : e.stateNode)
       );
     };
     var qh = {
@@ -14593,7 +14588,7 @@ Error generating stack: ` +
     return t > 0 ? `${t}d ${n}h` : n > 0 ? `${n}h ${r}m` : `${r}m`;
   },
   ae = (e) => String(e).padStart(2, `0`),
-  oe = new Date(`2026-12-06T16:52:38.149Z`),
+  oe = new Date(`2026-12-15T14:31:04.298Z`),
   se = `0.0.1`,
   ce = `${oe.getFullYear()}.${ae(oe.getMonth() + 1)}.${ae(oe.getDate())}.${ae(oe.getHours())}.${ae(oe.getMinutes())}.${ae(oe.getSeconds())}`,
   le = {
@@ -16415,8 +16410,8 @@ var O = {
   un = `w-full bg-base-300 border border-neutral rounded-lg text-base-content px-3 py-2 text-sm focus:outline-1 focus:outline-primary`,
   dn = `w-full bg-base-300 border border-neutral rounded-lg text-base-content px-4 py-3 text-sm focus:outline-1 focus:outline-primary`,
   fn = `flex flex-wrap gap-2 mt-auto`,
-  pn = `inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-lg text-xs px-3 py-1 cursor-pointer hover:border-primary`,
-  mn = `inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-lg text-xs px-4 py-2 cursor-pointer hover:border-primary`,
+  pn = `inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-full text-xs px-3 py-1 cursor-pointer hover:border-primary`,
+  mn = `inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-full text-xs px-4 py-2 cursor-pointer hover:border-primary`,
   hn = `text-error`,
   gn = `text-success not-italic`,
   _n = `text-error not-italic`,
@@ -16623,7 +16618,7 @@ var O = {
       { label: ``, variant: `mem` }
     ]
   ],
-  Tn = `rounded-lg transition-colors active:opacity-70 min-h-9 text-sm`,
+  Tn = `rounded-full transition-colors active:opacity-70 min-h-9 text-sm`,
   En = (e) => {
     switch (e) {
       case `sci`:
@@ -17149,7 +17144,7 @@ var O = {
       className: `relative`,
       children: [
         (0, x.jsxs)(`button`, {
-          className: `bg-base-200 text-base-content/70 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm`,
+          className: `bg-base-200 text-base-content/70 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm`,
           onClick: () => i((e) => !e),
           children: [
             a?.label,
@@ -17945,7 +17940,7 @@ var O = {
             (0, x.jsx)(
               `button`,
               {
-                className: `flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-sm text-white active:bg-blue-500`,
+                className: `flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm text-white active:bg-white/30`,
                 onPointerDown: (e) => e.stopPropagation(),
                 onClick: () => n({ type: `key`, key: t, state: `press` }),
                 children: e
@@ -18702,7 +18697,7 @@ var O = {
                 e &&
                   (0, x.jsx)(`button`, {
                     className: k(
-                      `inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-lg text-xs px-3 py-1 cursor-pointer hover:border-primary`,
+                      `inline-flex items-center gap-1 bg-base-300 border border-neutral rounded-full text-xs px-3 py-1 cursor-pointer hover:border-primary`,
                       `text-error`
                     ),
                     onClick: () => {
@@ -18865,9 +18860,9 @@ var O = {
                 `button`,
                 {
                   className: k(
-                    `cursor-pointer rounded border-0 px-1.5 py-px text-[10px]`,
+                    `cursor-pointer rounded-full border-0 px-1.5 py-px text-[10px]`,
                     n === t
-                      ? `bg-primary text-white`
+                      ? `bg-primary text-primary-content`
                       : `bg-base-300 text-muted hover:text-base-content`
                   ),
                   onClick: () => ee(n),
@@ -18933,7 +18928,7 @@ var O = {
             }),
             (0, x.jsx)(`button`, {
               className: k(
-                `flex size-11 cursor-pointer items-center justify-center rounded-full border-0 text-white`,
+                `flex size-11 cursor-pointer items-center justify-center rounded-full border-0 text-primary-content`,
                 re ? `bg-primary` : `bg-success`
               ),
               onClick: te,
@@ -19174,9 +19169,9 @@ var O = {
               `button`,
               {
                 className: k(
-                  `cursor-pointer rounded border-0 px-2 py-0.5 text-[10px] uppercase`,
+                  `cursor-pointer rounded-full border-0 px-2 py-0.5 text-[10px] uppercase`,
                   t === e
-                    ? `bg-primary text-white`
+                    ? `bg-primary text-primary-content`
                     : `bg-base-300 text-muted hover:text-base-content`
                 ),
                 onClick: () => n(e),
@@ -19999,8 +19994,8 @@ var O = {
   Ai = Sn(Ut),
   ji = 15 + Ai.length,
   Mi = 13,
-  Ni = `size-8 rounded-full border border-neutral bg-base-300 text-base-content text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-white active:border-primary`,
-  Pi = `size-8 rounded-full border border-neutral bg-base-300 text-primary text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-white active:border-primary`,
+  Ni = `size-8 rounded-full border border-neutral bg-base-300 text-base-content text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-primary-content active:border-primary`,
+  Pi = `size-8 rounded-full border border-neutral bg-base-300 text-primary text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-primary-content active:border-primary`,
   Fi = `size-8 rounded-full border border-error/40 bg-base-300 text-error text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-error active:text-white active:border-error`,
   Ii = `text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral text-muted shrink-0`,
   Li = new Set([
@@ -20011,7 +20006,7 @@ var O = {
     `text`,
     `run_action`
   ]),
-  Ri = `text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral bg-base-300 text-muted cursor-pointer shrink-0 active:bg-primary active:text-white active:border-primary`,
+  Ri = `text-xs font-semibold px-2 py-0.5 rounded-full border border-neutral bg-base-300 text-muted cursor-pointer shrink-0 active:bg-primary active:text-primary-content active:border-primary`,
   zi = ({ host: e, port: t, token: n, onClose: r }) => {
     let i = window.location.protocol === `https:`,
       a = `${i ? `https` : `http`}://${e}:${t}`,

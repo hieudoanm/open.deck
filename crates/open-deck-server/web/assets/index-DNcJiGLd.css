@@ -64,7 +64,6 @@
     --font-mono:
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
       'Courier New', monospace;
-    --color-blue-500: oklch(62.3% 0.214 259.815);
     --color-black: #000;
     --color-white: #fff;
     --spacing: 0.25rem;
@@ -106,7 +105,7 @@
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
-    --color-muted: #8a93a3;
+    --color-muted: oklch(65% 0 0);
   }
 }
 @layer base {
@@ -617,21 +616,34 @@
       --lightningcss-light: ;
       --lightningcss-dark: initial;
       color-scheme: dark;
-      --color-base-100: #0b0d10;
-      --color-base-200: #14181f;
-      --color-base-300: #1c222b;
-      --color-base-content: #eef1f5;
-      --color-primary: #4f8cff;
-      --color-primary-content: #fff;
-      --color-secondary: #1c222b;
-      --color-accent: #4f8cff;
-      --color-neutral: #2a313c;
-      --color-info: #4f8cff;
-      --color-success: #34c77b;
-      --color-error: #ff5d5d;
-      --color-warning: #f5a524;
-      --radius-field: 0.625rem;
-      --radius-box: 1rem;
+      --color-base-100: oklch(14% 0 0);
+      --color-base-200: oklch(18% 0 0);
+      --color-base-300: oklch(24% 0 0);
+      --color-base-content: oklch(95% 0 0);
+      --color-primary: oklch(95% 0 0);
+      --color-primary-content: oklch(12% 0 0);
+      --color-secondary: oklch(70% 0 0);
+      --color-secondary-content: oklch(12% 0 0);
+      --color-accent: oklch(95% 0 0);
+      --color-accent-content: oklch(12% 0 0);
+      --color-neutral: oklch(70% 0 0);
+      --color-neutral-content: oklch(12% 0 0);
+      --color-info: oklch(70% 0 0);
+      --color-info-content: oklch(12% 0 0);
+      --color-success: oklch(70% 0 0);
+      --color-success-content: oklch(12% 0 0);
+      --color-warning: oklch(75% 0 0);
+      --color-warning-content: oklch(12% 0 0);
+      --color-error: oklch(70% 0.15 25);
+      --color-error-content: oklch(98% 0 0);
+      --radius-selector: 9999px;
+      --radius-field: 0.25rem;
+      --radius-box: 0.5rem;
+      --size-selector: 0.25rem;
+      --size-field: 0.25rem;
+      --border: 1px;
+      --depth: 0;
+      --noise: 0;
     }
   }
   :where(:root),
@@ -639,41 +651,67 @@
     --lightningcss-light: ;
     --lightningcss-dark: initial;
     color-scheme: dark;
-    --color-base-100: #0b0d10;
-    --color-base-200: #14181f;
-    --color-base-300: #1c222b;
-    --color-base-content: #eef1f5;
-    --color-primary: #4f8cff;
-    --color-primary-content: #fff;
-    --color-secondary: #1c222b;
-    --color-accent: #4f8cff;
-    --color-neutral: #2a313c;
-    --color-info: #4f8cff;
-    --color-success: #34c77b;
-    --color-error: #ff5d5d;
-    --color-warning: #f5a524;
-    --radius-field: 0.625rem;
-    --radius-box: 1rem;
+    --color-base-100: oklch(14% 0 0);
+    --color-base-200: oklch(18% 0 0);
+    --color-base-300: oklch(24% 0 0);
+    --color-base-content: oklch(95% 0 0);
+    --color-primary: oklch(95% 0 0);
+    --color-primary-content: oklch(12% 0 0);
+    --color-secondary: oklch(70% 0 0);
+    --color-secondary-content: oklch(12% 0 0);
+    --color-accent: oklch(95% 0 0);
+    --color-accent-content: oklch(12% 0 0);
+    --color-neutral: oklch(70% 0 0);
+    --color-neutral-content: oklch(12% 0 0);
+    --color-info: oklch(70% 0 0);
+    --color-info-content: oklch(12% 0 0);
+    --color-success: oklch(70% 0 0);
+    --color-success-content: oklch(12% 0 0);
+    --color-warning: oklch(75% 0 0);
+    --color-warning-content: oklch(12% 0 0);
+    --color-error: oklch(70% 0.15 25);
+    --color-error-content: oklch(98% 0 0);
+    --radius-selector: 9999px;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
   }
   :root:has(input.theme-controller[value='opendeck']:checked) {
     --lightningcss-light: ;
     --lightningcss-dark: initial;
     color-scheme: dark;
-    --color-base-100: #0b0d10;
-    --color-base-200: #14181f;
-    --color-base-300: #1c222b;
-    --color-base-content: #eef1f5;
-    --color-primary: #4f8cff;
-    --color-primary-content: #fff;
-    --color-secondary: #1c222b;
-    --color-accent: #4f8cff;
-    --color-neutral: #2a313c;
-    --color-info: #4f8cff;
-    --color-success: #34c77b;
-    --color-error: #ff5d5d;
-    --color-warning: #f5a524;
-    --radius-field: 0.625rem;
-    --radius-box: 1rem;
+    --color-base-100: oklch(14% 0 0);
+    --color-base-200: oklch(18% 0 0);
+    --color-base-300: oklch(24% 0 0);
+    --color-base-content: oklch(95% 0 0);
+    --color-primary: oklch(95% 0 0);
+    --color-primary-content: oklch(12% 0 0);
+    --color-secondary: oklch(70% 0 0);
+    --color-secondary-content: oklch(12% 0 0);
+    --color-accent: oklch(95% 0 0);
+    --color-accent-content: oklch(12% 0 0);
+    --color-neutral: oklch(70% 0 0);
+    --color-neutral-content: oklch(12% 0 0);
+    --color-info: oklch(70% 0 0);
+    --color-info-content: oklch(12% 0 0);
+    --color-success: oklch(70% 0 0);
+    --color-success-content: oklch(12% 0 0);
+    --color-warning: oklch(75% 0 0);
+    --color-warning-content: oklch(12% 0 0);
+    --color-error: oklch(70% 0.15 25);
+    --color-error-content: oklch(98% 0 0);
+    --radius-selector: 9999px;
+    --radius-field: 0.25rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
   }
 }
 @layer components;
@@ -3391,14 +3429,26 @@
   .active\:bg-base-300:active {
     background-color: var(--color-base-300);
   }
-  .active\:bg-blue-500:active {
-    background-color: var(--color-blue-500);
-  }
   .active\:bg-error:active {
     background-color: var(--color-error);
   }
   .active\:bg-primary:active {
     background-color: var(--color-primary);
+  }
+  .active\:bg-white\/30:active {
+    background-color: #ffffff4d;
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .active\:bg-white\/30:active {
+      background-color: color-mix(
+        in oklab,
+        var(--color-white) 30%,
+        transparent
+      );
+    }
+  }
+  .active\:text-primary-content:active {
+    color: var(--color-primary-content);
   }
   .active\:text-white:active {
     color: var(--color-white);
@@ -3417,6 +3467,9 @@
       border-color: var(--color-neutral);
     }
   }
+}
+.btn {
+  border-radius: 9999px;
 }
 @keyframes rotator {
   89.9999%,

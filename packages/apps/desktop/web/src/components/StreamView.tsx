@@ -178,7 +178,7 @@ export const StreamView = ({
         ].map(([label, key]) => (
           <button
             key={key}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-sm text-white active:bg-blue-500"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm text-white active:bg-white/30"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => send({ type: "key", key, state: "press" })}
           >
