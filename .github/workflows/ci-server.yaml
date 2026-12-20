@@ -1,0 +1,230 @@
+name: CI / Server
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-server-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server-quality:
+    name: Server - Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: .
+
+      - name: Install Linux dependencies
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+            /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config clang libclang-dev \
+            libpipewire-0.3-dev libspa-0.2-dev libdrm-dev libgbm-dev \
+            libegl-dev libwayland-dev libxkbcommon-dev libxcb1-dev \
+            libxcb-randr0-dev libx11-dev libxrandr-dev
+
+      - name: Rust fmt
+        run: cargo fmt --all -- --check
+
+      - name: Rust clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run Rust tests
+        run: cargo test --workspace
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2.91.5
+        with:
+          tool: cargo-audit
+
+      - name: Audit dependencies
+        run: cargo audit
+  server-build:
+    name: Server - Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    if: github.event_name != 'pull_request'
+    needs:
+      - server-quality
+      - web-build
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - macos-26-intel
+          - ubuntu-latest
+          - ubuntu-26.04-arm
+          - windows-latest
+          - windows-11-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: .
+
+      - name: Download web build
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: server-web
+          path: crates/open-deck-server/web
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+            /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config clang libclang-dev \
+            libpipewire-0.3-dev libspa-0.2-dev libdrm-dev libgbm-dev \
+            libegl-dev libwayland-dev libxkbcommon-dev libxcb1-dev \
+            libxcb-randr0-dev libx11-dev libxrandr-dev
+
+      - name: Build release binary
+        run: cargo build --release -p open-deck-server
+
+      # Rename to server-open-deck-<target-triple> so artifacts don't collide.
+      - name: Rename binary for release
+        shell: bash
+        run: |
+          case "${{ matrix.os }}" in
+            ubuntu-latest) mv target/release/open-deck-server server-open-deck-x86_64-unknown-linux-gnu ;;
+            ubuntu-26.04-arm) mv target/release/open-deck-server server-open-deck-aarch64-unknown-linux-gnu ;;
+            macos-latest) mv target/release/open-deck-server server-open-deck-aarch64-apple-darwin ;;
+            macos-26-intel) mv target/release/open-deck-server server-open-deck-x86_64-apple-darwin ;;
+            windows-latest) mv target/release/open-deck-server.exe server-open-deck-x86_64-pc-windows-msvc.exe ;;
+            windows-11-arm) mv target/release/open-deck-server.exe server-open-deck-aarch64-pc-windows-msvc.exe ;;
+          esac
+
+      - name: Upload server binary
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: server-open-deck-${{ matrix.os }}
+          path: server-open-deck-*
+          if-no-files-found: error
+          retention-days: 7
+
+  # Lint/format/typecheck the web UI before the expensive Tauri mobile builds.
+  web-quality:
+    name: Web - Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm --filter @opendeck/web format:check
+
+      - name: Lint
+        run: pnpm --filter @opendeck/web lint:check
+
+      - name: Build web UI
+        run: pnpm --filter @opendeck/web build
+
+  # Build the web dashboard (packages/apps/mobile/web) and stage it as
+  # crates/open-deck-server/web so the server binaries embed the latest UI via include_dir.
+  web-build:
+    name: Web - Build
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Build web UI
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @opendeck/web build
+
+      - name: Stage build output for the server
+        run: |
+          rm -rf crates/open-deck-server/web
+          cp -r packages/apps/mobile/web/dist crates/open-deck-server/web
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: server-web
+          path: crates/open-deck-server/web
+          if-no-files-found: error
+          retention-days: 7
+
+  # Merge the per-OS server binaries into a single `server-open-deck` artifact.
+  server-artifacts:
+    name: Server - Artifact
+    needs: server-build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download server binaries
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: server-open-deck-*
+          path: dist
+          merge-multiple: true
+
+      - name: Upload merged server artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: server-open-deck
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
