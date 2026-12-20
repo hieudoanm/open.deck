@@ -134,6 +134,7 @@ jobs:
           retention-days: 7
 
   # Lint/format/typecheck the web UI before the expensive Tauri mobile builds.
+
   web-quality:
     name: Web - Quality
     runs-on: ubuntu-latest
@@ -168,6 +169,7 @@ jobs:
 
   # Build the web dashboard (packages/apps/mobile/web) and stage it as
   # crates/open-deck-server/web so the server binaries embed the latest UI via include_dir.
+
   web-build:
     name: Web - Build
     runs-on: ubuntu-latest
@@ -208,6 +210,7 @@ jobs:
           retention-days: 7
 
   # Merge the per-OS server binaries into a single `server-open-deck` artifact.
+
   server-artifacts:
     name: Server - Artifact
     needs: server-build
@@ -265,6 +268,7 @@ jobs:
   # Build the desktop web console as native Tauri bundles per OS. The
   # beforeBuildCommand in src-tauri/tauri.conf.json runs `pnpm build`
   # (tsc -b && vite build -> dist/) before cargo compiles the shell.
+
   desktop-tauri-build:
     name: Desktop Tauri - Build (${{ matrix.os }})
     needs:
@@ -670,78 +674,6 @@ jobs:
           path: desktop-native-windows-open-deck.exe
           if-no-files-found: error
           retention-days: 7
-
-  landing-build:
-    name: Landing - Build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 12.30.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Build landing (Next.js static export)
-        run: pnpm --filter @opendeck/landing run build
-
-      - name: Delete stale Pages artifacts
-        if: github.ref == 'refs/heads/master'
-        uses: actions/github-script@v9.0.0
-        with:
-          script: |
-            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: context.runId,
-            });
-            for (const artifact of data.artifacts.filter((a) => a.name === "github-pages" && !a.expired)) {
-              await github.rest.actions.deleteArtifact({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                artifact_id: artifact.id,
-              });
-            }
-
-      - name: Upload landing artifact
-        if: github.ref == 'refs/heads/master'
-        uses: actions/upload-pages-artifact@v5.0.1
-        with:
-          path: packages/landing/out
-
-  landing-deploy:
-    name: Landing - Deploy
-    needs: landing-build
-    if: github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    steps:
-      - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v5.0.1
 
   release:
     name: Release
