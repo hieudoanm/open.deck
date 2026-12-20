@@ -1,0 +1,203 @@
+name: CI / Mobile
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-mobile-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-android:
+    name: Mobile - Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+100000002.0.LTS'
+
+      - name: Cache Gradle
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/apps/mobile/native/android/**/*.gradle*', 'packages/apps/mobile/native/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: ${{ runner.os }}-gradle-
+
+      - name: Build debug APK
+        working-directory: packages/apps/mobile/native/android
+        run: ./gradlew assembleDebug --no-daemon --console=plain
+
+      - name: Prepare APK artifact
+        shell: bash
+        run: cp packages/apps/mobile/native/android/app/build/outputs/apk/debug/app-debug.apk mobile-native-android-open-deck.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mobile-native-android-open-deck
+          path: mobile-native-android-open-deck.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  mobile-ios:
+    name: Mobile - iOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build iOS app
+        working-directory: packages/apps/mobile/native/ios
+        run: |
+          xcodegen generate
+          xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug build CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/mobile/native/ios/build"
+
+      - name: Package iOS app
+        working-directory: packages/apps/mobile/native/ios
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -qry "$GITHUB_WORKSPACE/packages/apps/mobile/native/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
+
+      - name: Upload iOS app
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mobile-native-ios-open-deck
+          path: packages/apps/mobile/native/ios/mobile-native-ios-open-deck.app.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  mobile-tauri:
+    name: Mobile - Tauri (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-latest
+            rust-target: aarch64-linux-android
+          - platform: ios
+            os: macos-latest
+            rust-target: aarch64-apple-ios
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Set up JDK 17
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+100000002.0.LTS'
+
+      - name: Set up Android SDK
+        if: matrix.platform == 'android'
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Set NDK path
+        if: matrix.platform == 'android'
+        run: |
+          NDK_VERSION="$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)"
+          test -n "$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: packages/apps/mobile/web/src-tauri
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Init Android project
+        if: matrix.platform == 'android'
+        working-directory: packages/apps/mobile/web
+        run: |
+          pnpm exec tauri android init --ci
+          pnpm tauri:android:orient
+
+      - name: Build debug APK
+        if: matrix.platform == 'android'
+        working-directory: packages/apps/mobile/web
+        run: pnpm exec tauri android build --ci --debug --apk --target aarch64
+
+      - name: Stage APK
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          APK="$(find packages/apps/mobile/web/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" mobile-web-android-open-deck.apk
+
+      - name: Upload Android APK
+        if: matrix.platform == 'android'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mobile-web-android-open-deck
+          path: mobile-web-android-open-deck.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build iOS archive
+        if: matrix.platform == 'ios'
+        working-directory: packages/apps/mobile/web
+        run: pnpm exec tauri ios build --ci --debug --no-sign --archive-only
+
+      - name: Package iOS archive
+        if: matrix.platform == 'ios'
+        run: |
+          cd packages/apps/mobile/web/src-tauri/gen/apple/build
+          zip -qry "$GITHUB_WORKSPACE/mobile-web-ios-open-deck.xcarchive.zip" opendeck-web_iOS.xcarchive
+
+      - name: Upload iOS archive
+        if: matrix.platform == 'ios'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mobile-web-ios-open-deck
+          path: mobile-web-ios-open-deck.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 7
