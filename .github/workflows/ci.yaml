@@ -61,7 +61,6 @@ jobs:
 
       - name: Audit dependencies
         run: cargo audit
-
   server-build:
     name: Server - Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -134,7 +133,6 @@ jobs:
           retention-days: 7
 
   # Lint/format/typecheck the web UI before the expensive Tauri mobile builds.
-
   web-quality:
     name: Web - Quality
     runs-on: ubuntu-latest
@@ -169,7 +167,6 @@ jobs:
 
   # Build the web dashboard (packages/apps/mobile/web) and stage it as
   # crates/open-deck-server/web so the server binaries embed the latest UI via include_dir.
-
   web-build:
     name: Web - Build
     runs-on: ubuntu-latest
@@ -210,7 +207,6 @@ jobs:
           retention-days: 7
 
   # Merge the per-OS server binaries into a single `server-open-deck` artifact.
-
   server-artifacts:
     name: Server - Artifact
     needs: server-build
@@ -232,153 +228,6 @@ jobs:
           path: dist
           if-no-files-found: error
           retention-days: 7
-
-  desktop-tauri-quality:
-    name: Desktop Tauri - Quality
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 12.30.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Check formatting
-        run: pnpm --filter @opendeck/desktop-web format:check
-
-      - name: Lint
-        run: pnpm --filter @opendeck/desktop-web lint:check
-
-      - name: Build Desktop Web UI
-        run: pnpm --filter @opendeck/desktop-web build
-
-  # Build the desktop web console as native Tauri bundles per OS. The
-  # beforeBuildCommand in src-tauri/tauri.conf.json runs `pnpm build`
-  # (tsc -b && vite build -> dist/) before cargo compiles the shell.
-
-  desktop-tauri-build:
-    name: Desktop Tauri - Build (${{ matrix.os }})
-    needs:
-      - desktop-tauri-quality
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            artifact: desktop-tauri-macos-arm64
-          - os: macos-26-intel
-            artifact: desktop-tauri-macos-x64
-          - os: ubuntu-latest
-            artifact: desktop-tauri-linux-x64
-          - os: ubuntu-26.04-arm
-            artifact: desktop-tauri-linux-arm64
-          - os: windows-latest
-            artifact: desktop-tauri-windows-x64
-          - os: windows-11-arm
-            artifact: desktop-tauri-windows-arm64
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 12.30.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: packages/apps/desktop/web/src-tauri
-
-      - name: Install Linux dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
-            /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev librsvg2-dev patchelf
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build Tauri bundle
-        working-directory: packages/apps/desktop/web
-        run: pnpm exec tauri build
-
-      - name: Upload Tauri bundle
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: ${{ matrix.artifact }}
-          path: packages/apps/desktop/web/src-tauri/target/release/bundle
-          if-no-files-found: error
-          retention-days: 7
-
-  desktop-native-linux:
-    name: Desktop - Native - Linux
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Install system dependencies
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
-            /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libgtk-4-dev libadwaita-1-dev
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: packages/apps/desktop/native/linux
-
-      - name: Build Linux companion
-        working-directory: packages/apps/desktop/native/linux
-        run: cargo build --release
-
-      - name: Rename binary for release
-        working-directory: packages/apps/desktop/native/linux
-        run: cp target/release/opendeck-linux desktop-native-linux-open-deck
-
-      - name: Upload Linux companion
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: desktop-native-linux-open-deck
-          path: packages/apps/desktop/native/linux/desktop-native-linux-open-deck
-          if-no-files-found: error
-          retention-days: 7
-
   mobile-native-android:
     name: Mobile - Native - Android
     runs-on: ubuntu-latest
@@ -418,7 +267,6 @@ jobs:
           path: mobile-native-android-open-deck.apk
           if-no-files-found: error
           retention-days: 7
-
   mobile-native-ios:
     name: Mobile - Native - iOS
     runs-on: macos-latest
@@ -453,7 +301,6 @@ jobs:
           path: packages/apps/mobile/native/ios/mobile-native-ios-open-deck.app.zip
           if-no-files-found: error
           retention-days: 7
-
   mobile-web-android:
     name: Mobile - Web - Android
     needs:
@@ -530,7 +377,6 @@ jobs:
           path: mobile-web-android-open-deck.apk
           if-no-files-found: error
           retention-days: 7
-
   mobile-web-ios:
     name: Mobile - Web - iOS
     needs:
@@ -583,106 +429,10 @@ jobs:
           path: mobile-web-ios-open-deck.xcarchive.zip
           if-no-files-found: error
           retention-days: 7
-
-  desktop-native-macos:
-    name: Desktop - Native - macOS
-    runs-on: macos-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Build macOS companion
-        working-directory: packages/apps/desktop/native/macos
-        run: |
-          xcodegen generate
-          xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac \
-            -configuration Debug build CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/desktop/native/macos/build"
-
-      - name: Package macOS companion
-        working-directory: packages/apps/desktop/native/macos
-        run: |
-          APP="build/Build/Products/Debug/OpenDeckMac.app"
-          STAGE="$(mktemp -d)"
-          cp -R "$APP" "$STAGE/"
-          ln -s /Applications "$STAGE/Applications"
-          hdiutil create -volname OpenDeck -srcfolder "$STAGE" -ov -format UDZO \
-            "$GITHUB_WORKSPACE/packages/apps/desktop/native/macos/desktop-native-macos-open-deck.dmg"
-          rm -rf "$STAGE"
-
-      - name: Upload macOS companion
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: desktop-native-macos-open-deck
-          path: packages/apps/desktop/native/macos/desktop-native-macos-open-deck.dmg
-          if-no-files-found: error
-          retention-days: 7
-
-  desktop-native-windows:
-    name: Desktop - Native - Windows
-    runs-on: windows-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      # The PRI/Appx MSBuild task assemblies that WindowsAppSDK's
-      # MrtCore.PriGen.targets need ship with Visual Studio, not the dotnet
-      # SDK — restore with dotnet, then build with VS's MSBuild.exe.
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6.1.0
-        with:
-          dotnet-version: 11.0.101
-
-      - name: Restore NuGet packages
-        run: dotnet restore packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
-
-      - name: Build WinUI 3 app
-        shell: pwsh
-        run: |
-          # Locate VS MSBuild via vswhere (works for VS2022/2026/BuildTools).
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $install = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
-          $candidates = @()
-          if ($install) {
-            $candidates += Join-Path $install "MSBuild\Current\Bin\amd64\MSBuild.exe"
-            $candidates += Join-Path $install "MSBuild\Current\Bin\MSBuild.exe"
-          }
-          $candidates += Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\*\MSBuild\Current\Bin\amd64\MSBuild.exe" -ErrorAction SilentlyContinue |
-            ForEach-Object { $_.FullName }
-          $msbuild = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $msbuild) { throw "Visual Studio MSBuild.exe not found" }
-          Write-Host "Using $msbuild"
-          & $msbuild "packages\apps\desktop\native\windows\OpenDeckWinUI\OpenDeckWinUI.csproj" /p:Configuration=Release /p:Platform=x64 /v:m /nologo
-
-      - name: Rename executable for release
-        shell: bash
-        run: |
-          EXE="$(find packages/apps/desktop/native/windows/OpenDeckWinUI/bin -name OpenDeckWinUI.exe | head -n 1)"
-          cp "$EXE" desktop-native-windows-open-deck.exe
-
-      - name: Upload Windows companion
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: desktop-native-windows-open-deck
-          path: desktop-native-windows-open-deck.exe
-          if-no-files-found: error
-          retention-days: 7
-
   release:
     name: Release
     needs:
       - server-artifacts
-      - desktop-native-linux
-      - desktop-native-macos
-      - desktop-native-windows
-      - desktop-tauri-build
       - mobile-native-android
       - mobile-native-ios
       - mobile-web-android
@@ -700,24 +450,6 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         with:
           name: server-open-deck
-          path: dist
-
-      - name: Download Linux companion
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: desktop-native-linux-open-deck
-          path: dist
-
-      - name: Download macOS companion
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: desktop-native-macos-open-deck
-          path: dist
-
-      - name: Download Windows companion
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: desktop-native-windows-open-deck
           path: dist
 
       - name: Download Android APK
@@ -744,13 +476,29 @@ jobs:
           name: mobile-web-ios-open-deck
           path: dist
 
-      - name: Download Desktop Tauri bundles
-        uses: actions/download-artifact@v8.0.2
-        with:
-          pattern: desktop-tauri-*
-          path: tauri
-          merge-multiple: true
-
+      - name: Download desktop artifacts (ci-desktop)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha="${{ github.sha }}"
+          run_id=""
+          for i in $(seq 1 60); do
+            run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci-desktop.yaml/runs?head_sha=${sha}&per_page=20" \
+              --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
+            [ -n "$run_id" ] && break
+            sleep 30
+          done
+          if [ -z "$run_id" ]; then
+            echo "No successful ci-desktop run for ${sha}" >&2
+            exit 1
+          fi
+          gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
+            --jq '.artifacts[].name' | while read -r name; do
+              case "$name" in
+                desktop-tauri-*) gh run download "${run_id}" --name "$name" --dir tauri ;;
+                desktop-native-*) gh run download "${run_id}" --name "$name" --dir dist ;;
+              esac
+            done
       - name: Flatten Tauri bundles into release assets
         shell: bash
         run: |
