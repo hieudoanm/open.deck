@@ -64,8 +64,10 @@ jobs:
         include:
           - os: macos-latest
             artifact: desktop-tauri-macos-arm64
+            args: --bundles dmg
           - os: macos-26-intel
             artifact: desktop-tauri-macos-x64
+            args: --bundles dmg
           - os: ubuntu-latest
             artifact: desktop-tauri-linux-x64
           - os: ubuntu-26.04-arm
@@ -113,7 +115,7 @@ jobs:
 
       - name: Build Tauri bundle
         working-directory: packages/apps/desktop/web
-        run: pnpm exec tauri build
+        run: pnpm exec tauri build ${{ matrix.args }}
 
       - name: Upload Tauri bundle
         uses: actions/upload-artifact@v7.0.2
