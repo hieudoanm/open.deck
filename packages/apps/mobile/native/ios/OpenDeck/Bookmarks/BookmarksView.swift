@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Bookmark grid — `POST /open` launches URLs on the host desktop.
 /// Web `BookmarksView` parity; the dataset is generated from
-/// `packages/apps/mobile/web/src/data/bookmarks.ts` by `scripts/gen-bookmarks.mjs`.
+/// `packages/apps/mobile/tauri/src/data/bookmarks.ts` by `scripts/gen-bookmarks.mjs`.
 struct BookmarksView: View {
     @ObservedObject var model: DeckModel
     @State private var opened: String?

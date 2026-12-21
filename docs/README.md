@@ -71,7 +71,7 @@ See [`01-requirements.md`](01-requirements.md).
 | Surface                                     | Purpose                                  |
 | ------------------------------------------- | ---------------------------------------- |
 | `crates/open-deck-server/`                  | Rust companion server + embedded web UI  |
-| `packages/apps/mobile/web/`                 | React+Vite client (Tauri-wrapped mobile) |
+| `packages/apps/mobile/tauri/`               | React+Vite client (Tauri-wrapped mobile) |
 | `packages/apps/mobile/native/{ios,android}` | Native mobile apps                       |
 | `packages/apps/desktop/{native,web}`        | Native + web companions                  |
 | `packages/landing`                          | Next.js site → GitHub Pages              |

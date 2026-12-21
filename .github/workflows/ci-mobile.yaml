@@ -149,28 +149,28 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: packages/apps/mobile/web/src-tauri
+          workspaces: packages/apps/mobile/tauri/src-tauri
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Init Android project
         if: matrix.platform == 'android'
-        working-directory: packages/apps/mobile/web
+        working-directory: packages/apps/mobile/tauri
         run: |
           pnpm exec tauri android init --ci
           pnpm tauri:android:orient
 
       - name: Build debug APK
         if: matrix.platform == 'android'
-        working-directory: packages/apps/mobile/web
+        working-directory: packages/apps/mobile/tauri
         run: pnpm exec tauri android build --ci --debug --apk --target aarch64
 
       - name: Stage APK
         if: matrix.platform == 'android'
         shell: bash
         run: |
-          APK="$(find packages/apps/mobile/web/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+          APK="$(find packages/apps/mobile/tauri/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
           test -n "$APK"
           cp "$APK" mobile-web-android-open-deck.apk
 
@@ -184,13 +184,13 @@ jobs:
           retention-days: 7
       - name: Build iOS archive
         if: matrix.platform == 'ios'
-        working-directory: packages/apps/mobile/web
+        working-directory: packages/apps/mobile/tauri
         run: pnpm exec tauri ios build --ci --debug --no-sign --archive-only
 
       - name: Package iOS archive
         if: matrix.platform == 'ios'
         run: |
-          cd packages/apps/mobile/web/src-tauri/gen/apple/build
+          cd packages/apps/mobile/tauri/src-tauri/gen/apple/build
           zip -qry "$GITHUB_WORKSPACE/mobile-web-ios-open-deck.xcarchive.zip" opendeck-web_iOS.xcarchive
 
       - name: Upload iOS archive

@@ -8,7 +8,7 @@ live JPEG desktop frames in, JSON mouse/keyboard messages out.
 | ----------------- | -------- | ------------------------------------------ |
 | `native/android/` | Android  | Kotlin, Jetpack Compose, OkHttp            |
 | `native/ios/`     | iOS      | SwiftUI, URLSessionWebSocketTask, xcodegen |
-| `web/`            | Any      | React + Vite (also the Tauri mobile shell) |
+| `tauri/`          | Any      | React + Vite (also the Tauri mobile shell) |
 
 Pairing comes from the desktop companions' QR / `opendeck://connect` link.
 Links may carry `tls_port=` — when present (or a **Secure connection**

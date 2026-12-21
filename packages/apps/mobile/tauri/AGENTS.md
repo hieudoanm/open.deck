@@ -91,7 +91,7 @@ web" card → Android APK / iOS release links), `BookmarksView`,
 - After editing, run `make web` (or `pnpm build` + copy `dist/` to
   `crates/open-deck-server/web/`) — `crates/open-deck-server/web/` is committed build output; never edit it.
 - Keep `pnpm-lock.yaml` committed; deps are pinned exact in `package.json`.
-- `src-tauri/Cargo.toml` pins `tauri =2.13.0` / `tauri-build =2.8.0`; verify
+- `src-tauri/Cargo.toml` pins `tauri =2.13.1` / `tauri-build =2.8.1`; verify
   with `cargo check` and `cargo clippy --all-targets -- -D warnings` in
   `src-tauri` (Cargo.lock is committed).
 - Keep `src-tauri/gen/apple/project.yml` and `opendeck-web_iOS/Info.plist`

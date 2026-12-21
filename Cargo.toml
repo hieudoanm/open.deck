@@ -7,5 +7,5 @@ exclude = [
     "packages/apps/desktop/native/linux",
     "packages/apps/desktop/rune",
     "packages/apps/desktop/tauri/src-tauri",
-    "packages/apps/mobile/web/src-tauri",
+    "packages/apps/mobile/tauri/src-tauri",
 ]

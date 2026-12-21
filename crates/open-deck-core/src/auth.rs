@@ -1,7 +1,7 @@
 //! Pairing-token authentication for the HTTP/WebSocket API.
 //!
 //! Every API endpoint requires the pairing token — either as the `token`
-//! query parameter (what the packages/apps/mobile/web clients use) or the
+//! query parameter (what the packages/apps/mobile/tauri clients use) or the
 //! `X-OpenDeck-Token` header (used by the desktop companions). Only the
 //! static web UI, `/health` and `/opendeck-cert.cer` are public.
 //!

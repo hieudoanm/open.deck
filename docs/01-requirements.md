@@ -11,7 +11,7 @@
 - **FR-4** Clients connect via `ws://<host>:<port>/ws?token=<token>`;
   pairing links may carry `tls_port=` for wss/https secure mode;
   `--tls-only` disables plaintext.
-- **FR-5** Web client (`packages/apps/mobile/web`) wrapped by Tauri for iOS/Android;
+- **FR-5** Web client (`packages/apps/mobile/tauri`) wrapped by Tauri for iOS/Android;
   native iOS (SwiftUI) and Android (Kotlin/Compose) apps.
 - **FR-6** Desktop companions: macOS SwiftUI, Linux GTK4, Windows WinUI 3,
   web/Tauri console — manage server lifecycle.

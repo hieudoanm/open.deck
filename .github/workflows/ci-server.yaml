@@ -157,15 +157,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm --filter @opendeck/web format:check
+        run: pnpm --filter @opendeck/mobile-tauri format:check
 
       - name: Lint
-        run: pnpm --filter @opendeck/web lint:check
+        run: pnpm --filter @opendeck/mobile-tauri lint:check
 
       - name: Build web UI
-        run: pnpm --filter @opendeck/web build
+        run: pnpm --filter @opendeck/mobile-tauri build
 
-  # Build the web dashboard (packages/apps/mobile/web) and stage it as
+  # Build the web dashboard (packages/apps/mobile/tauri) and stage it as
   # crates/open-deck-server/web so the server binaries embed the latest UI via include_dir.
   web-build:
     name: Web - Build
@@ -191,12 +191,12 @@ jobs:
       - name: Build web UI
         run: |
           pnpm install --frozen-lockfile
-          pnpm --filter @opendeck/web build
+          pnpm --filter @opendeck/mobile-tauri build
 
       - name: Stage build output for the server
         run: |
           rm -rf crates/open-deck-server/web
-          cp -r packages/apps/mobile/web/dist crates/open-deck-server/web
+          cp -r packages/apps/mobile/tauri/dist crates/open-deck-server/web
 
       - name: Upload web build
         uses: actions/upload-artifact@v7.0.2

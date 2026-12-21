@@ -58,7 +58,7 @@ render a QR code for quick phone setup.
 | Path                                    | Component                                                    | Stack                                     |
 | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
 | `crates/open-deck-server/`              | Companion server (screen capture + input injection)          | Rust, Axum, WebSocket, xcap, enigo        |
-| `packages/apps/mobile/web/`             | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
+| `packages/apps/mobile/tauri/`           | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
 | `packages/apps/mobile/native/android/`  | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
 | `packages/apps/mobile/native/ios/`      | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
 | `packages/apps/desktop/native/linux/`   | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
@@ -96,7 +96,7 @@ Note: the server needs OS permissions to work fully:
   (same Wi-Fi). Enter the PC's LAN IP, port (`47821`), and pairing token.
 - **iOS**: `cd packages/apps/mobile/native/ios && xcodegen generate`, open `OpenDeck.xcodeproj`,
   run on device/simulator. Same connection fields.
-- **Web/Tauri**: `cd packages/apps/mobile/web && pnpm install && pnpm tauri:android:dev` or
+- **Web/Tauri**: `cd packages/apps/mobile/tauri && pnpm install && pnpm tauri:android:dev` or
   `pnpm tauri:ios:dev` builds the Vite web client into a Tauri shell;
   `pnpm build` produces the web bundle that `make web` embeds into the
   server binary (`crates/open-deck-server/web/`).
@@ -128,8 +128,8 @@ The project site and hosted docs live at
 cargo build -p open-deck-server && cargo test --workspace
 
 # web client + embedded server bundle (from repo root)
-make web   # packages/apps/mobile/web vite build -> crates/open-deck-server/web/ (embedded via include_dir)
-# edit packages/apps/mobile/web/src, never the built files in crates/open-deck-server/web/
+make web   # packages/apps/mobile/tauri vite build -> crates/open-deck-server/web/ (embedded via include_dir)
+# edit packages/apps/mobile/tauri/src, never the built files in crates/open-deck-server/web/
 
 # landing site
 pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build

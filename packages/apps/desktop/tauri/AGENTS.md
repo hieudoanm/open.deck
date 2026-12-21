@@ -24,13 +24,13 @@ pnpm lint:check   # eslint
 `src-tauri/` verification: `cd src-tauri && cargo check` /
 `cargo clippy --all-targets -- -D warnings`. `Cargo.lock` is committed;
 `tauri =2.13.1` / `tauri-build =2.8.1` are pinned exact (same as
-`packages/apps/mobile/web`). Desktop targets only — no `gen/apple`/`gen/android`.
+`packages/apps/mobile/tauri`). Desktop targets only — no `gen/apple`/`gen/android`.
 
 ## Structure
 
 - `index.html` — Vite entry; PWA metas, `opendeck` daisyUI theme.
 - `src/App.tsx` — connect ↔ console state; `?host=&port=&token=` URL
-  params prefill and auto-connect (same contract as `packages/apps/mobile/web`).
+  params prefill and auto-connect (same contract as `packages/apps/mobile/tauri`).
 - `src/pages/ConnectPage.tsx` — host/port/token + pairing-link paste.
 - `src/pages/ConsolePage.tsx` — desktop shell: left sidebar nav (Session /
   Host / Network / Tools groups), status bar, WS + `/status` `/ports`
@@ -39,17 +39,17 @@ pnpm lint:check   # eslint
   `OverviewView` (status cards + `/devices` + `/actions`),
   `PairingView` (QR + connection details), `ServerView` (running-server
   readout + launch-command builder), plus the shared admin views ported
-  from `packages/apps/mobile/web` (`SystemView`, `PortsView`, `AppsView`,
+  from `packages/apps/mobile/tauri` (`SystemView`, `PortsView`, `AppsView`,
   `ClipboardView`, `ControlView`, `WorkspacesView`, `IPView`, `DnsView`,
   `BookmarksView`, `CalculatorView`, `ConverterView`, `DetailModal`).
-- `src/widgets/` — info/clock widgets shared with `packages/apps/mobile/web`.
+- `src/widgets/` — info/clock widgets shared with `packages/apps/mobile/tauri`.
 - `src/lib/` — `qr.ts` (`qrcode` → data URL), `pairing.ts` (pairing-link
   parser), `format.ts`, `ui.ts`, plus mobile-shared fetch helpers.
 - `src-tauri/` — Tauri v2 shell (`tauri.conf.json`, Rust lib/bin,
-  capabilities, icons copied from `packages/apps/mobile/web`); `devUrl` is
+  capabilities, icons copied from `packages/apps/mobile/tauri`); `devUrl` is
   `localhost:5174`, `frontendDist` is `../dist`.
 - `src/data/bookmarks.ts` — canonical bookmark list (same file as
-  `packages/apps/mobile/web`; `node scripts/gen-bookmarks.mjs` regenerates natives).
+  `packages/apps/mobile/tauri`; `node scripts/gen-bookmarks.mjs` regenerates natives).
 
 ## Conventions
 

@@ -51,7 +51,7 @@ means capture found no monitor.
   exposes Screen Wake Lock in a secure context; use the TLS port and install the
   cert profile (see [TLS](tls.md)).
 - **Blank page at `/`** — the embedded UI is built from
-  `packages/apps/mobile/web`; if you run a server binary without
+  `packages/apps/mobile/tauri`; if you run a server binary without
   `crates/open-deck-server/web/` populated, only the API works. Rebuild with
   `make web` from the repo root.
 - **`wss://` fails after installing the profile** — profile installed but _full
@@ -67,7 +67,7 @@ means capture found no monitor.
 - **QR opens nothing** — the QR encodes
   `opendeck://connect?host=…&port=…&token=…`, which only the native companions
   register as a deep link. For phones use the web URL or
-  `packages/apps/mobile/web`'s pairing parser instead.
+  `packages/apps/mobile/tauri`'s pairing parser instead.
 
 ## Performance
 

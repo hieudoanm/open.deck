@@ -4,7 +4,7 @@ Browser companion console for `open-deck-server` — the web port of the
 native desktop companions (`packages/apps/desktop/native/linux` GTK4, `packages/apps/desktop/native/macos` SwiftUI,
 `packages/apps/desktop/native/windows` WinUI 3). React 19 + Vite + TypeScript + Tailwind CSS v4
 
-- daisyUI 5, same stack as `packages/apps/mobile/web`.
+- daisyUI 5, same stack as `packages/apps/mobile/tauri`.
 
 ## What it does
 
@@ -64,7 +64,7 @@ pnpm lint:check   # eslint
 
 `src-tauri/` wraps the Vite build in a Tauri v2 desktop app
 (`io.github.hieudoanm.open.deck`, window 1280×800 min 960×600) — the same
-`tauri =2.13.1` / `tauri-build =2.8.1` pins as `packages/apps/mobile/web`. It targets
+`tauri =2.13.1` / `tauri-build =2.8.1` pins as `packages/apps/mobile/tauri`. It targets
 desktop platforms only (no `gen/apple`/`gen/android`); run
 `pnpm tauri:dev`/`pnpm tauri:build` from this directory. `Cargo.lock` is
 committed; `cargo check`/`clippy` apply inside `src-tauri/`.
@@ -76,5 +76,5 @@ the connect screen, so the app works against any reachable
 
 Deployed standalone (any static host), behind the same-origin server, or
 as a native desktop bundle via Tauri. Not wired into `make web` — that
-target embeds `packages/apps/mobile/web` into the server binary; this is an
+target embeds `packages/apps/mobile/tauri` into the server binary; this is an
 alternative console.

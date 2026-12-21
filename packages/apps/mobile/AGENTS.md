@@ -8,14 +8,14 @@ normative spec is `crates/open-deck-server/README.md` (mirrored by `crates/open-
 
 - `native/android/` — Kotlin + Jetpack Compose + OkHttp WebSocket (`AGENTS.md` inside)
 - `native/ios/` — SwiftUI + URLSessionWebSocketTask, xcodegen-generated project (`AGENTS.md` inside)
-- `web/` — React 19 + Vite + Tailwind dashboard, also the Tauri mobile shell
-  and the `packages/apps/mobile/web/dist` build embedded into the server binary (`AGENTS.md` inside)
+- `tauri/` — React 19 + Vite + Tailwind dashboard, also the Tauri mobile shell
+  and the `packages/apps/mobile/tauri/dist` build embedded into the server binary (`AGENTS.md` inside)
 
 ## Commands
 
 Build/test commands live in each subdirectory's `AGENTS.md`/`README.md`.
 The shared web build is `make web` from the repo root (builds
-`packages/apps/mobile/web/dist` → `crates/open-deck-server/web/`).
+`packages/apps/mobile/tauri/dist` → `crates/open-deck-server/web/`).
 
 ## Conventions
 

@@ -7,7 +7,7 @@
 #   make test     cargo test --workspace
 #   make lint     cargo fmt --check + clippy --workspace
 #
-#   make web      build the web UI (packages/apps/mobile/web) and copy dist/ into crates/open-deck-server/web
+#   make web      build the web UI (packages/apps/mobile/tauri) and copy dist/ into crates/open-deck-server/web
 #
 # Server flags: --port (default 47821), --fps, --quality, --max-width,
 # --bind, --token, --actions, --tls-port (HTTPS, default port+1 — always on,
@@ -27,7 +27,7 @@ dev-rel: ## Start the companion server locally (release)
 dev-web: ## Server + web dashboard together (fixed dev token)
 	(cargo run -p open-deck-server -- --port $(PORT) --token dev) & \
 	trap 'kill %1' INT TERM EXIT; \
-	VITE_TOKEN=dev pnpm --filter @opendeck/web dev
+	VITE_TOKEN=dev pnpm --filter @opendeck/mobile-tauri dev
 
 build: ## Release-build the server
 	cargo build --release -p open-deck-server
@@ -39,7 +39,7 @@ lint: ## Format check + clippy for the workspace
 	cargo fmt --all -- --check
 	cargo clippy --workspace --all-targets -- -D warnings
 
-web: ## Build packages/apps/mobile/web (Vite) and copy dist/ into crates/open-deck-server/web
+web: ## Build packages/apps/mobile/tauri (Vite) and copy dist/ into crates/open-deck-server/web
 	pnpm install
-	pnpm --filter @opendeck/web build
-	rm -rf crates/open-deck-server/web && cp -r packages/apps/mobile/web/dist crates/open-deck-server/web
+	pnpm --filter @opendeck/mobile-tauri build
+	rm -rf crates/open-deck-server/web && cp -r packages/apps/mobile/tauri/dist crates/open-deck-server/web

@@ -66,7 +66,7 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   endpoints; parity with iOS `Host/` and omni's Ports/Apps views. `HostApi`
   takes the pairing `token` as a third arg.
 - `BookmarksData.kt`, `BookmarksScreen.kt` — bookmark grid → `POST /open` on
-  the host desktop; data generated from `packages/apps/mobile/web/src/data/bookmarks.ts` by
+  the host desktop; data generated from `packages/apps/mobile/tauri/src/data/bookmarks.ts` by
   `scripts/gen-bookmarks.mjs` (do not edit).
 - `Expr.kt`, `Convert.kt`, `CalculatorScreen.kt`, `ConverterScreen.kt` —
   calculator + unit converter (web `CalculatorView`/`ConverterView` parity);

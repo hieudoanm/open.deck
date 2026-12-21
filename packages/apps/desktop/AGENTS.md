@@ -64,7 +64,7 @@ cd packages/apps/desktop/rune && cargo clippy --all-targets -- -D warnings
   `OPENDECK_HOST`, `OPENDECK_PORT`, `OPENDECK_TOKEN`, and the testing/launcher
   convenience `OPENDECK_AUTOCONNECT=1`.
 - `packages/apps/desktop/tauri/src-tauri` pins `tauri =2.13.1` /
-  `tauri-build =2.8.1` exact (same as `packages/apps/mobile/web`);
+  `tauri-build =2.8.1` exact (same as `packages/apps/mobile/tauri`);
   `Cargo.lock` is committed. Desktop targets only — no
   `gen/apple`/`gen/android`.
 - `packages/apps/desktop/rune` is intentionally excluded from the root Cargo

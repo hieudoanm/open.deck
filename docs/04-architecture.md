@@ -13,7 +13,7 @@ conventions.
 └──────────────────────────────┼──────────────────────┘
         ws://host:port/ws?token=… (LAN only)
         ┌──────────┬──────────┬──────────┐
-   packages/apps/mobile/web   packages/apps/mobile/native/ios  packages/apps/mobile/native/android  packages/apps/desktop/* (companions)
+   packages/apps/mobile/tauri   packages/apps/mobile/native/ios  packages/apps/mobile/native/android  packages/apps/desktop/* (companions)
    (React+Vite, Tauri-wrapped for mobile; native SwiftUI/Kotlin)
 ```
 
@@ -23,7 +23,7 @@ conventions.
   for control — one connection carries both directions.
 - **Token pairing:** random token (or `OPENSDECK_TOKEN`); pairing links
   may add `tls_port=` for secure mode.
-- **Embedded web UI:** `packages/apps/mobile/web` builds to `crates/open-deck-server/web/` via `make
+- **Embedded web UI:** `packages/apps/mobile/tauri` builds to `crates/open-deck-server/web/` via `make
 web`; `include_dir` embeds it — the server binary serves the client.
 - **No cloud:** direct LAN WS; nothing leaves the network.
 - **Protocol mirrored:** `crates/open-deck-server/README.md` spec ↔ `crates/open-deck-core/src/
@@ -36,7 +36,7 @@ protocol.rs` — update together.
 | Path                                   | Role                                                                      |
 | -------------------------------------- | ------------------------------------------------------------------------- |
 | `crates/open-deck-server/`             | Rust Axum server: WS endpoint, xcap capture, enigo input, embedded web UI |
-| `packages/apps/mobile/web/`            | React+Vite client (Tauri-wrapped for mobile)                              |
+| `packages/apps/mobile/tauri/`          | React+Vite client (Tauri-wrapped for mobile)                              |
 | `packages/apps/mobile/native/ios`      | Native iOS app (SwiftUI, xcodegen)                                        |
 | `packages/apps/mobile/native/android`  | Native Android app (Kotlin/Compose, gradlew)                              |
 | `packages/apps/desktop/native/macos`   | macOS companion (SwiftUI)                                                 |

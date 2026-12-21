@@ -38,7 +38,7 @@ Standalone GUI front-ends that find (or spawn) the server for you — pairing QR
 
 #### Mobile — Tauri web clients
 
-Same UI as `packages/apps/mobile/web`, wrapped as installable apps.
+Same UI as `packages/apps/mobile/tauri`, wrapped as installable apps.
 
 | Platform | Asset                              | Notes                                  |
 | -------- | ---------------------------------- | -------------------------------------- |
@@ -89,10 +89,10 @@ Pair any client with the LAN address and token — or paste the QR/`opendeck://`
 ### What's inside
 
 - **Server** (`crates/open-deck-server/`) — Rust + Axum: screen capture, WebSocket fan-out, input injection, clipboard history, host controls, ports/apps/process management, workspaces, TLS, optional TUI. [`README`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md) · [`AGENTS.md`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/AGENTS.md)
-- **Web dashboard** (`packages/apps/mobile/web/`, embedded in the server binary) — React + Vite: stream view, system stats, clock suite, world clock, calculator, converter, bookmarks, DNS/IP tools, NFC (Android), workspaces. [`packages/apps/mobile/web`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/web)
+- **Web dashboard** (`packages/apps/mobile/tauri/`, embedded in the server binary) — React + Vite: stream view, system stats, clock suite, world clock, calculator, converter, bookmarks, DNS/IP tools, NFC (Android), workspaces. [`packages/apps/mobile/tauri`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/tauri)
 - **Desktop web console** (`packages/apps/desktop/tauri/`) — same surface as a desktop web app.
 - **Native companions** — one app per platform, each with its own README: [`packages/apps/desktop/native/linux`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/native/linux) · [`packages/apps/desktop/native/macos`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/native/macos) · [`packages/apps/desktop/native/windows`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/native/windows) · [`packages/apps/mobile/native/ios`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/native/ios) · [`packages/apps/mobile/native/android`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/native/android)
-- **Tauri wrappers** — `packages/apps/mobile/web/src-tauri` produces the installable Android/iOS builds above; `packages/apps/desktop/tauri/src-tauri` produces the desktop bundles above.
+- **Tauri wrappers** — `packages/apps/mobile/tauri/src-tauri` produces the installable Android/iOS builds above; `packages/apps/desktop/tauri/src-tauri` produces the desktop bundles above.
 
 ### Documentation
 

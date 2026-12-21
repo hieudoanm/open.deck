@@ -62,11 +62,11 @@ dotnet build OpenDeckWinUI.sln -c Release
 
 ## Build the web consoles
 
-**Mobile web** (`packages/apps/mobile/web` — the dashboard embedded in the
+**Mobile web** (`packages/apps/mobile/tauri` — the dashboard embedded in the
 server binary, also wrapped for Android/iOS via Tauri)
 
 ```sh
-cd packages/apps/mobile/web
+cd packages/apps/mobile/tauri
 pnpm install
 pnpm dev      # vite dev server
 pnpm build    # tsc -b && vite build -> dist/
