@@ -64,7 +64,8 @@ render a QR code for quick phone setup.
 | `packages/apps/desktop/native/linux/`   | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
 | `packages/apps/desktop/native/macos/`   | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
 | `packages/apps/desktop/native/windows/` | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
-| `packages/apps/desktop/web/`            | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
+| `packages/apps/desktop/tauri/`          | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
+| `packages/apps/desktop/rune/`           | Native desktop console rebuilt from the Tauri reference      | Rust, Rune/rune-kit                       |
 | `packages/landing/`                     | Project site, docs, and downloads                            | Next.js static export                     |
 | `crates/open-deck-server/README.md`     | Wire protocol specification                                  | —                                         |
 

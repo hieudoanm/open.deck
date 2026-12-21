@@ -64,7 +64,7 @@ pnpm lint:check   # eslint
 
 `src-tauri/` wraps the Vite build in a Tauri v2 desktop app
 (`io.github.hieudoanm.open.deck`, window 1280×800 min 960×600) — the same
-`tauri =2.13.0` / `tauri-build =2.8.0` pins as `packages/apps/mobile/web`. It targets
+`tauri =2.13.1` / `tauri-build =2.8.1` pins as `packages/apps/mobile/web`. It targets
 desktop platforms only (no `gen/apple`/`gen/android`); run
 `pnpm tauri:dev`/`pnpm tauri:build` from this directory. `Cargo.lock` is
 committed; `cargo check`/`clippy` apply inside `src-tauri/`.

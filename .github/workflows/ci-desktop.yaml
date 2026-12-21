@@ -41,13 +41,42 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm --filter @opendeck/desktop-web format:check
+        run: pnpm --filter @opendeck/desktop-tauri format:check
 
       - name: Lint
-        run: pnpm --filter @opendeck/desktop-web lint:check
+        run: pnpm --filter @opendeck/desktop-tauri lint:check
 
       - name: Build Desktop Web UI
-        run: pnpm --filter @opendeck/desktop-web build
+        run: pnpm --filter @opendeck/desktop-tauri build
+
+  desktop-rune-quality:
+    name: Desktop Rune - Quality
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: packages/apps/desktop/rune
+
+      - name: Check formatting
+        working-directory: packages/apps/desktop/rune
+        run: cargo fmt -- --check
+
+      - name: Clippy
+        working-directory: packages/apps/desktop/rune
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        working-directory: packages/apps/desktop/rune
+        run: cargo test
 
   # Build the desktop web console as native Tauri bundles per OS. The
   # beforeBuildCommand in src-tauri/tauri.conf.json runs `pnpm build`
@@ -99,7 +128,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
         with:
-          workspaces: packages/apps/desktop/web/src-tauri
+          workspaces: packages/apps/desktop/tauri/src-tauri
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
@@ -114,14 +143,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri bundle
-        working-directory: packages/apps/desktop/web
+        working-directory: packages/apps/desktop/tauri
         run: pnpm exec tauri build ${{ matrix.args }}
 
       - name: Upload Tauri bundle
         uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: packages/apps/desktop/web/src-tauri/target/release/bundle
+          path: packages/apps/desktop/tauri/src-tauri/target/release/bundle
           if-no-files-found: error
           retention-days: 7
   desktop-linux:

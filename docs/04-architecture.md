@@ -42,7 +42,8 @@ protocol.rs` — update together.
 | `packages/apps/desktop/native/macos`   | macOS companion (SwiftUI)                                                 |
 | `packages/apps/desktop/native/linux`   | Linux companion (GTK4/libadwaita, cargo)                                  |
 | `packages/apps/desktop/native/windows` | Windows companion (WinUI 3, dotnet)                                       |
-| `packages/apps/desktop/web`            | Browser/Tauri console                                                     |
+| `packages/apps/desktop/tauri`          | Browser/Tauri console                                                     |
+| `packages/apps/desktop/rune`           | Native Rust/Rune console                                                  |
 | `packages/landing`                     | Next.js site → GitHub Pages                                               |
 
 ## Protocol

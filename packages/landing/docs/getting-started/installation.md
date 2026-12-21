@@ -72,11 +72,11 @@ pnpm dev      # vite dev server
 pnpm build    # tsc -b && vite build -> dist/
 ```
 
-**Desktop web console** (`packages/apps/desktop/web` — browser or Tauri desktop
-app)
+**Desktop web console** (`packages/apps/desktop/tauri` — browser or Tauri
+desktop app)
 
 ```sh
-cd packages/apps/desktop/web
+cd packages/apps/desktop/tauri
 pnpm install
 pnpm dev        # vite dev server on :5174
 pnpm tauri:dev  # native desktop shell

@@ -117,7 +117,7 @@ install_desktop_web() {
     echo "Downloading ${asset}..."
     if ! curl -fsSL "${BASE_URL}/${asset}" -o "$dest"; then
         echo "error: could not download ${BASE_URL}/${asset}" >&2
-        echo "hint: build locally: cd packages/apps/desktop/web && pnpm tauri:build" >&2
+        echo "hint: build locally: cd packages/apps/desktop/tauri && pnpm tauri:build" >&2
         return 1
     fi
     echo "Saved to ${dest}"

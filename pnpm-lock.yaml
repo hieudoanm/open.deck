@@ -207,7 +207,7 @@ importers:
         specifier: 2.11.17
         version: 2.11.17
 
-  packages/apps/desktop/web:
+  packages/apps/desktop/tauri:
     dependencies:
       qrcode:
         specifier: 1.5.4

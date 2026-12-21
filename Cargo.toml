@@ -5,6 +5,7 @@ members = ["crates/*"]
 # Standalone cargo projects outside the workspace (built on their own).
 exclude = [
     "packages/apps/desktop/native/linux",
-    "packages/apps/desktop/web/src-tauri",
+    "packages/apps/desktop/rune",
+    "packages/apps/desktop/tauri/src-tauri",
     "packages/apps/mobile/web/src-tauri",
 ]

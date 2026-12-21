@@ -276,7 +276,7 @@ const SOURCE_STEPS: { label: string; cmd: string }[] = [
   },
   {
     label: 'Desktop web console (browser or Tauri)',
-    cmd: 'cd open.deck/packages/apps/desktop/web && pnpm install && pnpm dev   # or: pnpm tauri:build',
+    cmd: 'cd open.deck/packages/apps/desktop/tauri && pnpm install && pnpm dev   # or: pnpm tauri:build',
   },
   {
     label: 'Android app',

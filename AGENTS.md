@@ -6,7 +6,8 @@
 - `packages/apps/mobile/` — `web/` (React+Vite, Tauri mobile shell) +
   `native/{ios,android}` companions
 - `packages/apps/desktop/` — `native/{macos,linux,windows}` companions
-  (SwiftUI/GTK4/WinUI) + `web/` (browser/Tauri console)
+  (SwiftUI/GTK4/WinUI), `tauri/` (React/Tauri console), and `rune/`
+  (native Rust/Rune console)
 - `packages/landing/` — Next.js site → GitHub Pages
 - `assets/` — branding/demo sources
 
@@ -21,6 +22,8 @@
 - Linux GTK app: `cd packages/apps/desktop/native/linux && cargo build` — requires GTK4/libadwaita system deps; cannot build on macOS.
 - Android: `cd packages/apps/mobile/native/android && ./gradlew assembleDebug` — requires Android SDK (not installed on this machine as of 2026-11).
 - Windows: `dotnet build packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj -c Release -p:Platform=x64` on Windows.
+- Desktop Tauri console: `cd packages/apps/desktop/tauri && pnpm install && pnpm build`; Rust shell checks in `src-tauri` (`cargo check`, `cargo clippy --all-targets -- -D warnings`).
+- Desktop Rune console: `cd packages/apps/desktop/rune && cargo test` (also `cargo fmt -- --check`, `cargo clippy --all-targets -- -D warnings`); standalone crate outside the root workspace.
 
 ## Conventions
 

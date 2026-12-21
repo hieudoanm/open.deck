@@ -63,7 +63,7 @@ means capture found no monitor.
   locate `open-deck-server` on PATH or in known locations, then parse its stdout
   banner for host/port/token. If you installed the binary somewhere unusual,
   start it manually and use the web console's connect form instead
-  (`packages/apps/desktop/web` can't spawn processes — it's a browser).
+  (`packages/apps/desktop/tauri` can't spawn processes — it's a browser).
 - **QR opens nothing** — the QR encodes
   `opendeck://connect?host=…&port=…&token=…`, which only the native companions
   register as a deep link. For phones use the web URL or

@@ -1,0 +1,20 @@
+[package]
+name = "opendeck-rune"
+version = "0.0.1"
+edition = "2024"
+description = "OpenDeck desktop console built with the Rune UI framework"
+license = "MIT"
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799", default-features = false, features = ["shell-layout", "table"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+tokio = { version = "=1.55.0", features = ["rt", "net", "time", "sync", "macros"] }
+tokio-tungstenite = "=0.29.0"
+futures-util = "=0.3.34"
+ureq = "=3.6.0"
+image = "=0.25.10"
+qrcode = "=0.15.0"
+url = "=2.5.9"
+jiff = "=1.0.3"

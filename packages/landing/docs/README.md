@@ -24,7 +24,7 @@ events — all over a single WebSocket on your local network.
 | macOS app          | SwiftUI companion (`packages/apps/desktop/native/macos`) — runs the server, shows a pairing QR |
 | Linux app          | GTK4/libadwaita companion (`packages/apps/desktop/native/linux`)                               |
 | Windows app        | WinUI companion (`packages/apps/desktop/native/windows`)                                       |
-| Desktop web        | Browser/Tauri console (`packages/apps/desktop/web`) — stream, pairing QR, server admin         |
+| Desktop web        | Browser/Tauri console (`packages/apps/desktop/tauri`) — stream, pairing QR, server admin       |
 
 ## Interfaces
 
@@ -32,7 +32,7 @@ events — all over a single WebSocket on your local network.
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Phone app   | Live desktop view + touch/keyboard input                                                                                          |
 | Desktop app | Companion app with QR pairing                                                                                                     |
-| Web console | Browser or Tauri build of `packages/apps/desktop/web` — remote desktop + server admin over the same API                           |
+| Web console | Browser or Tauri build of `packages/apps/desktop/tauri` — remote desktop + server admin over the same API                         |
 | Server CLI  | `open-deck-server` with `--port`, `--fps`, `--quality`, …                                                                         |
 | Protocol    | Documented WebSocket + JSON ([PROTOCOL.md](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md)) |
 | REST API    | Token-gated JSON endpoints — [reference](api-reference/endpoints.md)                                                              |

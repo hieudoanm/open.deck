@@ -1,4 +1,4 @@
-# AGENTS.md — packages/apps/desktop/web
+# AGENTS.md — packages/apps/desktop/tauri
 
 OpenDeck desktop web console: React 19 + Vite + TypeScript + Tailwind CSS
 v4 + daisyUI 5. Browser port of the native desktop companions
@@ -23,7 +23,7 @@ pnpm lint:check   # eslint
 
 `src-tauri/` verification: `cd src-tauri && cargo check` /
 `cargo clippy --all-targets -- -D warnings`. `Cargo.lock` is committed;
-`tauri =2.13.0` / `tauri-build =2.8.0` are pinned exact (same as
+`tauri =2.13.1` / `tauri-build =2.8.1` are pinned exact (same as
 `packages/apps/mobile/web`). Desktop targets only — no `gen/apple`/`gen/android`.
 
 ## Structure
@@ -67,5 +67,5 @@ pnpm lint:check   # eslint
 - ESLint + Prettier (tailwind class sorting) apply; run `pnpm lint:check`
   and `pnpm build` before committing.
 - `dist/` is build output — do not commit it (gitignored via workspace
-  `!packages/**/dist` pattern; add `packages/apps/desktop/web/dist` to `.gitignore` if
+  `!packages/**/dist` pattern; add `packages/apps/desktop/tauri/dist` to `.gitignore` if
   needed).
