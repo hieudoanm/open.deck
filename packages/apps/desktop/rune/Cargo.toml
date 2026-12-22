@@ -6,7 +6,7 @@ description = "OpenDeck desktop console built with the Rune UI framework"
 license = "MIT"
 
 [dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "512ddc62ba812e11c4c3b7d862031cc68e006b70" }
 rune-kit = { git = "https://github.com/anomalyco/rune", rev = "4f2fb12872349a6fb4b6ecc1375be3d1cbb4f3e0", default-features = false, features = ["shell-layout", "table"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
