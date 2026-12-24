@@ -39,6 +39,33 @@ pub enum View {
 }
 
 impl View {
+    /// `OPENDECK_VIEW=screen|overview|pairing|server|system|ports|apps|
+    /// clipboard|controls|workspaces|ip|dns|bookmarks|calculator|converter|
+    /// widgets|clock|world-clock` deep-links into a console tab (e2e).
+    pub fn from_env() -> Option<Self> {
+        match std::env::var("OPENDECK_VIEW").as_deref() {
+            Ok("screen") => Some(Self::Screen),
+            Ok("overview") => Some(Self::Overview),
+            Ok("pairing") => Some(Self::Pairing),
+            Ok("server") => Some(Self::Server),
+            Ok("system") => Some(Self::System),
+            Ok("ports") => Some(Self::Ports),
+            Ok("apps") => Some(Self::Apps),
+            Ok("clipboard") => Some(Self::Clipboard),
+            Ok("controls") => Some(Self::Controls),
+            Ok("workspaces") => Some(Self::Workspaces),
+            Ok("ip") => Some(Self::Ip),
+            Ok("dns") => Some(Self::Dns),
+            Ok("bookmarks") => Some(Self::Bookmarks),
+            Ok("calculator") => Some(Self::Calculator),
+            Ok("converter") => Some(Self::Converter),
+            Ok("widgets") => Some(Self::Widgets),
+            Ok("clock") => Some(Self::Clock),
+            Ok("world-clock") | Ok("worldclock") => Some(Self::WorldClock),
+            _ => None,
+        }
+    }
+
     pub fn title(self) -> &'static str {
         match self {
             Self::Screen => "Screen",
@@ -128,13 +155,57 @@ pub struct State {
     pub forex: Option<Vec<(String, f64)>>,
     pub widgets_error: String,
     pub widgets_loading: bool,
+    /// Light/dark override; `System` follows the OS appearance.
+    pub theme: ThemeMode,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThemeMode {
+    System,
+    Light,
+    Dark,
+}
+
+impl ThemeMode {
+    /// `RUNE_THEME=light|dark|system` overrides the OS appearance (used by e2e).
+    pub fn from_env() -> Self {
+        match std::env::var("RUNE_THEME").as_deref() {
+            Ok("light") => Self::Light,
+            Ok("dark") => Self::Dark,
+            _ => Self::System,
+        }
+    }
+
+    pub fn effective(self, system_dark: bool) -> bool {
+        match self {
+            Self::System => system_dark,
+            Self::Light => false,
+            Self::Dark => true,
+        }
+    }
+
+    pub fn cycle(self) -> Self {
+        match self {
+            Self::System => Self::Light,
+            Self::Light => Self::Dark,
+            Self::Dark => Self::System,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::System => "Auto",
+            Self::Light => "Light",
+            Self::Dark => "Dark",
+        }
+    }
 }
 
 impl State {
     pub fn new(handle: AppHandle<State>) -> Self {
         let mut state = Self {
             screen: Screen::Connect,
-            view: View::Screen,
+            view: View::from_env().unwrap_or(View::Screen),
             host: TextEdit::new(
                 std::env::var("OPENDECK_HOST").unwrap_or_else(|_| "127.0.0.1".into()),
             ),
@@ -199,6 +270,7 @@ impl State {
             forex: None,
             widgets_error: String::new(),
             widgets_loading: false,
+            theme: ThemeMode::from_env(),
         };
         if std::env::var_os("OPENDECK_AUTOCONNECT").is_some() {
             crate::net::connect(&mut state);

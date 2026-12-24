@@ -166,6 +166,13 @@ pub fn view(s: &State, k: &Kit) -> El {
         )
         .child(el().grow(1.0))
         .child(
+            Button::new(s.theme.label())
+                .variant(ButtonVariant::Outline)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut State| s.theme = s.theme.cycle())
+                .build(k),
+        )
+        .child(
             text(if s.connected { "Live" } else { "Connecting" })
                 .font(k.ty.caption())
                 .color(if s.connected {

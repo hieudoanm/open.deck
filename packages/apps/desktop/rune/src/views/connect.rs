@@ -1,5 +1,5 @@
 use rune::{Color, col, el, row, text};
-use rune_kit::{Button, ButtonVariant, Field, Kit, TextInput};
+use rune_kit::{Button, ButtonVariant, ControlSize, Field, Kit, TextInput};
 
 use crate::net;
 use crate::state::State;
@@ -111,5 +111,23 @@ pub fn view(s: &State, k: &Kit) -> rune::El {
             .center(),
     );
 
-    col().w_full().h_full().center().fill(k.c.page).child(form)
+    let theme_toggle = Button::new(s.theme.label())
+        .variant(ButtonVariant::Outline)
+        .control_size(ControlSize::Small)
+        .on_press(|s: &mut State| s.theme = s.theme.cycle())
+        .build(k);
+
+    col()
+        .w_full()
+        .h_full()
+        .fill(k.c.page)
+        .child(
+            rune::row()
+                .w_full()
+                .px(16.0)
+                .pt(12.0)
+                .child(rune::el().grow(1.0))
+                .child(theme_toggle),
+        )
+        .child(rune::el().grow(1.0).center().child(form))
 }

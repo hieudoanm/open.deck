@@ -90,8 +90,7 @@ fn poll(s: &mut State, _: f64, tx: &mut rune::Tx) -> bool {
 }
 
 fn view(s: &State, cx: &mut Cx<State>) -> El {
-    let dark = cx.system_dark();
-    let kit = theme::linear_kit(dark);
+    let kit = theme::linear_kit(s.theme.effective(cx.system_dark()));
     match s.screen {
         Screen::Connect => views::connect::view(s, &kit),
         Screen::Console => views::console::view(s, &kit),
