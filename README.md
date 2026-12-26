@@ -15,6 +15,7 @@ desktop to the phone, which sends touch/keyboard/mouse input back.
 ## Table of Contents
 
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [Repository layout](#repository-layout)
 - [Quick start](#quick-start)
@@ -35,6 +36,18 @@ desktop to the phone, which sends touch/keyboard/mouse input back.
   Android (Kotlin/Compose) and iOS (SwiftUI) clients; optional GTK4,
   SwiftUI and WinUI 3 companion apps that manage the server lifecycle.
 - **No cloud** — direct LAN WebSocket; nothing leaves your network.
+
+## Screenshots
+
+| Pairing                                                                                                                 | Live desktop stream                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| ![Connect with pairing token](packages/apps/mobile/tauri/screenshots/00-connect.png)                                    | ![Live desktop stream with input controls](packages/apps/mobile/tauri/screenshots/01-stream.png)        |
+| **Host controls**                                                                                                       | **System monitor**                                                                                      |
+| ![Host hardware controls — Wi-Fi, sound, Bluetooth, brightness](packages/apps/mobile/tauri/screenshots/02-controls.png) | ![System stats — CPU, memory, disk, network](packages/apps/mobile/tauri/screenshots/03-system.png)      |
+| **Widgets**                                                                                                             | **Clock suite**                                                                                         |
+| ![Info widgets — weather, crypto, forex, stocks](packages/apps/mobile/tauri/screenshots/04-widgets.png)                 | ![Clock, pomodoro, countdown, timer, stopwatch](packages/apps/mobile/tauri/screenshots/05-clock.png)    |
+| **Open ports**                                                                                                          | **Bookmarks**                                                                                           |
+| ![Open ports with kill controls](packages/apps/mobile/tauri/screenshots/09-ports.png)                                   | ![Bookmark tiles opened on the host browser](packages/apps/mobile/tauri/screenshots/16-bookmarks-1.png) |
 
 ## Architecture
 
