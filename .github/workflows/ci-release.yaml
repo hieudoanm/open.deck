@@ -67,6 +67,7 @@ jobs:
               case "$name" in
                 desktop-tauri-*) gh run download "${run_id}" --name "$name" --dir tauri ;;
                 desktop-native-*) gh run download "${run_id}" --name "$name" --dir dist ;;
+                opendeck-rune-*) gh run download "${run_id}" --name "$name" --dir dist ;;
               esac
             done
       - name: Download mobile artifacts (ci-mobile)

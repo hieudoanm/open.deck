@@ -13,7 +13,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-desktop-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group:
+    ci-desktop-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -247,7 +249,9 @@ jobs:
           dotnet-version: 11.0.101
 
       - name: Restore NuGet packages
-        run: dotnet restore packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
+        run:
+          dotnet restore
+          packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
 
       - name: Build WinUI 3 app
         shell: pwsh
@@ -278,5 +282,78 @@ jobs:
         with:
           name: desktop-native-windows-open-deck
           path: desktop-native-windows-open-deck.exe
+          if-no-files-found: error
+          retention-days: 7
+  rune-build:
+    name: Rune - Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: packages/apps/desktop/rune
+          key: ${{ matrix.target }}
+
+      - name: Package .app + DMG (macOS)
+        if: runner.os == 'macOS'
+        working-directory: packages/apps/desktop/rune
+        shell: bash
+        run: ./scripts/package-app.sh ${{ matrix.target }}
+
+      - name: Build release executable (Windows)
+        if: runner.os == 'Windows'
+        working-directory: packages/apps/desktop/rune
+        shell: bash
+        run: |
+          rustup target add ${{ matrix.target }}
+          cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Stage Windows artifact
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p dist-rune
+          target_dir="$(cd packages/apps/desktop/rune && cargo metadata --format-version 1 --no-deps | tr ',' '\n' | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p' | head -1)"
+          cp "$target_dir/${{ matrix.target }}/release/opendeck-rune.exe" "dist-rune/opendeck-rune-${{ matrix.target }}.exe"
+          cd dist-rune && sha256sum "opendeck-rune-${{ matrix.target }}.exe" > "opendeck-rune-${{ matrix.target }}.exe.sha256"
+
+      - name: Upload macOS artifact
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: opendeck-rune-${{ matrix.target }}
+          path: |
+            packages/apps/desktop/rune/target/dist/opendeck-rune-${{ matrix.target }}.dmg
+            packages/apps/desktop/rune/target/dist/opendeck-rune-${{ matrix.target }}.dmg.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Windows artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: opendeck-rune-${{ matrix.target }}
+          path: |
+            dist-rune/opendeck-rune-${{ matrix.target }}.exe
+            dist-rune/opendeck-rune-${{ matrix.target }}.exe.sha256
           if-no-files-found: error
           retention-days: 7
