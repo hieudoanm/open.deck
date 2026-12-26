@@ -28,7 +28,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-landing-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group:
+    ci-landing-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -63,6 +65,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Test landing with coverage
+        run: pnpm --filter @opendeck/landing test:coverage
 
       - name: Build landing (Next.js static export)
         run: pnpm --filter @opendeck/landing run build
