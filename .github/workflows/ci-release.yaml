@@ -46,30 +46,32 @@ jobs:
             --jq '.artifacts[].name' | while read -r name; do
               case "$name" in server-open-deck) gh run download "${run_id}" --name "$name" --dir dist ;; esac
             done
-      - name: Download desktop artifacts (ci-desktop)
+      - name: Download desktop artifacts (ci-desktop-rune/tauri/native)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sha="${{ github.sha }}"
-          run_id=""
-          for i in $(seq 1 60); do
-            run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci-desktop.yaml/runs?head_sha=${sha}&per_page=20" \
-              --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
-            [ -n "$run_id" ] && break
-            sleep 30
-          done
-          if [ -z "$run_id" ]; then
-            echo "No successful ci-desktop run for ${sha}" >&2
-            exit 1
-          fi
-          gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
-            --jq '.artifacts[].name' | while read -r name; do
-              case "$name" in
-                desktop-tauri-*) gh run download "${run_id}" --name "$name" --dir tauri ;;
-                desktop-native-*) gh run download "${run_id}" --name "$name" --dir dist ;;
-                opendeck-rune-*) gh run download "${run_id}" --name "$name" --dir dist ;;
-              esac
+          for workflow in ci-desktop-rune.yaml ci-desktop-tauri.yaml ci-desktop-native.yaml; do
+            run_id=""
+            for i in $(seq 1 60); do
+              run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/${workflow}/runs?head_sha=${sha}&per_page=20" \
+                --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
+              [ -n "$run_id" ] && break
+              sleep 30
             done
+            if [ -z "$run_id" ]; then
+              echo "No successful ${workflow} run for ${sha}" >&2
+              exit 1
+            fi
+            gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
+              --jq '.artifacts[].name' | while read -r name; do
+                case "$name" in
+                  desktop-tauri-*) gh run download "${run_id}" --name "$name" --dir tauri ;;
+                  desktop-native-*) gh run download "${run_id}" --name "$name" --dir dist ;;
+                  opendeck-rune-*) gh run download "${run_id}" --name "$name" --dir dist ;;
+                esac
+              done
+          done
       - name: Download mobile artifacts (ci-mobile)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

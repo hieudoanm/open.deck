@@ -1,0 +1,143 @@
+name: CI / Desktop Tauri
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'packages/apps/desktop/tauri/**'
+      - 'packages/apps/mobile/tauri/**'
+      - '.github/workflows/ci-desktop-tauri.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - 'package.json'
+
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'packages/apps/desktop/tauri/**'
+      - 'packages/apps/mobile/tauri/**'
+      - '.github/workflows/ci-desktop-tauri.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - 'package.json'
+
+  workflow_dispatch:
+
+concurrency:
+  group:
+    ci-desktop-tauri-${{ github.workflow }}-${{ github.event.pull_request.number
+    || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop-tauri-quality:
+    name: Desktop Tauri - Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.31.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm --filter @opendeck/desktop-tauri format:check
+
+      - name: Lint
+        run: pnpm --filter @opendeck/desktop-tauri lint:check
+
+      - name: Build Desktop Web UI
+        run: pnpm --filter @opendeck/desktop-tauri build
+
+  desktop-tauri-build:
+    name: Desktop Tauri - Build (${{ matrix.os }})
+    needs:
+      - desktop-tauri-quality
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            artifact: desktop-tauri-macos-arm64
+            args: --bundles dmg
+          - os: macos-26-intel
+            artifact: desktop-tauri-macos-x64
+            args: --bundles dmg
+          - os: ubuntu-latest
+            artifact: desktop-tauri-linux-x64
+          - os: ubuntu-26.04-arm
+            artifact: desktop-tauri-linux-arm64
+          - os: windows-latest
+            artifact: desktop-tauri-windows-x64
+          - os: windows-11-arm
+            artifact: desktop-tauri-windows-arm64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.31.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: packages/apps/desktop/tauri/src-tauri
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+            /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri bundle
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm exec tauri build ${{ matrix.args }}
+
+      - name: Upload Tauri bundle
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: packages/apps/desktop/tauri/src-tauri/target/release/bundle
+          if-no-files-found: error
+          retention-days: 7
