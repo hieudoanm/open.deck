@@ -13,7 +13,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-mobile-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group:
+    ci-mobile-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +40,11 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/apps/mobile/native/android/**/*.gradle*', 'packages/apps/mobile/native/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key:
+            ${{ runner.os }}-gradle-${{
+            hashFiles('packages/apps/mobile/native/android/**/*.gradle*',
+            'packages/apps/mobile/native/android/gradle/wrapper/gradle-wrapper.properties')
+            }}
           restore-keys: ${{ runner.os }}-gradle-
 
       - name: Build debug APK
@@ -47,7 +53,10 @@ jobs:
 
       - name: Prepare APK artifact
         shell: bash
-        run: cp packages/apps/mobile/native/android/app/build/outputs/apk/debug/app-debug.apk mobile-native-android-open-deck.apk
+        run:
+          cp
+          packages/apps/mobile/native/android/app/build/outputs/apk/debug/app-debug.apk
+          mobile-native-android-open-deck.apk
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7.0.2
@@ -110,17 +119,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
+      - name: Set up Node.js via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          version: 12.31.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          install: 'node rust'
 
       - name: Set up JDK 17
         if: matrix.platform == 'android'
@@ -140,16 +142,6 @@ jobs:
           test -n "$NDK_VERSION"
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.rust-target }}
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: packages/apps/mobile/tauri/src-tauri
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
