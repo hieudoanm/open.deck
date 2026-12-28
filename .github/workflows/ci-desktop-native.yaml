@@ -42,13 +42,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pkg-config libgtk-4-dev libadwaita-1-dev
 
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          workspaces: packages/apps/desktop/native/linux
+          install: 'rust'
 
       - name: Build Linux companion
         working-directory: packages/apps/desktop/native/linux
