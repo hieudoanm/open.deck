@@ -123,7 +123,7 @@ jobs:
         with:
           install: 'node rust'
 
-      - name: Set up java via ovm
+      - name: Set up Java via OVM
         if: matrix.platform == 'android'
         uses: hieudoanm/open.version.manager@master
         with:
