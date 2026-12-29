@@ -4,11 +4,12 @@
 
 - `crates/open-deck-server/` — Rust server (`open-deck-server`): WS protocol +
   embedded web
-- `packages/apps/mobile/` — `tauri/` (React+Vite, Tauri mobile shell) +
-  `native/{ios,android}` companions
-- `packages/apps/desktop/` — `native/{macos,linux,windows}` companions
-  (SwiftUI/GTK4/WinUI), `tauri/` (React/Tauri console), and `rune/` (native
-  Rust/Rune console)
+- `packages/apps/cross/` — cross-platform shells: `tauri/mobile/` (React+Vite
+  mobile shell, also the embedded server web UI), `tauri/desktop/` (React/Tauri
+  desktop console), `rune/` (native Rust/Rune console)
+- `packages/apps/native/` — platform-specific companions:
+  `desktop/{macos,linux,windows}` (SwiftUI/GTK4/WinUI) and
+  `mobile/{ios,android}`
 - `packages/landing/` — Next.js site → GitHub Pages
 - `assets/` — branding/demo sources
 
