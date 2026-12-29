@@ -9,7 +9,7 @@ with a Linear-inspired minimalist visual style.
 Start `open-deck-server` on the host, then:
 
 ```bash
-cd packages/apps/desktop/rune
+cd packages/apps/cross/rune
 cargo run
 ```
 

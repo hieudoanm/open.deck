@@ -8,26 +8,26 @@ on:
     branches:
       - master
     paths:
-      - 'packages/apps/desktop/rune/**'
+      - 'packages/apps/cross/rune/**'
       - 'crates/**'
-      - '.github/workflows/ci-desktop-rune.yaml'
+      - '.github/workflows/ci-cross-rune.yaml'
       - 'assets/**'
 
   pull_request:
     branches:
       - master
     paths:
-      - 'packages/apps/desktop/rune/**'
+      - 'packages/apps/cross/rune/**'
       - 'crates/**'
-      - '.github/workflows/ci-desktop-rune.yaml'
+      - '.github/workflows/ci-cross-rune.yaml'
       - 'assets/**'
 
   workflow_dispatch:
 
 concurrency:
   group:
-    ci-desktop-rune-${{ github.workflow }}-${{ github.event.pull_request.number
-    || github.ref }}
+    ci-cross-rune-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -52,15 +52,15 @@ jobs:
           install: 'rust'
 
       - name: Check formatting
-        working-directory: packages/apps/desktop/rune
+        working-directory: packages/apps/cross/rune
         run: cargo fmt -- --check
 
       - name: Clippy
-        working-directory: packages/apps/desktop/rune
+        working-directory: packages/apps/cross/rune
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Test
-        working-directory: packages/apps/desktop/rune
+        working-directory: packages/apps/cross/rune
         run: cargo test
 
   # Build the desktop web console as native Tauri bundles per OS. The
@@ -110,13 +110,13 @@ jobs:
         run: ovm component add --target "${{ matrix.target }}"
       - name: Package .app + DMG (macOS)
         if: runner.os == 'macOS'
-        working-directory: packages/apps/desktop/rune
+        working-directory: packages/apps/cross/rune
         shell: bash
         run: ./scripts/package-app.sh ${{ matrix.target }}
 
       - name: Build release executable (Windows)
         if: runner.os == 'Windows'
-        working-directory: packages/apps/desktop/rune
+        working-directory: packages/apps/cross/rune
         shell: bash
         run: |
           cargo build --release --locked --target ${{ matrix.target }}
@@ -126,7 +126,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist-rune
-          target_dir="$(cd packages/apps/desktop/rune && cargo metadata --format-version 1 --no-deps | tr ',' '\n' | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p' | head -1)"
+          target_dir="$(cd packages/apps/cross/rune && cargo metadata --format-version 1 --no-deps | tr ',' '\n' | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p' | head -1)"
           cp "$target_dir/${{ matrix.target }}/release/opendeck-rune.exe" "dist-rune/opendeck-rune-${{ matrix.target }}.exe"
           cd dist-rune && sha256sum "opendeck-rune-${{ matrix.target }}.exe" > "opendeck-rune-${{ matrix.target }}.exe.sha256"
 
@@ -136,8 +136,8 @@ jobs:
         with:
           name: opendeck-rune-${{ matrix.target }}
           path: |
-            packages/apps/desktop/rune/target/dist/opendeck-rune-${{ matrix.target }}.dmg
-            packages/apps/desktop/rune/target/dist/opendeck-rune-${{ matrix.target }}.dmg.sha256
+            packages/apps/cross/rune/target/dist/opendeck-rune-${{ matrix.target }}.dmg
+            packages/apps/cross/rune/target/dist/opendeck-rune-${{ matrix.target }}.dmg.sha256
           if-no-files-found: error
           retention-days: 7
 

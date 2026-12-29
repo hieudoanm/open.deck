@@ -1,4 +1,4 @@
-# packages/apps/desktop/rune
+# packages/apps/cross/rune
 
 Native Rust OpenDeck desktop console built with Rune and rune-kit. This is a
 port of the React/Tauri reference in `../tauri` to a non-webview desktop app,
@@ -28,8 +28,8 @@ Useful environment variables:
 ## Structure
 
 - `src/main.rs` — `AppSpec`, global key forwarding, clock/widgets polling.
-- `src/state.rs` — connection/session state, view enum, text-edit models,
-  timer state.
+- `src/state.rs` — connection/session state, view enum, text-edit models, timer
+  state.
 - `src/net.rs` — pairing-link parsing, QR generation, WebSocket worker,
   latest-wins JPEG decoder thread, HTTP polling/actions, IP/DNS helpers.
 - `src/types.rs` — serde mirrors of server wire/API payloads.

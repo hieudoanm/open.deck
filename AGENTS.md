@@ -44,7 +44,7 @@
   `cd packages/apps/desktop/tauri && pnpm install && pnpm build`; Rust shell
   checks in `src-tauri` (`cargo check`,
   `cargo clippy --all-targets -- -D warnings`).
-- Desktop Rune console: `cd packages/apps/desktop/rune && cargo test` (also
+- Desktop Rune console: `cd packages/apps/cross/rune && cargo test` (also
   `cargo fmt -- --check`, `cargo clippy --all-targets -- -D warnings`);
   standalone crate outside the root workspace.
 

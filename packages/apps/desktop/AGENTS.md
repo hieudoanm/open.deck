@@ -41,9 +41,9 @@ cd packages/apps/desktop/tauri && pnpm tauri:dev                  # Tauri deskto
 cd packages/apps/desktop/tauri/src-tauri && cargo check           # Rust shell checks
 
 # Native Rune console (standalone crate outside the workspace)
-cd packages/apps/desktop/rune && cargo run
-cd packages/apps/desktop/rune && cargo test
-cd packages/apps/desktop/rune && cargo clippy --all-targets -- -D warnings
+cd packages/apps/cross/rune && cargo run
+cd packages/apps/cross/rune && cargo test
+cd packages/apps/cross/rune && cargo clippy --all-targets -- -D warnings
 ```
 
 ## Conventions
@@ -58,13 +58,13 @@ cd packages/apps/desktop/rune && cargo clippy --all-targets -- -D warnings
   identical across platforms.
 - `packages/apps/desktop/tauri` cannot spawn `open-deck-server`: do not add fake
   start/stop controls; `ServerView` emits a copyable launch command instead.
-- `packages/apps/desktop/rune` also expects a running server. It supports
+- `packages/apps/cross/rune` also expects a running server. It supports
   `OPENDECK_HOST`, `OPENDECK_PORT`, `OPENDECK_TOKEN`, and the testing/launcher
   convenience `OPENDECK_AUTOCONNECT=1`.
 - `packages/apps/desktop/tauri/src-tauri` pins `tauri =2.13.1` /
   `tauri-build =2.8.1` exact (same as `packages/apps/cross/tauri`); `Cargo.lock`
   is committed. Desktop targets only — no `gen/apple`/`gen/android`.
-- `packages/apps/desktop/rune` is intentionally excluded from the root Cargo
+- `packages/apps/cross/rune` is intentionally excluded from the root Cargo
   workspace because Rune is pinned by git revision and the crate has its own
   committed `Cargo.lock`.
 - Per-directory details live in each subdirectory's `AGENTS.md`/`README.md`.
