@@ -6,6 +6,6 @@ members = ["crates/*"]
 exclude = [
     "packages/apps/native/desktop/linux",
     "packages/apps/cross/rune",
-    "packages/apps/desktop/tauri/src-tauri",
-    "packages/apps/cross/tauri/src-tauri",
+    "packages/apps/cross/tauri/desktop/src-tauri",
+    "packages/apps/cross/tauri/mobile/src-tauri",
 ]

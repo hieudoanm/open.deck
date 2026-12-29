@@ -1,6 +1,6 @@
 # Desktop web console
 
-`packages/apps/desktop/tauri` is the browser port of the native desktop
+`packages/apps/cross/tauri/desktop` is the browser port of the native desktop
 companions — a React + Vite + Tailwind/daisyUI console that talks to
 `open-deck-server` over the same WebSocket + HTTP API. It can also be wrapped as
 a native desktop app with Tauri (`src-tauri/`).
@@ -24,7 +24,7 @@ a native desktop app with Tauri (`src-tauri/`).
 ## Run in a browser
 
 ```sh
-cd packages/apps/desktop/tauri
+cd packages/apps/cross/tauri/desktop
 pnpm install
 pnpm dev        # http://localhost:5174
 ```
@@ -36,7 +36,7 @@ hosted on any static file server, or served by `open-deck-server` itself.
 ## Run as a desktop app (Tauri)
 
 ```sh
-cd packages/apps/desktop/tauri
+cd packages/apps/cross/tauri/desktop
 pnpm tauri:dev    # dev shell with hot reload
 pnpm tauri:build  # release bundles: .dmg/.msi/.exe/.deb/.AppImage/.rpm
 ```

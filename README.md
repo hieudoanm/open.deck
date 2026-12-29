@@ -41,15 +41,15 @@ to the phone, which sends touch/keyboard/mouse input back.
 
 ## Screenshots
 
-| Pairing                                                                                                                | Live desktop stream                                                                                    |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| ![Connect with pairing token](packages/apps/cross/tauri/screenshots/00-connect.png)                                    | ![Live desktop stream with input controls](packages/apps/cross/tauri/screenshots/01-stream.png)        |
-| **Host controls**                                                                                                      | **System monitor**                                                                                     |
-| ![Host hardware controls — Wi-Fi, sound, Bluetooth, brightness](packages/apps/cross/tauri/screenshots/02-controls.png) | ![System stats — CPU, memory, disk, network](packages/apps/cross/tauri/screenshots/03-system.png)      |
-| **Widgets**                                                                                                            | **Clock suite**                                                                                        |
-| ![Info widgets — weather, crypto, forex, stocks](packages/apps/cross/tauri/screenshots/04-widgets.png)                 | ![Clock, pomodoro, countdown, timer, stopwatch](packages/apps/cross/tauri/screenshots/05-clock.png)    |
-| **Open ports**                                                                                                         | **Bookmarks**                                                                                          |
-| ![Open ports with kill controls](packages/apps/cross/tauri/screenshots/09-ports.png)                                   | ![Bookmark tiles opened on the host browser](packages/apps/cross/tauri/screenshots/15-bookmarks-1.png) |
+| Pairing                                                                                                                       | Live desktop stream                                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ![Connect with pairing token](packages/apps/cross/tauri/mobile/screenshots/00-connect.png)                                    | ![Live desktop stream with input controls](packages/apps/cross/tauri/mobile/screenshots/01-stream.png)        |
+| **Host controls**                                                                                                             | **System monitor**                                                                                            |
+| ![Host hardware controls — Wi-Fi, sound, Bluetooth, brightness](packages/apps/cross/tauri/mobile/screenshots/02-controls.png) | ![System stats — CPU, memory, disk, network](packages/apps/cross/tauri/mobile/screenshots/03-system.png)      |
+| **Widgets**                                                                                                                   | **Clock suite**                                                                                               |
+| ![Info widgets — weather, crypto, forex, stocks](packages/apps/cross/tauri/mobile/screenshots/04-widgets.png)                 | ![Clock, pomodoro, countdown, timer, stopwatch](packages/apps/cross/tauri/mobile/screenshots/05-clock.png)    |
+| **Open ports**                                                                                                                | **Bookmarks**                                                                                                 |
+| ![Open ports with kill controls](packages/apps/cross/tauri/mobile/screenshots/09-ports.png)                                   | ![Bookmark tiles opened on the host browser](packages/apps/cross/tauri/mobile/screenshots/15-bookmarks-1.png) |
 
 ## Architecture
 
@@ -73,13 +73,13 @@ a QR code for quick phone setup.
 | Path                                    | Component                                                    | Stack                                     |
 | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
 | `crates/open-deck-server/`              | Companion server (screen capture + input injection)          | Rust, Axum, WebSocket, xcap, enigo        |
-| `packages/apps/cross/tauri/`            | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
+| `packages/apps/cross/tauri/mobile/`     | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
 | `packages/apps/native/mobile/android/`  | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
 | `packages/apps/native/mobile/ios/`      | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
 | `packages/apps/native/desktop/linux/`   | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
 | `packages/apps/native/desktop/macos/`   | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
 | `packages/apps/native/desktop/windows/` | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
-| `packages/apps/desktop/tauri/`          | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
+| `packages/apps/cross/tauri/desktop/`    | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
 | `packages/apps/cross/rune/`             | Native desktop console rebuilt from the Tauri reference      | Rust, Rune/rune-kit                       |
 | `packages/landing/`                     | Project site, docs, and downloads                            | Next.js static export                     |
 | `crates/open-deck-server/README.md`     | Wire protocol specification                                  | —                                         |
@@ -113,8 +113,8 @@ Note: the server needs OS permissions to work fully:
 - **iOS**: `cd packages/apps/native/mobile/ios && xcodegen generate`, open
   `OpenDeck.xcodeproj`, run on device/simulator. Same connection fields.
 - **Web/Tauri**:
-  `cd packages/apps/cross/tauri && pnpm install && pnpm tauri:android:dev` or
-  `pnpm tauri:ios:dev` builds the Vite web client into a Tauri shell;
+  `cd packages/apps/cross/tauri/mobile && pnpm install && pnpm tauri:android:dev`
+  or `pnpm tauri:ios:dev` builds the Vite web client into a Tauri shell;
   `pnpm build` produces the web bundle that `make web` embeds into the server
   binary (`crates/open-deck-server/web/`).
 
@@ -147,8 +147,8 @@ The project site and hosted docs live at
 cargo build -p open-deck-server && cargo test --workspace
 
 # web client + embedded server bundle (from repo root)
-make web   # packages/apps/cross/tauri vite build -> crates/open-deck-server/web/ (embedded via include_dir)
-# edit packages/apps/cross/tauri/src, never the built files in crates/open-deck-server/web/
+make web   # packages/apps/cross/tauri/mobile vite build -> crates/open-deck-server/web/ (embedded via include_dir)
+# edit packages/apps/cross/tauri/mobile/src, never the built files in crates/open-deck-server/web/
 
 # landing site
 pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build

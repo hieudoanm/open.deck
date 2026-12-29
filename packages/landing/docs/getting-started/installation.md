@@ -62,21 +62,21 @@ dotnet build OpenDeckWinUI.sln -c Release
 
 ## Build the web consoles
 
-**Mobile web** (`packages/apps/cross/tauri` — the dashboard embedded in the
-server binary, also wrapped for Android/iOS via Tauri)
+**Mobile web** (`packages/apps/cross/tauri/mobile` — the dashboard embedded in
+the server binary, also wrapped for Android/iOS via Tauri)
 
 ```sh
-cd packages/apps/cross/tauri
+cd packages/apps/cross/tauri/mobile
 pnpm install
 pnpm dev      # vite dev server
 pnpm build    # tsc -b && vite build -> dist/
 ```
 
-**Desktop web console** (`packages/apps/desktop/tauri` — browser or Tauri
+**Desktop web console** (`packages/apps/cross/tauri/desktop` — browser or Tauri
 desktop app)
 
 ```sh
-cd packages/apps/desktop/tauri
+cd packages/apps/cross/tauri/desktop
 pnpm install
 pnpm dev        # vite dev server on :5174
 pnpm tauri:dev  # native desktop shell

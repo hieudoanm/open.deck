@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sha="${{ github.sha }}"
-          for workflow in ci-cross-rune.yaml ci-desktop-tauri.yaml ci-desktop-native.yaml; do
+          for workflow in ci-cross-rune.yaml ci-cross-tauri-desktop.yaml ci-desktop-native.yaml; do
             run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/${workflow}/runs?head_sha=${sha}&status=success&per_page=1" \
               --jq '.workflow_runs[0].id // empty' || true)
             if [ -z "$run_id" ]; then

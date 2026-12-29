@@ -1,4 +1,4 @@
-name: CI / Desktop Tauri
+name: CI / Cross Tauri Desktop
 
 permissions:
   contents: read
@@ -8,9 +8,8 @@ on:
     branches:
       - master
     paths:
-      - 'packages/apps/desktop/tauri/**'
-      - 'packages/apps/cross/tauri/**'
-      - '.github/workflows/ci-desktop-tauri.yaml'
+      - 'packages/apps/cross/tauri/desktop/**'
+      - '.github/workflows/ci-cross-tauri-desktop.yaml'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - 'turbo.json'
@@ -20,9 +19,8 @@ on:
     branches:
       - master
     paths:
-      - 'packages/apps/desktop/tauri/**'
-      - 'packages/apps/cross/tauri/**'
-      - '.github/workflows/ci-desktop-tauri.yaml'
+      - 'packages/apps/cross/tauri/desktop/**'
+      - '.github/workflows/ci-cross-tauri-desktop.yaml'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - 'turbo.json'
@@ -32,8 +30,8 @@ on:
 
 concurrency:
   group:
-    ci-desktop-tauri-${{ github.workflow }}-${{ github.event.pull_request.number
-    || github.ref }}
+    ci-cross-tauri-desktop-${{ github.workflow }}-${{
+    github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -109,13 +107,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri bundle
-        working-directory: packages/apps/desktop/tauri
+        working-directory: packages/apps/cross/tauri/desktop
         run: pnpm exec tauri build ${{ matrix.args }}
 
       - name: Upload Tauri bundle
         uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: packages/apps/desktop/tauri/src-tauri/target/release/bundle
+          path: packages/apps/cross/tauri/desktop/src-tauri/target/release/bundle
           if-no-files-found: error
           retention-days: 7

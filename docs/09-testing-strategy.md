@@ -3,7 +3,8 @@
 - **Server** — `cargo fmt --all -- --check`,
   `cargo clippy --all-targets -- -D warnings`, `cargo test` in
   `crates/open-deck-server/`.
-- **Web UI** — `cd packages/apps/cross/tauri && pnpm install && pnpm build`;
+- **Web UI** —
+  `cd packages/apps/cross/tauri/mobile && pnpm install && pnpm build`;
   `make web` copies `dist/` → `crates/open-deck-server/web/`.
 - **Protocol** — `crates/open-deck-server/README.md` spec ↔ `protocol.rs` parity
   is the contract under test.

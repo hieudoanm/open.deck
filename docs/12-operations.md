@@ -8,8 +8,8 @@ See `crates/open-deck-server/README.md` (protocol) and
   all clients implement.
 - **Token hygiene:** pairing tokens are passwords — never commit real tokens;
   server generates random ones unless `OPENSDECK_TOKEN` set.
-- **Embedded UI:** edit `packages/apps/cross/tauri/src`, run `make web` — never
-  edit `crates/open-deck-server/web/` build output directly.
+- **Embedded UI:** edit `packages/apps/cross/tauri/mobile/src`, run `make web` —
+  never edit `crates/open-deck-server/web/` build output directly.
 - **Local-first invariant:** no cloud relay/telemetry/accounts — keep it.
 - **Platform builds:** GTK4 needs system deps (no macOS build); Android needs
   SDK/NDK; iOS needs Xcode — see `AGENTS.md` for per-platform verify commands.
@@ -23,7 +23,7 @@ See `crates/open-deck-server/README.md` (protocol) and
 ```bash
 cargo build --workspace
 cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
-cd packages/apps/cross/tauri && pnpm install && pnpm build   # then: make web (copies dist → crates/open-deck-server/web)
+cd packages/apps/cross/tauri/mobile && pnpm install && pnpm build   # then: make web (copies dist → crates/open-deck-server/web)
 pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build
 ```
 

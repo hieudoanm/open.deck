@@ -11,5 +11,4 @@ token (usually as a QR code the phone app scans).
 | `windows/` | Windows  | WinUI 3 (.NET 8)           |
 
 Per-directory details live in each subdirectory's `AGENTS.md`/`README.md`.
-Build/test commands are listed in `packages/apps/desktop/AGENTS.md` and the root
-`AGENTS.md`.
+Build/test commands are listed in the root `AGENTS.md`.

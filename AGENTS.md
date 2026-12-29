@@ -18,15 +18,16 @@
   `cargo fmt --all -- --check`,
   `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`)
-- Web UI: `cd packages/apps/cross/tauri && pnpm install && pnpm build`, then
-  copy `dist/` to `crates/open-deck-server/web/` (`make web` does both).
+- Web UI: `cd packages/apps/cross/tauri/mobile && pnpm install && pnpm build`,
+  then copy `dist/` to `crates/open-deck-server/web/` (`make web` does both).
   `crates/open-deck-server/web/` is Vite build output embedded into the server
-  binary via `include_dir` — edit source in `packages/apps/cross/tauri/src`,
-  never the built files.
-- Tauri-wrapped web UI: `cd packages/apps/cross/tauri && pnpm tauri:ios:dev` /
+  binary via `include_dir` — edit source in
+  `packages/apps/cross/tauri/mobile/src`, never the built files.
+- Tauri-wrapped web UI:
+  `cd packages/apps/cross/tauri/mobile && pnpm tauri:ios:dev` /
   `pnpm tauri:android:dev` locally; `*:build` is CI/release only (iOS project
   already generated under `src-tauri/gen/apple`; Android needs SDK/NDK then
-  `pnpm tauri:android:init` — see `packages/apps/cross/tauri/README.md`).
+  `pnpm tauri:android:init` — see `packages/apps/cross/tauri/mobile/README.md`).
 - Landing site:
   `pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build`
 - iOS app:
@@ -41,8 +42,8 @@
   `dotnet build packages/apps/native/desktop/windows/OpenDeckWinUI/OpenDeckWinUI.csproj -c Release -p:Platform=x64`
   on Windows.
 - Desktop Tauri console:
-  `cd packages/apps/desktop/tauri && pnpm install && pnpm build`; Rust shell
-  checks in `src-tauri` (`cargo check`,
+  `cd packages/apps/cross/tauri/desktop && pnpm install && pnpm build`; Rust
+  shell checks in `src-tauri` (`cargo check`,
   `cargo clippy --all-targets -- -D warnings`).
 - Desktop Rune console: `cd packages/apps/cross/rune && cargo test` (also
   `cargo fmt -- --check`, `cargo clippy --all-targets -- -D warnings`);

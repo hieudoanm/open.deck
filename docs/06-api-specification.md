@@ -18,7 +18,7 @@ Endpoint: `ws://<host>:<port>/ws?token=<token>` (or `wss://` when paired via
 
 ## Client surfaces
 
-- `packages/apps/cross/tauri` — Vite React app (also Tauri-wrapped).
+- `packages/apps/cross/tauri/mobile` — Vite React app (also Tauri-wrapped).
 - Native apps: `packages/apps/native/mobile/ios` (SwiftUI),
   `packages/apps/native/mobile/android` (Kotlin/Compose).
 - Desktop companions: `packages/apps/desktop/{native,web}`.

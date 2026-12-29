@@ -25,7 +25,7 @@ format stable.
 
 HTTP endpoints: `GET /` and any other unmatched path serve the embedded web UI —
 the Vite build output in `crates/open-deck-server/web/` (source:
-`packages/apps/cross/tauri/`, built via `make web`). **Every API endpoint
+`packages/apps/cross/tauri/mobile/`, built via `make web`). **Every API endpoint
 requires the pairing token** — `?token=<t>` query param or `X-OpenDeck-Token`
 header — enforced by the `auth_gate` middleware in `src/main.rs` — constant-time
 compare + per-IP throttle (`AuthGate`, 10 failures/60s → 429) lives in
