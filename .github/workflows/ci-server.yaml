@@ -15,7 +15,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - turbo.json
-      - packages/apps/mobile/tauri/**
+      - packages/apps/cross/tauri/**
     branches:
       - master
   pull_request:
@@ -29,7 +29,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - turbo.json
-      - packages/apps/mobile/tauri/**
+      - packages/apps/cross/tauri/**
     branches:
       - master
   workflow_dispatch:
@@ -156,15 +156,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm --filter @opendeck/mobile-tauri format:check
+        run: pnpm --filter @opendeck/tauri format:check
 
       - name: Lint
-        run: pnpm --filter @opendeck/mobile-tauri lint:check
+        run: pnpm --filter @opendeck/tauri lint:check
 
       - name: Build web UI
-        run: pnpm --filter @opendeck/mobile-tauri build
+        run: pnpm --filter @opendeck/tauri build
 
-  # Build the web dashboard (packages/apps/mobile/tauri) and stage it as
+  # Build the web dashboard (packages/apps/cross/tauri) and stage it as
   # crates/open-deck-server/web so the server binaries embed the latest UI via include_dir.
   web-build:
     name: Web - Build
@@ -183,12 +183,12 @@ jobs:
       - name: Build web UI
         run: |
           pnpm install --frozen-lockfile
-          pnpm --filter @opendeck/mobile-tauri build
+          pnpm --filter @opendeck/tauri build
 
       - name: Stage build output for the server
         run: |
           rm -rf crates/open-deck-server/web
-          cp -r packages/apps/mobile/tauri/dist crates/open-deck-server/web
+          cp -r packages/apps/cross/tauri/dist crates/open-deck-server/web
 
       - name: Upload web build
         uses: actions/upload-artifact@v7.0.2

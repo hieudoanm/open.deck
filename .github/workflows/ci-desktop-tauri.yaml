@@ -9,7 +9,7 @@ on:
       - master
     paths:
       - 'packages/apps/desktop/tauri/**'
-      - 'packages/apps/mobile/tauri/**'
+      - 'packages/apps/cross/tauri/**'
       - '.github/workflows/ci-desktop-tauri.yaml'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -21,7 +21,7 @@ on:
       - master
     paths:
       - 'packages/apps/desktop/tauri/**'
-      - 'packages/apps/mobile/tauri/**'
+      - 'packages/apps/cross/tauri/**'
       - '.github/workflows/ci-desktop-tauri.yaml'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'

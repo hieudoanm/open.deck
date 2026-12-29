@@ -2,14 +2,14 @@
 
 ## WebSocket protocol
 
-Endpoint: `ws://<host>:<port>/ws?token=<token>` (or `wss://` when paired
-via `tls_port=`).
+Endpoint: `ws://<host>:<port>/ws?token=<token>` (or `wss://` when paired via
+`tls_port=`).
 
 - **Video:** JPEG binary frames, server→client.
 - **Control:** JSON text frames both directions — input events
   (touch/mouse/keyboard/text) client→server; session/control ops.
-- **Spec:** `crates/open-deck-server/README.md` is normative; `crates/open-deck-core/src/protocol.rs`
-  mirrors it — update both together.
+- **Spec:** `crates/open-deck-server/README.md` is normative;
+  `crates/open-deck-core/src/protocol.rs` mirrors it — update both together.
 
 ## Server CLI
 
@@ -18,6 +18,7 @@ via `tls_port=`).
 
 ## Client surfaces
 
-- `packages/apps/mobile/tauri` — Vite React app (also Tauri-wrapped).
-- Native apps: `packages/apps/mobile/native/ios` (SwiftUI), `packages/apps/mobile/native/android` (Kotlin/Compose).
+- `packages/apps/cross/tauri` — Vite React app (also Tauri-wrapped).
+- Native apps: `packages/apps/mobile/native/ios` (SwiftUI),
+  `packages/apps/mobile/native/android` (Kotlin/Compose).
 - Desktop companions: `packages/apps/desktop/{native,web}`.

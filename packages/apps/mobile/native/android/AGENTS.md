@@ -65,7 +65,7 @@ Requires JDK 17+ and the Android SDK (`compileSdk = 35`, `minSdk = 26`).
   takes the pairing `token` as a third arg.
 - `BookmarksData.kt`, `BookmarksScreen.kt` — bookmark grid → `POST /open` on the
   host desktop; data generated from
-  `packages/apps/mobile/tauri/src/data/bookmarks.ts` by
+  `packages/apps/cross/tauri/src/data/bookmarks.ts` by
   `scripts/gen-bookmarks.mjs` (do not edit).
 - `Convert.kt`, `ConverterScreen.kt` — unit converter (web `ConverterView`
   parity); `Convert` holds the category/rate tables and the screen owns its

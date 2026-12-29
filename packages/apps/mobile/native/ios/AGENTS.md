@@ -72,7 +72,7 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   `ControlView` parity) — ports of omni's Ports/Apps views.
 - `OpenDeck/Bookmarks/` — bookmark grid → `POST /open` on the host desktop;
   `BookmarksData.swift` is generated from
-  `packages/apps/mobile/tauri/src/data/bookmarks.ts` by
+  `packages/apps/cross/tauri/src/data/bookmarks.ts` by
   `scripts/gen-bookmarks.mjs` (do not edit).
 - `OpenDeck/Convert/` — unit converter (web `ConverterView` parity):
   `Convert.swift` category/rate tables; the view owns its input value.

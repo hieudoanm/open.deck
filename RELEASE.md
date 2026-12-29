@@ -44,7 +44,7 @@ status, and remote control without a phone.
 
 #### Mobile — Tauri web clients
 
-Same UI as `packages/apps/mobile/tauri`, wrapped as installable apps.
+Same UI as `packages/apps/cross/tauri`, wrapped as installable apps.
 
 | Platform | Asset                              | Notes                                  |
 | -------- | ---------------------------------- | -------------------------------------- |
@@ -107,10 +107,10 @@ link the desktop apps and server UI show.
   [`README`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/README.md)
   ·
   [`AGENTS.md`](https://github.com/hieudoanm/open.deck/blob/master/crates/open-deck-server/AGENTS.md)
-- **Web dashboard** (`packages/apps/mobile/tauri/`, embedded in the server
+- **Web dashboard** (`packages/apps/cross/tauri/`, embedded in the server
   binary) — React + Vite: stream view, system stats, clock suite, world clock,
   converter, bookmarks, DNS/IP tools, NFC (Android), workspaces.
-  [`packages/apps/mobile/tauri`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/tauri)
+  [`packages/apps/cross/tauri`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/cross/tauri)
 - **Desktop web console** (`packages/apps/desktop/tauri/`) — same surface as a
   desktop web app.
 - **Native companions** — one app per platform, each with its own README:
@@ -123,7 +123,7 @@ link the desktop apps and server UI show.
   [`packages/apps/mobile/native/ios`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/native/ios)
   ·
   [`packages/apps/mobile/native/android`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/native/android)
-- **Tauri wrappers** — `packages/apps/mobile/tauri/src-tauri` produces the
+- **Tauri wrappers** — `packages/apps/cross/tauri/src-tauri` produces the
   installable Android/iOS builds above; `packages/apps/desktop/tauri/src-tauri`
   produces the desktop bundles above.
 

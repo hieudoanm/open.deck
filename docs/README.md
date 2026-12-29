@@ -30,10 +30,9 @@ Delivery roadmap
 
 ## 1. Product vision
 
-Turn an old phone into a "Steam Deck"-style remote desktop companion for
-your PC: a companion server on Windows/Linux/macOS streams the desktop
-to the phone over LAN WebSocket; the phone sends touch/keyboard/mouse
-input back. No cloud.
+Turn an old phone into a "Steam Deck"-style remote desktop companion for your
+PC: a companion server on Windows/Linux/macOS streams the desktop to the phone
+over LAN WebSocket; the phone sends touch/keyboard/mouse input back. No cloud.
 
 ## 2. Target users
 
@@ -44,9 +43,9 @@ input back. No cloud.
 
 ## 3. Scope and priorities
 
-- **P0** — Rust/Axum server (xcap capture + enigo input), WebSocket
-  protocol, web client (Vite→Tauri mobile), native iOS/Android apps,
-  desktop companions, landing site.
+- **P0** — Rust/Axum server (xcap capture + enigo input), WebSocket protocol,
+  web client (Vite→Tauri mobile), native iOS/Android apps, desktop companions,
+  landing site.
 - **P1** — TLS-only mode, additional desktop platforms.
 
 ## 4. Functional requirements
@@ -63,15 +62,15 @@ See [`01-requirements.md`](01-requirements.md).
 
 ### Journey B — Manage the server
 
-1. Use a desktop companion (macOS SwiftUI / Linux GTK4 / Windows WinUI /
-   web console) to start/stop the server.
+1. Use a desktop companion (macOS SwiftUI / Linux GTK4 / Windows WinUI / web
+   console) to start/stop the server.
 
 ## 6. Application surface
 
 | Surface                                     | Purpose                                  |
 | ------------------------------------------- | ---------------------------------------- |
 | `crates/open-deck-server/`                  | Rust companion server + embedded web UI  |
-| `packages/apps/mobile/tauri/`               | React+Vite client (Tauri-wrapped mobile) |
+| `packages/apps/cross/tauri/`                | React+Vite client (Tauri-wrapped mobile) |
 | `packages/apps/mobile/native/{ios,android}` | Native mobile apps                       |
 | `packages/apps/desktop/{native,web}`        | Native + web companions                  |
 | `packages/landing`                          | Next.js site → GitHub Pages              |
@@ -79,13 +78,13 @@ See [`01-requirements.md`](01-requirements.md).
 
 ## 7. Technical architecture
 
-See [`04-architecture.md`](04-architecture.md) and `crates/open-deck-server/README.md`
-(protocol spec).
+See [`04-architecture.md`](04-architecture.md) and
+`crates/open-deck-server/README.md` (protocol spec).
 
 ## 8. Current implementation status
 
-Server, web client, mobile apps, desktop companions, and landing all
-present; wire protocol versioned in `crates/open-deck-core/src/protocol.rs`.
+Server, web client, mobile apps, desktop companions, and landing all present;
+wire protocol versioned in `crates/open-deck-core/src/protocol.rs`.
 
 ## 9. Non-functional requirements
 
@@ -101,7 +100,8 @@ See [`09-testing-strategy.md`](09-testing-strategy.md).
 
 ## 12. Deployment
 
-See [`11-deployment.md`](11-deployment.md) and [`12-operations.md`](12-operations.md).
+See [`11-deployment.md`](11-deployment.md) and
+[`12-operations.md`](12-operations.md).
 
 ## 13. Contributing
 

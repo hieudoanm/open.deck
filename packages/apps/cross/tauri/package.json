@@ -1,5 +1,5 @@
 {
-  "name": "@opendeck/mobile-tauri",
+  "name": "@opendeck/tauri",
   "private": true,
   "version": "0.0.1",
   "type": "module",
