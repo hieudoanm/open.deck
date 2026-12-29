@@ -1,6 +1,8 @@
 //! open-deck-server: streams the primary monitor to OpenDeck mobile clients
 //! and injects their input back into the OS.
 
+mod figlet;
+
 mod actions;
 mod capture;
 mod clipboard;
@@ -275,6 +277,7 @@ struct ControlActRequest {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    eprintln!("{}", figlet::self_banner());
     // ureq and axum-server's tls-rustls pull in both rustls crypto providers
     // (aws-lc-rs and ring); rustls refuses to auto-pick, so install one.
     let _ = rustls::crypto::CryptoProvider::install_default(
