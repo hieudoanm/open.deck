@@ -1,12 +1,14 @@
 # OpenDeck
 
-[![CI](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml?branch=master) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.deck/actions/workflows/ci.yaml?branch=master)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Topics: `rust`, `remote-desktop`, `android`, `ios`, `swift`, `kotlin`, `websocket`
+Topics: `rust`, `remote-desktop`, `android`, `ios`, `swift`, `kotlin`,
+`websocket`
 
 Turn an old phone into a "Steam Deck"-style remote desktop companion for your
-PC. A companion server running on Windows, Linux, or macOS streams your
-desktop to the phone, which sends touch/keyboard/mouse input back.
+PC. A companion server running on Windows, Linux, or macOS streams your desktop
+to the phone, which sends touch/keyboard/mouse input back.
 
 ![OpenDeck — remote desktop companion](assets/branding/png/og.png)
 
@@ -30,11 +32,11 @@ desktop to the phone, which sends touch/keyboard/mouse input back.
   configurable `--fps` and `--quality`.
 - **Full input back-channel** — touch, mouse, keyboard and text messages
   injected into the host desktop (`xcap` capture + `enigo` input).
-- **Pairing token auth** — server prints a token (or `OPENSDECK_TOKEN`);
-  desktop companions render it as a scannable QR code.
-- **Cross-platform** — Rust/Axum server for Windows, Linux and macOS;
-  Android (Kotlin/Compose) and iOS (SwiftUI) clients; optional GTK4,
-  SwiftUI and WinUI 3 companion apps that manage the server lifecycle.
+- **Pairing token auth** — server prints a token (or `OPENSDECK_TOKEN`); desktop
+  companions render it as a scannable QR code.
+- **Cross-platform** — Rust/Axum server for Windows, Linux and macOS; Android
+  (Kotlin/Compose) and iOS (SwiftUI) clients; optional GTK4, SwiftUI and WinUI 3
+  companion apps that manage the server lifecycle.
 - **No cloud** — direct LAN WebSocket; nothing leaves your network.
 
 ## Screenshots
@@ -47,7 +49,7 @@ desktop to the phone, which sends touch/keyboard/mouse input back.
 | **Widgets**                                                                                                             | **Clock suite**                                                                                         |
 | ![Info widgets — weather, crypto, forex, stocks](packages/apps/mobile/tauri/screenshots/04-widgets.png)                 | ![Clock, pomodoro, countdown, timer, stopwatch](packages/apps/mobile/tauri/screenshots/05-clock.png)    |
 | **Open ports**                                                                                                          | **Bookmarks**                                                                                           |
-| ![Open ports with kill controls](packages/apps/mobile/tauri/screenshots/09-ports.png)                                   | ![Bookmark tiles opened on the host browser](packages/apps/mobile/tauri/screenshots/16-bookmarks-1.png) |
+| ![Open ports with kill controls](packages/apps/mobile/tauri/screenshots/09-ports.png)                                   | ![Bookmark tiles opened on the host browser](packages/apps/mobile/tauri/screenshots/15-bookmarks-1.png) |
 
 ## Architecture
 
@@ -63,8 +65,8 @@ desktop to the phone, which sends touch/keyboard/mouse input back.
 ```
 
 Desktop companion apps (GTK4/libadwaita, SwiftUI, WinUI 3) are optional
-front-ends that launch `open-deck-server`, display the pairing token, and
-render a QR code for quick phone setup.
+front-ends that launch `open-deck-server`, display the pairing token, and render
+a QR code for quick phone setup.
 
 ## Repository layout
 
@@ -105,31 +107,35 @@ Note: the server needs OS permissions to work fully:
 
 ### 2. Connect a phone
 
-- **Android**: open `packages/apps/mobile/native/android` in Android Studio, run on your old phone
-  (same Wi-Fi). Enter the PC's LAN IP, port (`47821`), and pairing token.
-- **iOS**: `cd packages/apps/mobile/native/ios && xcodegen generate`, open `OpenDeck.xcodeproj`,
-  run on device/simulator. Same connection fields.
-- **Web/Tauri**: `cd packages/apps/mobile/tauri && pnpm install && pnpm tauri:android:dev` or
+- **Android**: open `packages/apps/mobile/native/android` in Android Studio, run
+  on your old phone (same Wi-Fi). Enter the PC's LAN IP, port (`47821`), and
+  pairing token.
+- **iOS**: `cd packages/apps/mobile/native/ios && xcodegen generate`, open
+  `OpenDeck.xcodeproj`, run on device/simulator. Same connection fields.
+- **Web/Tauri**:
+  `cd packages/apps/mobile/tauri && pnpm install && pnpm tauri:android:dev` or
   `pnpm tauri:ios:dev` builds the Vite web client into a Tauri shell;
-  `pnpm build` produces the web bundle that `make web` embeds into the
-  server binary (`crates/open-deck-server/web/`).
+  `pnpm build` produces the web bundle that `make web` embeds into the server
+  binary (`crates/open-deck-server/web/`).
 
 ### 3. Desktop companions (optional)
 
 Each desktop app manages the server lifecycle for you:
 
-- **Linux**: `cd packages/apps/desktop/native/linux && cargo build --release` (needs GTK4 +
-  libadwaita dev packages). Expects `open-deck-server` on `PATH`.
-- **macOS**: `cd packages/apps/desktop/native/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
+- **Linux**: `cd packages/apps/desktop/native/linux && cargo build --release`
+  (needs GTK4 + libadwaita dev packages). Expects `open-deck-server` on `PATH`.
+- **macOS**:
+  `cd packages/apps/desktop/native/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
   Put the `open-deck-server` binary in the app bundle Resources or on `PATH`.
-- **Windows**: open `packages/apps/desktop/native/windows/OpenDeckWinUI.sln` in Visual Studio 2022
-  (Windows 11 SDK required). Place `open-deck-server.exe` next to the exe or on `PATH`.
+- **Windows**: open `packages/apps/desktop/native/windows/OpenDeckWinUI.sln` in
+  Visual Studio 2022 (Windows 11 SDK required). Place `open-deck-server.exe`
+  next to the exe or on `PATH`.
 
 ## Protocol
 
-See [`crates/open-deck-server/README.md`](crates/open-deck-server/README.md). Summary: one WebSocket per client;
-server → client binary JPEG frames + JSON hello/pong; client → server JSON
-mouse/keyboard/text messages.
+See [`crates/open-deck-server/README.md`](crates/open-deck-server/README.md).
+Summary: one WebSocket per client; server → client binary JPEG frames + JSON
+hello/pong; client → server JSON mouse/keyboard/text messages.
 
 The project site and hosted docs live at
 <https://hieudoanm.github.io/open.deck/>.
@@ -150,8 +156,9 @@ pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing b
 
 Clients connect to `ws://<host>:<port>/ws?token=<token>`; pairing links may
 carry `tls_port=` for `wss://` secure mode, and `--tls-only` disables plaintext
-entirely. The wire protocol is specified in [`crates/open-deck-server/README.md`](crates/open-deck-server/README.md)
-and mirrored by `crates/open-deck-core/src/protocol.rs` — update both together.
+entirely. The wire protocol is specified in
+[`crates/open-deck-server/README.md`](crates/open-deck-server/README.md) and
+mirrored by `crates/open-deck-core/src/protocol.rs` — update both together.
 
 ## Contributing
 

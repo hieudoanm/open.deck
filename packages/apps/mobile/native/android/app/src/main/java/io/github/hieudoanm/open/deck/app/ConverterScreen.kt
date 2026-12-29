@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,20 +26,19 @@ private val Muted = Color(0xFF8A919C)
 private val Faint = Color(0xFF5C636E)
 private val Danger = Color(0xFFEF4444)
 
-/** Unit converter — reads the shared calculator expression from
- *  `DeckViewModel` (web `ConverterView` parity). */
+/** Unit converter with its own value input. */
 @Composable
-fun ConverterScreen(vm: DeckViewModel) {
+fun ConverterScreen() {
+    var input by remember { mutableStateOf("1") }
     var categoryKey by remember { mutableStateOf("length") }
     var fromUnit by remember { mutableStateOf(converterCategory("length").defaultFrom) }
     var toUnit by remember { mutableStateOf(converterCategory("length").defaultTo) }
 
     val config = converterCategory(categoryKey)
-    val expr = vm.expression
-    val inputNum = expr.toDoubleOrNull() ?: 0.0
+    val inputNum = input.toDoubleOrNull() ?: 0.0
     val isRomanFrom = categoryKey == "roman" && fromUnit == "roman"
     val result = if (isRomanFrom) {
-        romanToArabic(expr)?.toString() ?: "Error"
+        romanToArabic(input)?.toString() ?: "Error"
     } else {
         config.convert(inputNum, fromUnit, toUnit)
     }
@@ -94,8 +94,16 @@ fun ConverterScreen(vm: DeckViewModel) {
                     }
                 }
 
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    label = { Text("Value") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
                 UnitRow(config, fromUnit, { fromUnit = it },
-                    if (isRomanFrom) expr.ifEmpty { "0" } else formatNumber(inputNum))
+                    if (isRomanFrom) input.ifEmpty { "0" } else formatNumber(inputNum))
 
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(

@@ -19,7 +19,6 @@ import { BOOKMARKS } from "../data/bookmarks";
 import { cx, pageCls } from "../lib/ui";
 import { AppsView } from "../components/AppsView";
 import { BookmarksView, chunkBookmarks } from "../components/BookmarksView";
-import { CalculatorView } from "../components/CalculatorView";
 import { ClipboardView } from "../components/ClipboardView";
 import { ConverterView } from "../components/ConverterView";
 import { ControlView } from "../components/ControlView";
@@ -35,11 +34,10 @@ import { WidgetsPage } from "../widgets/WidgetsPage";
 import { WorldClockPage } from "../widgets/WorldClockPage";
 
 const BOOKMARK_PAGES = chunkBookmarks(BOOKMARKS);
-const PAGE_COUNT = 15 + BOOKMARK_PAGES.length;
+const PAGE_COUNT = 14 + BOOKMARK_PAGES.length;
 // Pager section order: stream, control, system, widgets, clock, world clock,
-// ip, dns, ports, apps, workspaces, clipboard, nfc, calculator, converter,
-// then bookmark pages.
-const CALC_PAGE = 13;
+// ip, dns, ports, apps, workspaces, clipboard, nfc, converter, then
+// bookmark pages.
 
 const NAV_BTN_CLS =
   "size-8 rounded-full border border-neutral bg-base-300 text-base-content text-base leading-none cursor-pointer shrink-0 inline-flex items-center justify-center p-0 active:bg-primary active:text-primary-content active:border-primary";
@@ -86,7 +84,6 @@ export const DeckPage = ({
   const [ports, setPorts] = useState<PortEntry[] | null>(null);
   const [apps, setApps] = useState<AppEntry[] | null>(null);
   const [page, setPage] = useState(0);
-  const [calcExpr, setCalcExpr] = useState("");
   const [frameUrl, setFrameUrl] = useState<string | null>(null);
   const frameUrlRef = useRef<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -376,14 +373,7 @@ export const DeckPage = ({
             <NfcView />
           </section>
           <section className={pageCls}>
-            <CalculatorView
-              expression={calcExpr}
-              onExpression={setCalcExpr}
-              active={page === CALC_PAGE}
-            />
-          </section>
-          <section className={pageCls}>
-            <ConverterView expression={calcExpr} />
+            <ConverterView />
           </section>
           {BOOKMARK_PAGES.map((items, i) => (
             <section className={pageCls} key={i}>

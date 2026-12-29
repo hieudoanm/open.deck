@@ -45,11 +45,10 @@ SCENARIOS = [
     ("12-ip", "ip"),
     ("13-dns", "dns"),
     ("14-bookmarks", "bookmarks"),
-    ("15-calculator", "calculator"),
-    ("16-converter", "converter"),
-    ("17-widgets", "widgets"),
-    ("18-clock", "clock"),
-    ("19-world-clock", "world-clock"),
+    ("15-converter", "converter"),
+    ("16-widgets", "widgets"),
+    ("17-clock", "clock"),
+    ("18-world-clock", "world-clock"),
 ]
 
 SIZE = "1180x760"  # AppSpec window size (main.rs)

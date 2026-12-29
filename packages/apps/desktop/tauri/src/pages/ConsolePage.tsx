@@ -4,7 +4,6 @@ import {
   PiArrowClockwise,
   PiArrowsLeftRight,
   PiBookmarkSimple,
-  PiCalculator,
   PiChartLine,
   PiChartPieSlice,
   PiClipboardText,
@@ -34,7 +33,6 @@ import type {
 } from "../types";
 import { AppsView } from "../components/AppsView";
 import { BookmarksView, chunkBookmarks } from "../components/BookmarksView";
-import { CalculatorView } from "../components/CalculatorView";
 import { ClipboardView } from "../components/ClipboardView";
 import { ControlView } from "../components/ControlView";
 import { ConverterView } from "../components/ConverterView";
@@ -66,7 +64,6 @@ type View =
   | "ip"
   | "dns"
   | "bookmarks"
-  | "calc"
   | "convert"
   | "widgets"
   | "clock"
@@ -107,7 +104,6 @@ const NAV: {
     group: "Tools",
     items: [
       { id: "bookmarks", label: "Bookmarks", icon: PiBookmarkSimple },
-      { id: "calc", label: "Calculator", icon: PiCalculator },
       { id: "convert", label: "Converter", icon: PiArrowsLeftRight },
       { id: "widgets", label: "Widgets", icon: PiChartLine },
       { id: "clock", label: "Clock", icon: PiClock },
@@ -145,7 +141,6 @@ export const ConsolePage = ({
   const [server, setServer] = useState<StatusMsg | null>(null);
   const [ports, setPorts] = useState<PortEntry[] | null>(null);
   const [apps, setApps] = useState<AppEntry[] | null>(null);
-  const [calcExpr, setCalcExpr] = useState("");
   const [frameUrl, setFrameUrl] = useState<string | null>(null);
   const frameUrlRef = useRef<string | null>(null);
   const [showBuild, setShowBuild] = useState(false);
@@ -343,16 +338,8 @@ export const ConsolePage = ({
             ))}
           </div>
         );
-      case "calc":
-        return (
-          <CalculatorView
-            expression={calcExpr}
-            onExpression={setCalcExpr}
-            active={view === "calc"}
-          />
-        );
       case "convert":
-        return <ConverterView expression={calcExpr} />;
+        return <ConverterView />;
       case "widgets":
         return <WidgetsPage />;
       case "clock":

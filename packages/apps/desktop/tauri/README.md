@@ -29,7 +29,7 @@ native desktop companions (`packages/apps/desktop/native/linux` GTK4, `packages/
   Controls (wifi/sound/bluetooth/keyboard/brightness), Workspaces.
 - **Network** — public IP info and DNS lookup.
 - **Tools** — Bookmarks (open on the host desktop via `POST /open`),
-  Calculator, Converter, Widgets (weather/crypto/forex/stocks), Clock,
+  Converter, Widgets (weather/crypto/forex/stocks), Clock,
   World Clock.
 
 ## Browser limitation vs. the native companions

@@ -1,6 +1,5 @@
-// Unit-converter categories for CalculatorView — ported from omni
-// packages/web calculator/convert.ts. Base/Roman conversion is implemented
-// locally (omni used @lodashx/ts).
+// Unit-converter categories — ported from omni packages/web.
+// Base/Roman conversion is implemented locally (omni used @lodashx/ts).
 
 const convertWithRates =
   (rates: Record<string, number>) =>

@@ -15,4 +15,4 @@ build/
 *.tsbuildinfo
 .tracers/
 packages/apps/desktop/**/.build/
-server/web/
+crates/open-deck-server/web/

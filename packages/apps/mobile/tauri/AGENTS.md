@@ -48,7 +48,7 @@ requires an Android SDK + NDK, then `pnpm tauri:android:init` generates
   `IPView` (public IP + geo/org), `DnsView` (DNS lookup — own page),
   `NfcView ("not supported on
 web" card → Android APK / iOS release links), `BookmarksView`,
-`CalculatorView`, `ConverterView`, `ControlView` (`GET/POST /controls`
+`ConverterView`, `ControlView` (`GET/POST /controls`
   host hardware toggles)
 - `src/lib/` additions — `ip.ts` (ipify → ipinfo.io → ipapi.co chain +
   Google DoH `dnsLookup`, natives `IPService` parity), `pairing.ts`

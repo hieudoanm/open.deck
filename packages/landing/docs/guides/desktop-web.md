@@ -19,8 +19,7 @@ a native desktop app with Tauri (`src-tauri/`).
 - **Host tools** — system stats, listening ports (with kill), running apps,
   clipboard history, hardware controls, window workspaces.
 - **Network & tools** — public IP, DNS lookup, bookmarks (opened on the host
-  desktop), calculator, unit converter, weather/crypto/forex/stock widgets,
-  clocks.
+  desktop), unit converter, weather/crypto/forex/stock widgets, clocks.
 
 ## Run in a browser
 

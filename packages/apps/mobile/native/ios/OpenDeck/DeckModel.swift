@@ -20,10 +20,6 @@ final class DeckModel: ObservableObject {
     // swiped left/right (parity with Android's DeckViewModel.page).
     @Published var page: DeckPage = .deck
 
-    /// Shared calculator expression — Calculator edits, Converter reads
-    /// (web `DeckPage` parity: both views share one `expression` state).
-    @Published var expression = ""
-
     // NFC tool state (parity with Android's DeckViewModel)
     @Published var nfcInfo: TagInfo?
     @Published var nfcMessage: String?

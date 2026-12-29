@@ -55,7 +55,6 @@ fn sidebar(s: &State, k: &Kit) -> El {
     let network = [(View::Ip, "IP"), (View::Dns, "DNS")];
     let tools = [
         (View::Bookmarks, "Bookmarks"),
-        (View::Calculator, "Calculator"),
         (View::Converter, "Converter"),
         (View::Widgets, "Widgets"),
         (View::Clock, "Clock"),
@@ -142,7 +141,6 @@ fn content(s: &State, k: &Kit) -> El {
         View::Ip => network::ip(s, k),
         View::Dns => network::dns(s, k),
         View::Bookmarks => tools::bookmarks(s, k),
-        View::Calculator => tools::calculator(s, k),
         View::Converter => tools::converter(s, k),
         View::Widgets => tools::widgets(s, k),
         View::Clock => tools::clock(s, k),

@@ -17,7 +17,6 @@ enum DeckPage: Int, Hashable, CaseIterable {
     case clipboard
     case nfc
     case bookmarks
-    case calc
     case converter
     case widgets
 
@@ -36,7 +35,6 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .clipboard: return "Clipboard"
         case .nfc: return "NFC"
         case .bookmarks: return "Bookmarks"
-        case .calc: return "Calc"
         case .converter: return "Convert"
         case .widgets: return "Info"
         }
@@ -57,7 +55,6 @@ enum DeckPage: Int, Hashable, CaseIterable {
         case .clipboard: return "doc.on.doc"
         case .nfc: return "antenna.radiowaves.left.and.right"
         case .bookmarks: return "bookmark"
-        case .calc: return "plus.forwardslash.minus"
         case .converter: return "arrow.left.arrow.right"
         case .widgets: return "info.circle"
         }
@@ -82,8 +79,7 @@ struct DeckPagerView: View {
             ClipboardView(model: model).tag(DeckPage.clipboard)
             NfcView(model: model).tag(DeckPage.nfc)
             BookmarksView(model: model).tag(DeckPage.bookmarks)
-            CalculatorView(model: model).tag(DeckPage.calc)
-            ConverterView(model: model).tag(DeckPage.converter)
+            ConverterView().tag(DeckPage.converter)
             WidgetsView().tag(DeckPage.widgets)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))

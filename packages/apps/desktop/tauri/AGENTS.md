@@ -41,7 +41,7 @@ pnpm lint:check   # eslint
   readout + launch-command builder), plus the shared admin views ported
   from `packages/apps/mobile/tauri` (`SystemView`, `PortsView`, `AppsView`,
   `ClipboardView`, `ControlView`, `WorkspacesView`, `IPView`, `DnsView`,
-  `BookmarksView`, `CalculatorView`, `ConverterView`, `DetailModal`).
+  `BookmarksView`, `ConverterView`, `DetailModal`).
 - `src/widgets/` — info/clock widgets shared with `packages/apps/mobile/tauri`.
 - `src/lib/` — `qr.ts` (`qrcode` → data URL), `pairing.ts` (pairing-link
   parser), `format.ts`, `ui.ts`, plus mobile-shared fetch helpers.

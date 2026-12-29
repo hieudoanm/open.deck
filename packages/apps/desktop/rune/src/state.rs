@@ -31,7 +31,6 @@ pub enum View {
     Ip,
     Dns,
     Bookmarks,
-    Calculator,
     Converter,
     Widgets,
     Clock,
@@ -40,7 +39,7 @@ pub enum View {
 
 impl View {
     /// `OPENDECK_VIEW=screen|overview|pairing|server|system|ports|apps|
-    /// clipboard|controls|workspaces|ip|dns|bookmarks|calculator|converter|
+    /// clipboard|controls|workspaces|ip|dns|bookmarks|converter|
     /// widgets|clock|world-clock` deep-links into a console tab (e2e).
     pub fn from_env() -> Option<Self> {
         match std::env::var("OPENDECK_VIEW").as_deref() {
@@ -57,7 +56,6 @@ impl View {
             Ok("ip") => Some(Self::Ip),
             Ok("dns") => Some(Self::Dns),
             Ok("bookmarks") => Some(Self::Bookmarks),
-            Ok("calculator") => Some(Self::Calculator),
             Ok("converter") => Some(Self::Converter),
             Ok("widgets") => Some(Self::Widgets),
             Ok("clock") => Some(Self::Clock),
@@ -81,7 +79,6 @@ impl View {
             Self::Ip => "IP",
             Self::Dns => "DNS",
             Self::Bookmarks => "Bookmarks",
-            Self::Calculator => "Calculator",
             Self::Converter => "Converter",
             Self::Widgets => "Widgets",
             Self::Clock => "Clock",
@@ -132,7 +129,6 @@ pub struct State {
     pub dns_error: String,
     pub port_filter: TextEdit,
     pub app_filter: TextEdit,
-    pub calc_expr: TextEdit,
     pub convert_value: TextEdit,
     pub convert_category: usize,
     pub convert_from: usize,
@@ -247,7 +243,6 @@ impl State {
             dns_error: String::new(),
             port_filter: TextEdit::default(),
             app_filter: TextEdit::default(),
-            calc_expr: TextEdit::default(),
             convert_value: TextEdit::new("1"),
             convert_category: 0,
             convert_from: 0,

@@ -1,8 +1,8 @@
 # OpenDeck Desktop (Rune)
 
-Native Rust desktop console for `open-deck-server`, built with Rune instead of
-a browser/webview shell. It ports the React/Tauri reference console in
-`../tauri` with a Linear-inspired minimalist visual style.
+Native Rust desktop console for `open-deck-server`, built with Rune instead of a
+browser/webview shell. It ports the React/Tauri reference console in `../tauri`
+with a Linear-inspired minimalist visual style.
 
 ## Run
 
@@ -35,8 +35,8 @@ cargo run
 - Pairing QR and launch-command reference.
 - Host tools: system, ports, apps, clipboard, controls, workspaces.
 - Network tools: public IP and DNS lookup.
-- Local tools: bookmarks, calculator, unit converter, information widgets,
-  clock utilities, and world clock.
+- Local tools: bookmarks, unit converter, information widgets, clock utilities,
+  and world clock.
 
 The app expects a running server; it does not spawn or bundle
 `open-deck-server`. The normative protocol is documented in

@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Unit converter — reads the shared calculator expression from `DeckModel`
-/// (web `ConverterView` parity).
+/// Unit converter with its own value input.
 struct ConverterView: View {
-    @ObservedObject var model: DeckModel
-
+    @State private var input = "1"
     @State private var categoryKey = "length"
     @State private var fromUnit = converterCategory("length").defaultFrom
     @State private var toUnit = converterCategory("length").defaultTo
@@ -12,11 +10,10 @@ struct ConverterView: View {
     private var config: ConverterCategory { converterCategory(categoryKey) }
 
     var body: some View {
-        let expr = model.expression
-        let inputNum = Double(expr) ?? 0
+        let inputNum = Double(input) ?? 0
         let isRomanFrom = categoryKey == "roman" && fromUnit == "roman"
         let result = isRomanFrom
-            ? (romanToArabic(expr).map(String.init) ?? "Error")
+            ? (romanToArabic(input).map(String.init) ?? "Error")
             : config.convert(inputNum, fromUnit, toUnit)
         let numResult = Double(result)
         let formattedResult = numResult.map(formatNumber) ?? result
@@ -49,8 +46,14 @@ struct ConverterView: View {
                     }
                 }
 
+                TextField("Value", text: $input)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(.body, design: .monospaced))
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+
                 unitRow(value: fromUnit, onPick: { fromUnit = $0 },
-                        amount: isRomanFrom ? (expr.isEmpty ? "0" : expr) : formatNumber(inputNum))
+                        amount: isRomanFrom ? (input.isEmpty ? "0" : input) : formatNumber(inputNum))
 
                 Button(action: swap) {
                     Text("⇅")

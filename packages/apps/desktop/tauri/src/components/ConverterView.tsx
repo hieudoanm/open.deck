@@ -12,7 +12,8 @@ const formatNumber = (n: number): string => {
   return s;
 };
 
-export const ConverterView = ({ expression }: { expression: string }) => {
+export const ConverterView = () => {
+  const [input, setInput] = useState("1");
   const [category, setCategory] = useState("length");
   const [fromUnit, setFromUnit] = useState(
     converterCategories.length.defaultFrom,
@@ -20,11 +21,11 @@ export const ConverterView = ({ expression }: { expression: string }) => {
   const [toUnit, setToUnit] = useState(converterCategories.length.defaultTo);
 
   const config = converterCategories[category];
-  const inputNum = parseFloat(expression) || 0;
+  const inputNum = parseFloat(input) || 0;
   const isRomanFrom = category === "roman" && fromUnit === "roman";
   const result = isRomanFrom
     ? (() => {
-        const n = romanToArabic(expression);
+        const n = romanToArabic(input);
         return n == null ? "Error" : String(n);
       })()
     : config.convert(inputNum, fromUnit, toUnit);
@@ -66,6 +67,15 @@ export const ConverterView = ({ expression }: { expression: string }) => {
             ))}
           </div>
 
+          <input
+            className="input input-sm input-bordered bg-base-300 w-full"
+            value={input}
+            placeholder="Value"
+            aria-label="Value"
+            spellCheck={false}
+            onChange={(e) => setInput(e.target.value)}
+          />
+
           <div className="bg-base-300 flex items-center justify-between rounded-lg px-3 py-2.5">
             <UnitPicker
               units={config.units}
@@ -73,7 +83,7 @@ export const ConverterView = ({ expression }: { expression: string }) => {
               onPick={setFromUnit}
             />
             <span className="text-base-content text-2xl font-light tabular-nums">
-              {isRomanFrom ? expression || "0" : formatNumber(inputNum)}
+              {isRomanFrom ? input || "0" : formatNumber(inputNum)}
             </span>
           </div>
 
