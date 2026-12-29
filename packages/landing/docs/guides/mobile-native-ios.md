@@ -1,6 +1,6 @@
 # Mobile app — iOS
 
-The iOS client (`packages/apps/mobile/native/ios`, SwiftUI, deployment target
+The iOS client (`packages/apps/native/mobile/ios`, SwiftUI, deployment target
 iOS 16) shows the live desktop stream and turns touches and keys into input
 events for `open-deck-server`.
 
@@ -16,7 +16,7 @@ events for `open-deck-server`.
 The Xcode project is generated — `project.yml` is the source of truth:
 
 ```sh
-cd packages/apps/mobile/native/ios
+cd packages/apps/native/mobile/ios
 xcodegen generate
 xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   -destination 'generic/platform=iOS Simulator' \

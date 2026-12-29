@@ -1,4 +1,4 @@
-# AGENTS.md — packages/apps/mobile/native/ios
+# AGENTS.md — packages/apps/native/mobile/ios
 
 OpenDeck iOS client: SwiftUI, iOS 16+, Swift 5.10. The Xcode project is
 generated — `project.yml` (xcodegen) is the source of truth.
@@ -6,7 +6,7 @@ generated — `project.yml` (xcodegen) is the source of truth.
 ## Commands
 
 ```bash
-cd packages/apps/mobile/native/ios
+cd packages/apps/native/mobile/ios
 xcodegen generate              # regenerate OpenDeck.xcodeproj after editing project.yml
 xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   -destination 'generic/platform=iOS Simulator' \
@@ -85,7 +85,7 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   toggle: desktop mode polls `GET /clipboard` and writes back via
   `POST /clipboard` (`ClipboardStore`, `ClipboardView`).
 - `OpenDeck/NFC/` — NFC toolkit, parity with omni's
-  `packages/packages/apps/mobile/native/ios`: `NdefCodec.swift` (pure NDEF
+  `packages/packages/apps/native/mobile/ios`: `NdefCodec.swift` (pure NDEF
   parse/serialize — URI prefix table, text status byte, Smart Poster),
   `NdefPayload`/`NdefRecord`/`TagInfo` models, `NdefRecord` history-JSON coding
   (same DTO shape Android/omni persist), `NfcService.swift`
@@ -103,7 +103,7 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
 - Deep links — `opendeck://connect?host=…&port=…&token=…` (the desktop QR
   payload) is registered via `CFBundleURLTypes` in `project.yml`/`Info.plist`
   and handled by `DeckModel.handleOpenURL`; keep the scheme in sync with the
-  desktop companions and `packages/apps/mobile/native/android`'s intent filter.
+  desktop companions and `packages/apps/native/mobile/android`'s intent filter.
 - `OpenDeck/StreamView.swift` — `GeometryReader` + `DragGesture`; `mapToDesktop`
   converts view → stream → absolute desktop pixels matching `.scaledToFit`
   letterboxing; top bar has NFC + Disconnect; bottom row sends ESC/TAB/↵/⌫/arrow
@@ -123,7 +123,7 @@ xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   OpenDeck self-signed CA profile installed and trusted.
 - Keep the UI dark-first (`preferredColorScheme(.dark)`); no third-party
   dependencies.
-- **Feature parity with `packages/apps/mobile/native/android` is a goal.** NFC
+- **Feature parity with `packages/apps/native/mobile/android` is a goal.** NFC
   read/write + pairing tags, auto-disconnect on exit exist on both. Session
   focus mode is Android-only (no iOS AccessibilityService equivalent); do not
   add Android-only APIs hoping for parity — document platform gaps in README.

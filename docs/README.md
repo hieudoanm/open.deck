@@ -71,7 +71,7 @@ See [`01-requirements.md`](01-requirements.md).
 | ------------------------------------------- | ---------------------------------------- |
 | `crates/open-deck-server/`                  | Rust companion server + embedded web UI  |
 | `packages/apps/cross/tauri/`                | React+Vite client (Tauri-wrapped mobile) |
-| `packages/apps/mobile/native/{ios,android}` | Native mobile apps                       |
+| `packages/apps/native/mobile/{ios,android}` | Native mobile apps                       |
 | `packages/apps/desktop/{native,web}`        | Native + web companions                  |
 | `packages/landing`                          | Next.js site → GitHub Pages              |
 | `assets/`                                   | Branding/demo sources                    |

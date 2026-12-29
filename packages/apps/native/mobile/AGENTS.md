@@ -1,4 +1,4 @@
-# packages/apps/mobile/native/
+# packages/apps/native/mobile/
 
 Native phone/tablet clients for OpenDeck — they speak the same WebSocket
 protocol as `open-deck-server` (`crates/open-deck-server/README.md`).

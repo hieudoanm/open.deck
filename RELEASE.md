@@ -114,15 +114,15 @@ link the desktop apps and server UI show.
 - **Desktop web console** (`packages/apps/desktop/tauri/`) — same surface as a
   desktop web app.
 - **Native companions** — one app per platform, each with its own README:
-  [`packages/apps/desktop/native/linux`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/native/linux)
+  [`packages/apps/native/desktop/linux`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/native/desktop/linux)
   ·
-  [`packages/apps/desktop/native/macos`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/native/macos)
+  [`packages/apps/native/desktop/macos`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/native/desktop/macos)
   ·
-  [`packages/apps/desktop/native/windows`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/desktop/native/windows)
+  [`packages/apps/native/desktop/windows`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/native/desktop/windows)
   ·
-  [`packages/apps/mobile/native/ios`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/native/ios)
+  [`packages/apps/native/mobile/ios`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/native/mobile/ios)
   ·
-  [`packages/apps/mobile/native/android`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/mobile/native/android)
+  [`packages/apps/native/mobile/android`](https://github.com/hieudoanm/open.deck/tree/master/packages/apps/native/mobile/android)
 - **Tauri wrappers** — `packages/apps/cross/tauri/src-tauri` produces the
   installable Android/iOS builds above; `packages/apps/desktop/tauri/src-tauri`
   produces the desktop bundles above.

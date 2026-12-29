@@ -7,19 +7,20 @@ desktop to a phone and turns touches into mouse and keyboard input.
 
 OpenDeck is local-first. The phone talks to `open-deck-server` over a WebSocket
 on the LAN; there is no account system, cloud relay, telemetry, or hosted API.
-Do not add remote services or weaken the pairing-token model without an
-explicit design discussion.
+Do not add remote services or weaken the pairing-token model without an explicit
+design discussion.
 
 ## Repository layout
 
-- `crates/open-deck-server/` — Rust companion server (`open-deck-server`): screen capture,
-  JPEG-over-WebSocket streaming, and input injection.
-- `packages/apps/mobile/native/android/` — Kotlin + Jetpack Compose Android client.
-- `packages/apps/mobile/native/ios/` — SwiftUI iOS client.
-- `packages/apps/desktop/native/linux/` — GTK4/libadwaita companion that manages the server and
-  shows QR pairing.
-- `packages/apps/desktop/native/macos/` — SwiftUI companion for macOS.
-- `packages/apps/desktop/native/windows/` — WinUI 3 companion for Windows.
+- `crates/open-deck-server/` — Rust companion server (`open-deck-server`):
+  screen capture, JPEG-over-WebSocket streaming, and input injection.
+- `packages/apps/native/mobile/android/` — Kotlin + Jetpack Compose Android
+  client.
+- `packages/apps/native/mobile/ios/` — SwiftUI iOS client.
+- `packages/apps/native/desktop/linux/` — GTK4/libadwaita companion that manages
+  the server and shows QR pairing.
+- `packages/apps/native/desktop/macos/` — SwiftUI companion for macOS.
+- `packages/apps/native/desktop/windows/` — WinUI 3 companion for Windows.
 - `packages/landing/` — Next.js static site for the project docs and downloads.
 - `crates/open-deck-server/README.md` — normative wire protocol.
 
@@ -33,11 +34,14 @@ pnpm install
 
 Component prerequisites:
 
-- Rust stable for `crates/open-deck-server/` and `packages/apps/desktop/native/linux/`.
-- JDK 17+ and the Android SDK for `packages/apps/mobile/native/android/`.
-- Xcode 16+ for `packages/apps/mobile/native/ios/` and `packages/apps/desktop/native/macos/`.
-- .NET 8 SDK on Windows for `packages/apps/desktop/native/windows/`.
-- GTK4/libadwaita development packages for `packages/apps/desktop/native/linux/` on Linux.
+- Rust stable for `crates/open-deck-server/` and
+  `packages/apps/native/desktop/linux/`.
+- JDK 17+ and the Android SDK for `packages/apps/native/mobile/android/`.
+- Xcode 16+ for `packages/apps/native/mobile/ios/` and
+  `packages/apps/native/desktop/macos/`.
+- .NET 8 SDK on Windows for `packages/apps/native/desktop/windows/`.
+- GTK4/libadwaita development packages for `packages/apps/native/desktop/linux/`
+  on Linux.
 
 ## Checks
 
@@ -56,28 +60,28 @@ pnpm --filter @opendeck/landing lint
 pnpm --filter @opendeck/landing build
 
 # Android
-cd packages/apps/mobile/native/android
+cd packages/apps/native/mobile/android
 ./gradlew lint testDebugUnitTest assembleDebug
 
 # iOS
-cd packages/apps/mobile/native/ios
+cd packages/apps/native/mobile/ios
 xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
   -destination 'generic/platform=iOS Simulator' \
   -configuration Debug CODE_SIGNING_ALLOWED=NO build
 
 # macOS companion
-cd packages/apps/desktop/native/macos
+cd packages/apps/native/desktop/macos
 xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac \
   -configuration Debug CODE_SIGNING_ALLOWED=NO build
 
 # Linux companion (Linux only)
-cd packages/apps/desktop/native/linux
+cd packages/apps/native/desktop/linux
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo check
 
 # Windows companion (Windows only)
-cd packages/apps/desktop/native/windows
+cd packages/apps/native/desktop/windows
 dotnet build OpenDeckWinUI/OpenDeckWinUI.csproj -c Release
 ```
 
@@ -85,8 +89,8 @@ dotnet build OpenDeckWinUI/OpenDeckWinUI.csproj -c Release
 
 - Keep the wire protocol stable: update `crates/open-deck-server/README.md` and
   `crates/open-deck-core/src/protocol.rs` together, and keep clients compatible.
-- Screen frames are JPEG binary WebSocket frames; control messages are JSON
-  text frames. `mouse_move` coordinates are absolute desktop pixels.
+- Screen frames are JPEG binary WebSocket frames; control messages are JSON text
+  frames. `mouse_move` coordinates are absolute desktop pixels.
 - Treat pairing tokens like passwords. Never log, commit, screenshot, or embed
   real tokens in docs/tests.
 - The server binds `0.0.0.0` by default so LAN phones can connect; document any

@@ -264,15 +264,15 @@ const SOURCE_STEPS: { label: string; cmd: string }[] = [
   },
   {
     label: 'macOS companion app',
-    cmd: 'cd open.deck/packages/apps/desktop/native/macos && swift run OpenDeckMac',
+    cmd: 'cd open.deck/packages/apps/native/desktop/macos && swift run OpenDeckMac',
   },
   {
     label: 'Linux companion app',
-    cmd: 'cd open.deck/packages/apps/desktop/native/linux && cargo build --release',
+    cmd: 'cd open.deck/packages/apps/native/desktop/linux && cargo build --release',
   },
   {
     label: 'Windows companion app',
-    cmd: 'cd open.deck/packages/apps/desktop/native/windows && dotnet build OpenDeckWinUI.sln -c Release',
+    cmd: 'cd open.deck/packages/apps/native/desktop/windows && dotnet build OpenDeckWinUI.sln -c Release',
   },
   {
     label: 'Desktop web console (browser or Tauri)',
@@ -280,11 +280,11 @@ const SOURCE_STEPS: { label: string; cmd: string }[] = [
   },
   {
     label: 'Android app',
-    cmd: 'cd open.deck/packages/apps/mobile/native/android && ./gradlew installDebug',
+    cmd: 'cd open.deck/packages/apps/native/mobile/android && ./gradlew installDebug',
   },
   {
     label: 'iOS app',
-    cmd: 'cd open.deck/packages/apps/mobile/native/ios && xcodegen generate && open OpenDeck.xcodeproj',
+    cmd: 'cd open.deck/packages/apps/native/mobile/ios && xcodegen generate && open OpenDeck.xcodeproj',
   },
 ];
 

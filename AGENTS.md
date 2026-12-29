@@ -30,15 +30,15 @@
 - Landing site:
   `pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build`
 - iOS app:
-  `cd packages/apps/mobile/native/ios && xcodegen generate && xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck -destination 'generic/platform=iOS Simulator' -configuration Debug build CODE_SIGNING_ALLOWED=NO`
+  `cd packages/apps/native/mobile/ios && xcodegen generate && xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck -destination 'generic/platform=iOS Simulator' -configuration Debug build CODE_SIGNING_ALLOWED=NO`
 - macOS app:
-  `cd packages/apps/desktop/native/macos && xcodegen generate && xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac -configuration Debug build CODE_SIGNING_ALLOWED=NO`
-- Linux GTK app: `cd packages/apps/desktop/native/linux && cargo build` —
+  `cd packages/apps/native/desktop/macos && xcodegen generate && xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac -configuration Debug build CODE_SIGNING_ALLOWED=NO`
+- Linux GTK app: `cd packages/apps/native/desktop/linux && cargo build` —
   requires GTK4/libadwaita system deps; cannot build on macOS.
-- Android: `cd packages/apps/mobile/native/android && ./gradlew assembleDebug` —
+- Android: `cd packages/apps/native/mobile/android && ./gradlew assembleDebug` —
   requires Android SDK (not installed on this machine as of 2026-11).
 - Windows:
-  `dotnet build packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj -c Release -p:Platform=x64`
+  `dotnet build packages/apps/native/desktop/windows/OpenDeckWinUI/OpenDeckWinUI.csproj -c Release -p:Platform=x64`
   on Windows.
 - Desktop Tauri console:
   `cd packages/apps/desktop/tauri && pnpm install && pnpm build`; Rust shell

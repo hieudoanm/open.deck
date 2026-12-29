@@ -34,20 +34,20 @@ export const NfcView = () => {
           Or build from source — see{" "}
           <a
             className="link link-primary"
-            href={`${GITHUB}/blob/main/packages/apps/mobile/native/ios/README.md`}
+            href={`${GITHUB}/blob/main/packages/apps/native/mobile/ios/README.md`}
             target="_blank"
             rel="noreferrer"
           >
-            packages/apps/mobile/native/ios
+            packages/apps/native/mobile/ios
           </a>{" "}
           and{" "}
           <a
             className="link link-primary"
-            href={`${GITHUB}/blob/main/packages/apps/mobile/native/android/README.md`}
+            href={`${GITHUB}/blob/main/packages/apps/native/mobile/android/README.md`}
             target="_blank"
             rel="noreferrer"
           >
-            packages/apps/mobile/native/android
+            packages/apps/native/mobile/android
           </a>
           .
         </p>

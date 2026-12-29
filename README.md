@@ -74,11 +74,11 @@ a QR code for quick phone setup.
 | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
 | `crates/open-deck-server/`              | Companion server (screen capture + input injection)          | Rust, Axum, WebSocket, xcap, enigo        |
 | `packages/apps/cross/tauri/`            | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
-| `packages/apps/mobile/native/android/`  | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
-| `packages/apps/mobile/native/ios/`      | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
-| `packages/apps/desktop/native/linux/`   | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
-| `packages/apps/desktop/native/macos/`   | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
-| `packages/apps/desktop/native/windows/` | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
+| `packages/apps/native/mobile/android/`  | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
+| `packages/apps/native/mobile/ios/`      | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
+| `packages/apps/native/desktop/linux/`   | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
+| `packages/apps/native/desktop/macos/`   | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
+| `packages/apps/native/desktop/windows/` | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
 | `packages/apps/desktop/tauri/`          | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
 | `packages/apps/cross/rune/`             | Native desktop console rebuilt from the Tauri reference      | Rust, Rune/rune-kit                       |
 | `packages/landing/`                     | Project site, docs, and downloads                            | Next.js static export                     |
@@ -107,10 +107,10 @@ Note: the server needs OS permissions to work fully:
 
 ### 2. Connect a phone
 
-- **Android**: open `packages/apps/mobile/native/android` in Android Studio, run
+- **Android**: open `packages/apps/native/mobile/android` in Android Studio, run
   on your old phone (same Wi-Fi). Enter the PC's LAN IP, port (`47821`), and
   pairing token.
-- **iOS**: `cd packages/apps/mobile/native/ios && xcodegen generate`, open
+- **iOS**: `cd packages/apps/native/mobile/ios && xcodegen generate`, open
   `OpenDeck.xcodeproj`, run on device/simulator. Same connection fields.
 - **Web/Tauri**:
   `cd packages/apps/cross/tauri && pnpm install && pnpm tauri:android:dev` or
@@ -122,12 +122,12 @@ Note: the server needs OS permissions to work fully:
 
 Each desktop app manages the server lifecycle for you:
 
-- **Linux**: `cd packages/apps/desktop/native/linux && cargo build --release`
+- **Linux**: `cd packages/apps/native/desktop/linux && cargo build --release`
   (needs GTK4 + libadwaita dev packages). Expects `open-deck-server` on `PATH`.
 - **macOS**:
-  `cd packages/apps/desktop/native/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
+  `cd packages/apps/native/desktop/macos && xcodegen generate && open OpenDeckMac.xcodeproj`.
   Put the `open-deck-server` binary in the app bundle Resources or on `PATH`.
-- **Windows**: open `packages/apps/desktop/native/windows/OpenDeckWinUI.sln` in
+- **Windows**: open `packages/apps/native/desktop/windows/OpenDeckWinUI.sln` in
   Visual Studio 2022 (Windows 11 SDK required). Place `open-deck-server.exe`
   next to the exe or on `PATH`.
 

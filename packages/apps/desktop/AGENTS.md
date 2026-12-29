@@ -27,13 +27,13 @@ without a browser shell.
 
 ```bash
 # macOS
-cd packages/apps/desktop/native/macos && swift build        # or: xcodegen generate && open OpenDeckMac.xcodeproj
+cd packages/apps/native/desktop/macos && swift build        # or: xcodegen generate && open OpenDeckMac.xcodeproj
 
 # Linux (needs GTK4/libadwaita dev packages)
-cd packages/apps/desktop/native/linux && cargo build --release
+cd packages/apps/native/desktop/linux && cargo build --release
 
 # Windows
-cd packages/apps/desktop/native/windows && dotnet build OpenDeckWinUI.sln -c Release
+cd packages/apps/native/desktop/windows && dotnet build OpenDeckWinUI.sln -c Release
 
 # React console + Tauri shell
 cd packages/apps/desktop/tauri && pnpm install && pnpm dev        # vite dev, port 5174

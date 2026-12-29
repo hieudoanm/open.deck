@@ -9,7 +9,7 @@ Product vision and scope for `open.deck`.
   services, accounts, or subscriptions.
 - **Surfaces:** `crates/open-deck-server/` (Rust + embedded web),
   `packages/apps/cross/tauri` (React+Vite, Tauri-wrapped for iOS/Android),
-  `packages/apps/mobile/native/{ios,android}` native apps,
+  `packages/apps/native/mobile/{ios,android}` native apps,
   `packages/apps/desktop/{native,web}` companions, `packages/landing`.
 - **Scope boundary:** local-first — no cloud relay, telemetry, accounts, or
   remote API; pairing tokens are the only auth.

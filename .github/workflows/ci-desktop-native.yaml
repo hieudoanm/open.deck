@@ -8,14 +8,14 @@ on:
     branches:
       - master
     paths:
-      - 'packages/apps/desktop/native/**'
+      - 'packages/apps/native/desktop/**'
       - '.github/workflows/ci-desktop-native.yaml'
 
   pull_request:
     branches:
       - master
     paths:
-      - 'packages/apps/desktop/native/**'
+      - 'packages/apps/native/desktop/**'
       - '.github/workflows/ci-desktop-native.yaml'
 
   workflow_dispatch:
@@ -48,18 +48,18 @@ jobs:
           install: 'rust'
 
       - name: Build Linux companion
-        working-directory: packages/apps/desktop/native/linux
+        working-directory: packages/apps/native/desktop/linux
         run: cargo build --release
 
       - name: Rename binary for release
-        working-directory: packages/apps/desktop/native/linux
+        working-directory: packages/apps/native/desktop/linux
         run: cp target/release/opendeck-linux desktop-native-linux-open-deck
 
       - name: Upload Linux companion
         uses: actions/upload-artifact@v7.0.2
         with:
           name: desktop-native-linux-open-deck
-          path: packages/apps/desktop/native/linux/desktop-native-linux-open-deck
+          path: packages/apps/native/desktop/linux/desktop-native-linux-open-deck
           if-no-files-found: error
           retention-days: 7
 
@@ -76,29 +76,29 @@ jobs:
         run: brew install xcodegen
 
       - name: Build macOS companion
-        working-directory: packages/apps/desktop/native/macos
+        working-directory: packages/apps/native/desktop/macos
         run: |
           xcodegen generate
           xcodebuild -project OpenDeckMac.xcodeproj -scheme OpenDeckMac \
             -configuration Debug build CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/desktop/native/macos/build"
+            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/native/desktop/macos/build"
 
       - name: Package macOS companion
-        working-directory: packages/apps/desktop/native/macos
+        working-directory: packages/apps/native/desktop/macos
         run: |
           APP="build/Build/Products/Debug/OpenDeckMac.app"
           STAGE="$(mktemp -d)"
           cp -R "$APP" "$STAGE/"
           ln -s /Applications "$STAGE/Applications"
           hdiutil create -volname OpenDeck -srcfolder "$STAGE" -ov -format UDZO \
-            "$GITHUB_WORKSPACE/packages/apps/desktop/native/macos/desktop-native-macos-open-deck.dmg"
+            "$GITHUB_WORKSPACE/packages/apps/native/desktop/macos/desktop-native-macos-open-deck.dmg"
           rm -rf "$STAGE"
 
       - name: Upload macOS companion
         uses: actions/upload-artifact@v7.0.2
         with:
           name: desktop-native-macos-open-deck
-          path: packages/apps/desktop/native/macos/desktop-native-macos-open-deck.dmg
+          path: packages/apps/native/desktop/macos/desktop-native-macos-open-deck.dmg
           if-no-files-found: error
           retention-days: 7
 
@@ -122,7 +122,7 @@ jobs:
       - name: Restore NuGet packages
         run:
           dotnet restore
-          packages/apps/desktop/native/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
+          packages/apps/native/desktop/windows/OpenDeckWinUI/OpenDeckWinUI.csproj
 
       - name: Build WinUI 3 app
         shell: pwsh
@@ -145,7 +145,7 @@ jobs:
       - name: Rename executable for release
         shell: bash
         run: |
-          EXE="$(find packages/apps/desktop/native/windows/OpenDeckWinUI/bin -name OpenDeckWinUI.exe | head -n 1)"
+          EXE="$(find packages/apps/native/desktop/windows/OpenDeckWinUI/bin -name OpenDeckWinUI.exe | head -n 1)"
           cp "$EXE" desktop-native-windows-open-deck.exe
 
       - name: Upload Windows companion

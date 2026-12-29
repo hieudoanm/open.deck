@@ -13,7 +13,7 @@ status — including a QR code the phone app can scan to pair.
 ## Build & run
 
 ```bash
-cd packages/apps/desktop/native/linux
+cd packages/apps/native/desktop/linux
 cargo build --release
 ./target/release/opendeck-linux
 ```
@@ -27,9 +27,8 @@ cargo build --release
   Stop toggle, and kills the child on exit.
 - **Pairing** — parses `Pairing token : …` and `Monitor : …` lines from server
   stdout, copies the token to the clipboard, and renders an
-  `opendeck://connect?host=<LAN-IP>&port=<port>&token=<token>` QR code
-  (`qrcode` crate → SVG temp file → `gtk::Picture`; LAN IP via the UDP-connect
-  trick).
+  `opendeck://connect?host=<LAN-IP>&port=<port>&token=<token>` QR code (`qrcode`
+  crate → SVG temp file → `gtk::Picture`; LAN IP via the UDP-connect trick).
 - **Status polling** — a `glib::timeout_add_local` every 2s does a raw-socket
   `GET /status` to show connected clients and monitor resolution.
 - **Threading** — GTK only runs on the main loop; worker threads post `UiMsg`s

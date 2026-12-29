@@ -14,7 +14,7 @@ code, and reports status. .NET 8, unpackaged (`WindowsPackageType=None`).
 ## Build
 
 ```powershell
-cd packages/apps/desktop/native/windows
+cd packages/apps/native/desktop/windows
 dotnet build OpenDeckWinUI.sln -c Release
 ```
 

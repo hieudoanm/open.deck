@@ -55,20 +55,20 @@ jobs:
             ~/.gradle/wrapper
           key:
             ${{ runner.os }}-gradle-${{
-            hashFiles('packages/apps/mobile/native/android/**/*.gradle*',
-            'packages/apps/mobile/native/android/gradle/wrapper/gradle-wrapper.properties')
+            hashFiles('packages/apps/native/mobile/android/**/*.gradle*',
+            'packages/apps/native/mobile/android/gradle/wrapper/gradle-wrapper.properties')
             }}
           restore-keys: ${{ runner.os }}-gradle-
 
       - name: Build debug APK
-        working-directory: packages/apps/mobile/native/android
+        working-directory: packages/apps/native/mobile/android
         run: ./gradlew assembleDebug --no-daemon --console=plain
 
       - name: Prepare APK artifact
         shell: bash
         run:
           cp
-          packages/apps/mobile/native/android/app/build/outputs/apk/debug/app-debug.apk
+          packages/apps/native/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           mobile-native-android-open-deck.apk
 
       - name: Upload Android APK
@@ -92,25 +92,25 @@ jobs:
         run: brew install xcodegen
 
       - name: Build iOS app
-        working-directory: packages/apps/mobile/native/ios
+        working-directory: packages/apps/native/mobile/ios
         run: |
           xcodegen generate
           xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug build CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/mobile/native/ios/build"
+            -derivedDataPath "$GITHUB_WORKSPACE/packages/apps/native/mobile/ios/build"
 
       - name: Package iOS app
-        working-directory: packages/apps/mobile/native/ios
+        working-directory: packages/apps/native/mobile/ios
         run: |
           cd build/Build/Products/Debug-iphonesimulator
-          zip -qry "$GITHUB_WORKSPACE/packages/apps/mobile/native/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
+          zip -qry "$GITHUB_WORKSPACE/packages/apps/native/mobile/ios/mobile-native-ios-open-deck.app.zip" OpenDeck.app
 
       - name: Upload iOS app
         uses: actions/upload-artifact@v7.0.2
         with:
           name: mobile-native-ios-open-deck
-          path: packages/apps/mobile/native/ios/mobile-native-ios-open-deck.app.zip
+          path: packages/apps/native/mobile/ios/mobile-native-ios-open-deck.app.zip
           if-no-files-found: error
           retention-days: 7
 

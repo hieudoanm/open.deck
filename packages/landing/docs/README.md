@@ -19,11 +19,11 @@ events — all over a single WebSocket on your local network.
 | Component          | What it is                                                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- |
 | `open-deck-server` | Rust server (`crates/open-deck-server/`) — screen capture + WS stream + input injection        |
-| Android app        | Kotlin app (`packages/apps/mobile/native/android`) — the phone client                          |
-| iOS app            | SwiftUI app (`packages/apps/mobile/native/ios`) — the phone client                             |
-| macOS app          | SwiftUI companion (`packages/apps/desktop/native/macos`) — runs the server, shows a pairing QR |
-| Linux app          | GTK4/libadwaita companion (`packages/apps/desktop/native/linux`)                               |
-| Windows app        | WinUI companion (`packages/apps/desktop/native/windows`)                                       |
+| Android app        | Kotlin app (`packages/apps/native/mobile/android`) — the phone client                          |
+| iOS app            | SwiftUI app (`packages/apps/native/mobile/ios`) — the phone client                             |
+| macOS app          | SwiftUI companion (`packages/apps/native/desktop/macos`) — runs the server, shows a pairing QR |
+| Linux app          | GTK4/libadwaita companion (`packages/apps/native/desktop/linux`)                               |
+| Windows app        | WinUI companion (`packages/apps/native/desktop/windows`)                                       |
 | Desktop web        | Browser/Tauri console (`packages/apps/desktop/tauri`) — stream, pairing QR, server admin       |
 
 ## Interfaces
