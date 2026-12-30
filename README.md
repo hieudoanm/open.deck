@@ -14,18 +14,6 @@ to the phone, which sends touch/keyboard/mouse input back.
 
 **Live demo:** <https://hieudoanm.github.io/open.deck/>
 
-## Table of Contents
-
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Architecture](#architecture)
-- [Repository layout](#repository-layout)
-- [Quick start](#quick-start)
-- [Protocol](#protocol)
-- [Development](#development)
-- [Contributing](#contributing)
-- [License](#license)
-
 ## Features
 
 - **Low-latency streaming** — JPEG frames over a single WebSocket with
@@ -50,39 +38,6 @@ to the phone, which sends touch/keyboard/mouse input back.
 | ![Info widgets — weather, crypto, forex, stocks](packages/apps/cross/tauri/mobile/screenshots/04-widgets.png)                 | ![Clock, pomodoro, countdown, timer, stopwatch](packages/apps/cross/tauri/mobile/screenshots/05-clock.png)    |
 | **Open ports**                                                                                                                | **Bookmarks**                                                                                                 |
 | ![Open ports with kill controls](packages/apps/cross/tauri/mobile/screenshots/09-ports.png)                                   | ![Bookmark tiles opened on the host browser](packages/apps/cross/tauri/mobile/screenshots/15-bookmarks-1.png) |
-
-## Architecture
-
-```
-┌──────────────┐   WebSocket (JPEG frames + JSON input)   ┌──────────────────┐
-│  Phone app   │ ───────────────────────────────────────▶ │ open-deck-server │
-│ (Android/iOS)│ ◀─────────────────────────────────────── │  (Rust + Axum)   │
-└──────────────┘                                          └────────┬─────────┘
-                                                                    │ xcap + enigo
-                                                          ┌─────────▼─────────┐
-                                                          │   Your desktop    │
-                                                          └───────────────────┘
-```
-
-Desktop companion apps (GTK4/libadwaita, SwiftUI, WinUI 3) are optional
-front-ends that launch `open-deck-server`, display the pairing token, and render
-a QR code for quick phone setup.
-
-## Repository layout
-
-| Path                                    | Component                                                    | Stack                                     |
-| --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
-| `crates/open-deck-server/`              | Companion server (screen capture + input injection)          | Rust, Axum, WebSocket, xcap, enigo        |
-| `packages/apps/cross/tauri/mobile/`     | Web client (Vite) wrapped by Tauri for iOS/Android           | TypeScript, Vite, Tauri                   |
-| `packages/apps/native/mobile/android/`  | Android client (native)                                      | Kotlin, Jetpack Compose, OkHttp WebSocket |
-| `packages/apps/native/mobile/ios/`      | iOS client (native)                                          | Swift, SwiftUI, URLSessionWebSocketTask   |
-| `packages/apps/native/desktop/linux/`   | Linux companion (server manager + QR)                        | Rust, GTK4, libadwaita                    |
-| `packages/apps/native/desktop/macos/`   | macOS companion (server manager + QR)                        | Swift, SwiftUI                            |
-| `packages/apps/native/desktop/windows/` | Windows companion (server manager + QR)                      | C#, WinUI 3 (Fluent)                      |
-| `packages/apps/cross/tauri/desktop/`    | Desktop web console (server status, pairing, remote desktop) | TypeScript, Vite, Tauri                   |
-| `packages/apps/cross/rune/`             | Native desktop console rebuilt from the Tauri reference      | Rust, Rune/rune-kit                       |
-| `packages/landing/`                     | Project site, docs, and downloads                            | Next.js static export                     |
-| `crates/open-deck-server/README.md`     | Wire protocol specification                                  | —                                         |
 
 ## Quick start
 
@@ -140,31 +95,9 @@ hello/pong; client → server JSON mouse/keyboard/text messages.
 The project site and hosted docs live at
 <https://hieudoanm.github.io/open.deck/>.
 
-## Development
-
-```bash
-# server (Cargo workspace: crates/open-deck-core + crates/open-deck-server)
-cargo build -p open-deck-server && cargo test --workspace
-
-# web client + embedded server bundle (from repo root)
-make web   # packages/apps/cross/tauri/mobile vite build -> crates/open-deck-server/web/ (embedded via include_dir)
-# edit packages/apps/cross/tauri/mobile/src, never the built files in crates/open-deck-server/web/
-
-# landing site
-pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build
-```
-
-Clients connect to `ws://<host>:<port>/ws?token=<token>`; pairing links may
-carry `tls_port=` for `wss://` secure mode, and `--tls-only` disables plaintext
-entirely. The wire protocol is specified in
-[`crates/open-deck-server/README.md`](crates/open-deck-server/README.md) and
-mirrored by `crates/open-deck-core/src/protocol.rs` — update both together.
-
 ## Contributing
 
-OpenDeck is local-first: no cloud relay, telemetry, accounts, or remote API —
-treat pairing tokens like passwords and never commit real ones. Please read
-[`CONTRIBUTING.md`](CONTRIBUTING.md) for the check commands and conventions.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
