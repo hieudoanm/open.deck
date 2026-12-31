@@ -60,6 +60,7 @@ export const metadata: Metadata = {
       'Stream your desktop to an old phone and control it with touch — open source, local-first, no accounts.',
     images: ['/og.svg'],
   },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
 
 const JSON_LD = {
