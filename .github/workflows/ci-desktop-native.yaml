@@ -114,10 +114,10 @@ jobs:
       # The PRI/Appx MSBuild task assemblies that WindowsAppSDK's
       # MrtCore.PriGen.targets need ship with Visual Studio, not the dotnet
       # SDK — restore with dotnet, then build with VS's MSBuild.exe.
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6.1.0
+      - name: Set up dotnet via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          dotnet-version: 11.0.101
+          install: dotnet@11.0.101
 
       - name: Restore NuGet packages
         run:
