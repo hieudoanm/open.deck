@@ -69,9 +69,7 @@ jobs:
         run: cargo test --workspace
 
       - name: Install cargo-audit
-        uses: taiki-e/install-action@v2.91.12
-        with:
-          tool: cargo-audit
+        run: cargo install cargo-audit --locked
 
       - name: Audit dependencies
         run: cargo audit
