@@ -24,7 +24,7 @@ See `crates/open-deck-server/README.md` (protocol) and
 cargo build --workspace
 cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
 cd packages/apps/cross/tauri/mobile && pnpm install && pnpm build   # then: make web (copies dist → crates/open-deck-server/web)
-pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build
+pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @open.deck/landing build
 ```
 
 Platform builds (see `AGENTS.md` for exact commands):

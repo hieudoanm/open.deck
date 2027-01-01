@@ -30,7 +30,7 @@
   already generated under `src-tauri/gen/apple`; Android needs SDK/NDK then
   `pnpm tauri:android:init` — see `packages/apps/cross/tauri/mobile/README.md`).
 - Landing site:
-  `pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @opendeck/landing build`
+  `pnpm install && pnpm lint && pnpm typecheck && pnpm --filter @open.deck/landing build`
 - iOS app:
   `cd packages/apps/native/mobile/ios && xcodegen generate && xcodebuild -project OpenDeck.xcodeproj -scheme OpenDeck -destination 'generic/platform=iOS Simulator' -configuration Debug build CODE_SIGNING_ALLOWED=NO`
 - macOS app:

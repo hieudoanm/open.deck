@@ -52,13 +52,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm --filter @opendeck/desktop-tauri format:check
+        run: pnpm --filter @open.deck/desktop-tauri format:check
 
       - name: Lint
-        run: pnpm --filter @opendeck/desktop-tauri lint:check
+        run: pnpm --filter @open.deck/desktop-tauri lint:check
 
       - name: Build Desktop Web UI
-        run: pnpm --filter @opendeck/desktop-tauri build
+        run: pnpm --filter @open.deck/desktop-tauri build
 
   desktop-tauri-build:
     name: Desktop Tauri - Build (${{ matrix.os }})

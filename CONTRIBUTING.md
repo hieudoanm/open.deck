@@ -55,9 +55,9 @@ cargo test --workspace
 cargo build --release -p open-deck-server
 
 # Landing site
-pnpm --filter @opendeck/landing typecheck
-pnpm --filter @opendeck/landing lint
-pnpm --filter @opendeck/landing build
+pnpm --filter @open.deck/landing typecheck
+pnpm --filter @open.deck/landing lint
+pnpm --filter @open.deck/landing build
 
 # Android
 cd packages/apps/native/mobile/android

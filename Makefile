@@ -27,7 +27,7 @@ dev-rel: ## Start the companion server locally (release)
 dev-web: ## Server + web dashboard together (fixed dev token)
 	(cargo run -p open-deck-server -- --port $(PORT) --token dev) & \
 	trap 'kill %1' INT TERM EXIT; \
-	VITE_TOKEN=dev pnpm --filter @opendeck/mobile-tauri dev
+	VITE_TOKEN=dev pnpm --filter @open.deck/mobile-tauri dev
 
 build: ## Release-build the server
 	cargo build --release -p open-deck-server
@@ -41,5 +41,5 @@ lint: ## Format check + clippy for the workspace
 
 web: ## Build packages/apps/cross/tauri/mobile (Vite) and copy dist/ into crates/open-deck-server/web
 	pnpm install
-	pnpm --filter @opendeck/mobile-tauri build
+	pnpm --filter @open.deck/mobile-tauri build
 	rm -rf crates/open-deck-server/web && cp -r packages/apps/cross/tauri/mobile/dist crates/open-deck-server/web
